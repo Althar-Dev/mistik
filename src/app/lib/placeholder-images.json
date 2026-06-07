@@ -1,0 +1,11 @@
+
+{
+  "placeholderImages": [
+    {
+      "id": "studio-logo",
+      "description": "Abstract engineering logo",
+      "imageUrl": "https://picsum.photos/seed/ststudio/200/200",
+      "imageHint": "abstract tech"
+    }
+  ]
+}
