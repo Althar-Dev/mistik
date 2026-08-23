@@ -1,7 +1,9 @@
+
 "use client";
 
 import React from "react";
-import { Menu, Zap, Bell, Plus } from "lucide-react";
+import Image from "next/image";
+import { Menu, Bell, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { 
   Sheet, 
@@ -12,8 +14,11 @@ import {
   SheetHeader
 } from "@/components/ui/sheet";
 import { SidebarContent } from "@/components/dash-sidebar";
+import { PlaceHolderImages } from "@/lib/placeholder-images";
 
 export function DashHeader() {
+  const logo = PlaceHolderImages.find(img => img.id === 'mistik-logo');
+
   return (
     <header className="h-14 md:h-16 border-b flex items-center justify-between px-4 md:px-6 bg-white/80 backdrop-blur-md sticky top-0 z-10">
       <div className="flex items-center gap-3">
@@ -33,7 +38,13 @@ export function DashHeader() {
         </Sheet>
         
         <div className="lg:hidden flex items-center gap-2">
-          <Zap size={16} className="text-black" />
+          <Image 
+            src={logo?.imageUrl || "/img/icon.png"} 
+            alt="Mistik Logo" 
+            width={20} 
+            height={20} 
+            className="w-5 h-5 object-contain"
+          />
           <span className="text-sm font-headline font-bold tracking-tight">Mistik</span>
         </div>
       </div>

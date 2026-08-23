@@ -1,9 +1,10 @@
+
 "use client";
 
 import React from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { 
-  Zap, 
   Link2, 
   BarChart3, 
   LayoutDashboard, 
@@ -11,15 +12,22 @@ import {
   ChevronRight,
   Settings 
 } from "lucide-react";
+import { PlaceHolderImages } from "@/lib/placeholder-images";
 
 export function SidebarContent() {
+  const logo = PlaceHolderImages.find(img => img.id === 'mistik-logo');
+
   return (
     <div className="flex flex-col h-full bg-white">
       <div className="p-5 md:p-6 flex items-center gap-2">
         <Link href="/" className="flex items-center gap-2 hover:opacity-80 transition-opacity">
-          <div className="w-7 h-7 bg-black flex items-center justify-center rounded-lg">
-            <Zap className="text-white w-3.5 h-3.5" />
-          </div>
+          <Image 
+            src={logo?.imageUrl || "/img/icon.png"} 
+            alt="Mistik Logo" 
+            width={28} 
+            height={28} 
+            className="w-7 h-7 object-contain"
+          />
           <span className="text-lg font-headline font-bold tracking-tighter">Mistik</span>
         </Link>
       </div>

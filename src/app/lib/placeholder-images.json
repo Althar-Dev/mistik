@@ -1,3 +1,4 @@
+
 {
   "placeholderImages": [
     {
@@ -9,8 +10,8 @@
     {
       "id": "mistik-logo",
       "description": "Mistik brand icon",
-      "imageUrl": "https://picsum.photos/seed/mistik2/200/200",
-      "imageHint": "abstract engineering logo"
+      "imageUrl": "/img/icon.png",
+      "imageHint": "brand logo"
     }
   ]
 }

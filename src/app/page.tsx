@@ -3,8 +3,8 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { 
-  Zap, 
   ArrowRight, 
   ShieldCheck, 
   RotateCw, 
@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { PlaceHolderImages } from "@/lib/placeholder-images";
 
 export default function LandingPage() {
   const [mounted, setMounted] = useState(false);
@@ -24,16 +25,23 @@ export default function LandingPage() {
     setMounted(true);
   }, []);
 
+  const logo = PlaceHolderImages.find(img => img.id === 'mistik-logo');
+
   return (
     <div className="min-h-screen bg-background text-foreground">
       {/* Navigation */}
       <nav className="fixed top-0 w-full z-50 bg-white/80 backdrop-blur-xl border-b border-black/5">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <div className="flex justify-between items-center h-16 md:h-20">
-            <div className="flex items-center gap-2">
-              <div className="w-8 h-8 md:w-9 md:h-9 bg-black flex items-center justify-center rounded-lg shadow-sm">
-                <Zap className="text-white w-5 h-5 md:w-6 md:h-6" />
-              </div>
+            <div className="flex items-center gap-3">
+              <Image 
+                src={logo?.imageUrl || "/img/icon.png"} 
+                alt="Mistik Logo" 
+                width={36} 
+                height={36} 
+                className="w-8 h-8 md:w-9 md:h-9 object-contain"
+                data-ai-hint="brand logo"
+              />
               <span className="text-xl md:text-2xl font-headline font-bold tracking-tighter">Mistik</span>
             </div>
             
@@ -125,7 +133,13 @@ export default function LandingPage() {
       <footer className="py-12 px-4 sm:px-6 border-t border-black/5 bg-white">
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-6 text-muted-foreground">
           <div className="flex items-center gap-2">
-            <Zap className="w-5 h-5 text-black" />
+            <Image 
+              src={logo?.imageUrl || "/img/icon.png"} 
+              alt="Mistik Logo" 
+              width={24} 
+              height={24} 
+              className="w-6 h-6 object-contain"
+            />
             <span className="font-headline font-bold text-lg tracking-tighter text-black">Mistik</span>
           </div>
           <div className="flex flex-wrap justify-center gap-4 md:gap-8 text-[10px] font-bold">
