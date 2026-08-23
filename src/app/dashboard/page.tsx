@@ -31,7 +31,14 @@ import {
   TableHeader, 
   TableRow 
 } from "@/components/ui/table";
-import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { 
+  Sheet, 
+  SheetContent, 
+  SheetTrigger,
+  SheetTitle,
+  SheetDescription,
+  SheetHeader
+} from "@/components/ui/sheet";
 
 export default function MistikDashboard() {
   const [mounted, setMounted] = useState(false);
@@ -67,6 +74,10 @@ export default function MistikDashboard() {
                 </Button>
               </SheetTrigger>
               <SheetContent side="left" className="p-0 w-60">
+                <SheetHeader className="sr-only">
+                  <SheetTitle>Navigation Menu</SheetTitle>
+                  <SheetDescription>Access Mistik dashboard modules and system tools.</SheetDescription>
+                </SheetHeader>
                 <SidebarContent />
               </SheetContent>
             </Sheet>
