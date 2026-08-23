@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, useEffect } from "react";
@@ -32,7 +31,7 @@ import {
   TableRow 
 } from "@/components/ui/table";
 
-export default function STStudioDashboard() {
+export default function MistikDashboard() {
   const [mounted, setMounted] = useState(false);
   const [time, setTime] = useState("");
 
@@ -53,7 +52,7 @@ export default function STStudioDashboard() {
             <div className="w-9 h-9 bg-black flex items-center justify-center rounded-xl shadow-lg shadow-black/10">
               <Zap className="text-white w-5 h-5" />
             </div>
-            <span className="text-2xl font-headline font-bold tracking-tighter">STStudio</span>
+            <span className="text-2xl font-headline font-bold tracking-tighter">Mistik</span>
           </Link>
         </div>
         <nav className="flex-1 px-4 space-y-2 mt-4">
@@ -66,7 +65,7 @@ export default function STStudioDashboard() {
         </nav>
         <div className="p-6">
           <div className="flex items-center gap-4 p-4 rounded-2xl bg-muted/50 border border-black/5 hover:bg-muted transition-colors cursor-pointer group">
-            <div className="w-10 h-10 rounded-full bg-black flex items-center justify-center text-white text-xs font-bold font-headline">ST</div>
+            <div className="w-10 h-10 rounded-full bg-black flex items-center justify-center text-white text-xs font-bold font-headline">MT</div>
             <div className="flex-1 overflow-hidden">
               <p className="text-sm font-bold truncate">Admin Node</p>
               <p className="text-[10px] text-muted-foreground uppercase font-bold tracking-tighter">API: Connected</p>
@@ -161,7 +160,7 @@ export default function STStudioDashboard() {
                   <p className="text-red-400 font-bold">[ERR] Domain proxy-node.net unreachable</p>
                   <p className="text-yellow-400">[WARN] Switching to secure-path.org</p>
                   <p className="text-white/60">[INFO] Analytics heartbeat sent</p>
-                  <p className="text-blue-400 font-bold">[STStudio] /promo-2024 created</p>
+                  <p className="text-blue-400 font-bold">[Mistik] /promo-2024 created</p>
                   <p className="text-white/40 italic mt-4 animate-pulse underline decoration-dotted">Waiting for events...</p>
                 </div>
               </CardContent>

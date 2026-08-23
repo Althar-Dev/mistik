@@ -1,15 +1,15 @@
 {
   "placeholderImages": [
     {
-      "id": "ststudio-hero",
-      "description": "Abstract network representing logic architecture",
-      "imageUrl": "https://picsum.photos/seed/ststudio1/1200/800",
+      "id": "mistik-hero",
+      "description": "Abstract network representing Mistik logic architecture",
+      "imageUrl": "https://picsum.photos/seed/mistik1/1200/800",
       "imageHint": "abstract technology network"
     },
     {
-      "id": "studio-logo",
-      "description": "STStudio brand icon",
-      "imageUrl": "https://picsum.photos/seed/ststudio2/200/200",
+      "id": "mistik-logo",
+      "description": "Mistik brand icon",
+      "imageUrl": "https://picsum.photos/seed/mistik2/200/200",
       "imageHint": "abstract engineering logo"
     }
   ]

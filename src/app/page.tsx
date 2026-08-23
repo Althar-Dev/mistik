@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, useEffect } from "react";
@@ -9,8 +8,7 @@ import {
   ShieldCheck, 
   RotateCw, 
   BarChart3, 
-  ChevronRight,
-  LayoutDashboard
+  ChevronRight
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -32,7 +30,7 @@ export default function LandingPage() {
               <div className="w-10 h-10 bg-black flex items-center justify-center rounded-xl soft-shadow">
                 <Zap className="text-white w-6 h-6" />
               </div>
-              <span className="text-2xl font-headline font-bold tracking-tighter">STStudio</span>
+              <span className="text-2xl font-headline font-bold tracking-tighter">Mistik</span>
             </div>
             <div className="hidden md:flex items-center gap-8">
               <a href="#features" className="text-sm font-semibold text-muted-foreground hover:text-black transition-colors">Features</a>
@@ -59,7 +57,7 @@ export default function LandingPage() {
             Automated Logic <span className="text-muted-foreground/40">Rotator.</span>
           </h1>
           <p className="text-xl md:text-2xl text-muted-foreground max-w-2xl mx-auto font-medium leading-relaxed">
-            Ensure your shortlinks never expire. Smart failover, enterprise domain management, and high-precision analytics.
+            Ensure your shortlinks never expire. Smart failover, enterprise domain management, and high-precision analytics by Mistik.
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-5 pt-6">
             <Link href="/dashboard">
@@ -102,7 +100,7 @@ export default function LandingPage() {
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-8 text-muted-foreground">
           <div className="flex items-center gap-3">
             <Zap className="w-6 h-6 text-black" />
-            <span className="font-headline font-bold text-xl tracking-tighter text-black">STStudio</span>
+            <span className="font-headline font-bold text-xl tracking-tighter text-black">Mistik</span>
           </div>
           <div className="flex gap-10 text-[11px] font-bold uppercase tracking-[0.2em]">
             <span>Uptime: 99.99%</span>
@@ -110,7 +108,7 @@ export default function LandingPage() {
             {mounted && <span>UTC: {new Date().toLocaleTimeString()}</span>}
           </div>
           <p className="text-xs font-medium">
-            © {new Date().getFullYear()} STStudio Architect.
+            © {new Date().getFullYear()} Mistik Architect.
           </p>
         </div>
       </footer>
