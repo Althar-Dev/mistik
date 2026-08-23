@@ -35,6 +35,7 @@ export function SidebarContent() {
         <NavItem icon={<LayoutDashboard size={16} />} label="Overview" active />
         <NavItem icon={<Link2 size={16} />} label="Shortlinks" />
         <NavItem icon={<BarChart3 size={16} />} label="Analytics" />
+        
         <div className="pt-4 mt-4 border-t border-black/5">
           <NavItem icon={<Settings size={16} />} label="Settings" />
         </div>
