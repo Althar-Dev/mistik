@@ -36,7 +36,7 @@ export function SidebarContent() {
           <div className="w-7 h-7 rounded-md bg-black flex items-center justify-center text-white text-[9px] font-bold">A</div>
           <div className="flex-1 overflow-hidden">
             <p className="text-[11px] font-bold truncate">Admin Node</p>
-            <p className="text-[8px] text-muted-foreground uppercase font-bold tracking-tighter">Connected</p>
+            <p className="text-[8px] text-muted-foreground font-bold tracking-tighter">Connected</p>
           </div>
           <LogOut size={12} className="text-muted-foreground group-hover:text-black" />
         </div>

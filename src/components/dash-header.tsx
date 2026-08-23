@@ -39,7 +39,7 @@ export function DashHeader() {
       </div>
       
       <div className="flex items-center gap-2 md:gap-3">
-        <Button className="h-8 px-3 text-[10px] font-bold uppercase rounded-full gap-1.5 bg-black text-white hover:bg-black/90 shadow-sm transition-all active:scale-95">
+        <Button className="h-8 px-3 text-[10px] font-bold rounded-full gap-1.5 bg-black text-white hover:bg-black/90 shadow-sm transition-all active:scale-95">
           <Plus size={12} strokeWidth={3} />
           <span className="hidden sm:inline">New Shortlink</span>
         </Button>
