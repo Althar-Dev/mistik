@@ -1,11 +1,16 @@
-
 {
   "placeholderImages": [
     {
+      "id": "ststudio-hero",
+      "description": "Abstract network representing logic architecture",
+      "imageUrl": "https://picsum.photos/seed/ststudio1/1200/800",
+      "imageHint": "abstract technology network"
+    },
+    {
       "id": "studio-logo",
-      "description": "Abstract engineering logo",
-      "imageUrl": "https://picsum.photos/seed/ststudio/200/200",
-      "imageHint": "abstract tech"
+      "description": "STStudio brand icon",
+      "imageUrl": "https://picsum.photos/seed/ststudio2/200/200",
+      "imageHint": "abstract engineering logo"
     }
   ]
 }

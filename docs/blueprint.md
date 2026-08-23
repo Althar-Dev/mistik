@@ -1,18 +1,22 @@
-# **App Name**: STStudio
+# App Name: MISTIK
 
-## Core Features:
+## ## Core Features:
 
-- AI Logic Architect: An AI-powered generator that acts as a tool to transform natural language prompts into boilerplate and functional code segments across multiple frameworks.
-- Smart Refactor Tool: A feature where the AI acts as a tool to analyze existing code blocks and suggest optimizations or bug fixes automatically.
-- Live Workspace Editor: A minimalist, responsive code editor interface with tabbed browsing for different files and real-time syntax highlighting.
-- Cloud Project Storage: Store and organize your coding projects securely using Firebase Firestore for instant retrieval and multi-device access.
-- Contextual Project Explorer: A vertical file tree navigation system designed for rapid project switching and file management similar to professional IDEs.
-- Output Console Simulator: A dedicated UI section to view log outputs and simulated execution results for testing logic flow.
+- Smart Shortlink Rotator: An automated shortlink system that redirects users to an available destination domain. If a domain becomes blocked or inaccessible, the system automatically switches to an alternative domain.
+- Domain Management: Manage multiple shortlink domains from a single dashboard, including adding, removing, enabling, and disabling domains.
+- Automatic Domain Switching: Automatically detects problematic domains and switches to an available alternative without requiring changes to the primary shortlink.
+- Domain Status Monitoring: Continuously monitors each domain to determine whether it is active, experiencing errors, or inaccessible.
+- Shortlink Analytics: Provides detailed shortlink statistics, including click counts, access times, user locations, devices, and individual domain performance.
+- API Integration: Provides a REST API for creating shortlinks, managing domains, checking domain status, and integrating the rotator system with external applications or platforms.
+- Fallback & Failover System: Automatically switches to a fallback domain when the primary domain experiences downtime or connectivity issues, keeping the shortlink accessible.
+- Dashboard Management: A centralized dashboard for managing shortlinks, domains, analytics, rotator configurations, and API access in one place.
 
 ## Style Guidelines:
 
-- Primary color: Electric Violet (#9E7AFF) representing intelligence and technical precision. Background: Deep Onyx (#121116), a heavily desaturated violet that ensures high contrast and reduces eye strain. Accent: Cyber Blue (#4A66FF), used sparingly for CTAs to maintain focus.
-- Headline font: 'Space Grotesk' (sans-serif) for a modern, techy aesthetic. Body font: 'Inter' (sans-serif) for high readability in interface elements. Code font: 'Source Code Pro' (monospace) for all programming blocks.
-- Fine-line monochrome icons with a futuristic weight; symbols should use 1px stroke widths to reflect engineering precision.
-- A flexible multi-pane layout featuring a fixed left navigation sidebar, a central editor area, and a collapsible right-hand AI utility drawer.
-- Smooth micro-interactions such as gentle glowing transitions on active tabs and 'typing' pulse effects during AI code generation.
+- Design Style: Neo-Brutalism with bold visual elements, strong geometric shapes, high-contrast colors, thick borders, hard shadows, and a raw yet modern interface aesthetic. The design should feel bold, functional, and distinctive rather than overly polished or minimal.
+- Typography: Use Space Grotesk for headings and major UI elements to create a bold, technical appearance. Use Inter for body text and interface labels to maintain excellent readability. Use Source Code Pro for code blocks, terminal output, and developer-focused content.
+- Borders & Shadows: Use thick, clearly defined borders, preferably `2px–4px`, combined with hard offset shadows instead of soft blur effects. Avoid excessive gradients, glassmorphism, and overly subtle UI elements.
+- Icons: Use bold, simple monochrome icons with a consistent visual weight. Icons should complement the Neo-Brutalist aesthetic and remain highly recognizable at a glance.
+- Layout: Use a structured multi-pane layout with a fixed left navigation sidebar, a central workspace, and an optional right-side panel for domain information, analytics, or configuration. Panels should have clear boundaries and strong visual separation.
+- Components: Cards, buttons, inputs, tables, and navigation elements should use rectangular or slightly rounded shapes with prominent borders and strong visual hierarchy.
+- Micro-interactions: Keep animations short and purposeful. Use subtle movement, instant color changes, button press effects, and hard-shadow shifts for interactions. Avoid soft glowing transitions and excessive animations to preserve the raw Neo-Brutalist character.
