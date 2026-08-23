@@ -5,9 +5,7 @@ import Link from "next/link";
 import { 
   Zap, 
   Link2, 
-  Globe, 
   BarChart3, 
-  ArrowRightLeft, 
   LayoutDashboard, 
   LogOut, 
   ChevronRight 
@@ -27,9 +25,7 @@ export function SidebarContent() {
       <nav className="flex-1 px-3 space-y-0.5 mt-2">
         <NavItem icon={<LayoutDashboard size={16} />} label="Overview" active />
         <NavItem icon={<Link2 size={16} />} label="Shortlinks" />
-        <NavItem icon={<Globe size={16} />} label="Domains" />
         <NavItem icon={<BarChart3 size={16} />} label="Analytics" />
-        <NavItem icon={<ArrowRightLeft size={16} />} label="Rotator" />
       </nav>
       <div className="p-3 border-t">
         <div className="flex items-center gap-2.5 p-2.5 rounded-lg bg-muted/50 hover:bg-muted transition-colors cursor-pointer group">
