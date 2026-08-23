@@ -5,12 +5,10 @@ import {
   Link2, 
   Globe, 
   BarChart3, 
-  Plus, 
   Zap,
   MoreVertical,
   ArrowRightLeft,
   LayoutDashboard,
-  Search,
   Bell,
   Terminal,
   LogOut,
@@ -20,7 +18,6 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { 
@@ -66,7 +63,7 @@ export default function MistikDashboard() {
       <main className="flex-1 flex flex-col h-screen overflow-hidden">
         {/* Header */}
         <header className="h-14 md:h-16 border-b flex items-center justify-between px-4 md:px-6 bg-white/80 backdrop-blur-md sticky top-0 z-10">
-          <div className="flex items-center gap-3 flex-1">
+          <div className="flex items-center gap-3">
             <Sheet>
               <SheetTrigger asChild>
                 <Button variant="ghost" size="icon" className="lg:hidden rounded-lg h-9 w-9">
@@ -82,28 +79,25 @@ export default function MistikDashboard() {
               </SheetContent>
             </Sheet>
             
-            <div className="relative w-full max-w-[240px] hidden sm:block">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
-              <Input className="pl-9 h-8 bg-muted/50 border-none rounded-lg text-xs transition-all focus:bg-white focus:ring-1 focus:ring-black/5" placeholder="Find objects..." />
+            {/* Logo/Brand for mobile toggle area if needed, otherwise empty for spacing */}
+            <div className="lg:hidden flex items-center gap-2">
+              <Zap size={16} className="text-black" />
+              <span className="text-sm font-headline font-bold tracking-tight">Mistik</span>
             </div>
           </div>
           
-          <div className="flex items-center gap-3">
-            <div className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 bg-green-50 border border-green-100 rounded-full">
-              <span className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse"></span>
-              <span className="text-[10px] font-bold text-green-700 uppercase tracking-tight">System Live</span>
-            </div>
-            <div className="flex items-center gap-1">
-              <Button variant="ghost" size="icon" className="rounded-full w-8 h-8"><Bell size={16} /></Button>
-              <div className="w-7 h-7 rounded-full bg-black flex items-center justify-center text-white text-[9px] font-bold">A</div>
+          <div className="flex items-center gap-2">
+            <Button variant="ghost" size="icon" className="rounded-full w-8 h-8">
+              <Bell size={16} />
+            </Button>
+            <div className="w-7 h-7 rounded-full bg-black flex items-center justify-center text-white text-[9px] font-bold">
+              A
             </div>
           </div>
         </header>
 
         {/* Dashboard Area */}
         <div className="flex-1 p-4 md:p-6 space-y-4 md:space-y-6 overflow-auto bg-[#fafafa]">
-          {/* Header Content Removed for Minimalist Look */}
-
           {/* Stats Grid */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
             <StatCard label="Shortlinks" value="1,284" sub="+12 today" icon={<Link2 size={16} />} />
