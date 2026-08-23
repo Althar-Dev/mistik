@@ -31,21 +31,20 @@ export function SidebarContent() {
           <span className="text-lg font-headline font-bold tracking-tighter">Mistik</span>
         </Link>
       </div>
+      
       <nav className="flex-1 px-3 space-y-0.5 mt-2">
         <NavItem icon={<LayoutDashboard size={16} />} label="Overview" active />
         <NavItem icon={<Link2 size={16} />} label="Shortlinks" />
         <NavItem icon={<BarChart3 size={16} />} label="Analytics" />
-        
-        <div className="pt-4 mt-4 border-t border-black/5">
-          <NavItem icon={<Settings size={16} />} label="Settings" />
-        </div>
       </nav>
+
       <div className="p-3 border-t">
         <div className="flex items-center gap-2.5 p-2.5 rounded-lg bg-muted/50 hover:bg-muted transition-colors cursor-pointer group">
-          <div className="w-7 h-7 rounded-md bg-black flex items-center justify-center text-white text-[9px] font-bold">A</div>
+          <div className="w-7 h-7 rounded-md bg-black flex items-center justify-center text-white">
+            <Settings size={14} />
+          </div>
           <div className="flex-1 overflow-hidden">
-            <p className="text-[11px] font-bold truncate">Admin Node</p>
-            <p className="text-[8px] text-muted-foreground font-bold tracking-tighter">Connected</p>
+            <p className="text-[11px] font-bold truncate text-black">Settings</p>
           </div>
           <LogOut size={12} className="text-muted-foreground group-hover:text-black" />
         </div>
