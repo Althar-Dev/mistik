@@ -5,26 +5,26 @@
 
 @layer base {
   :root {
-    --background: 255 15% 98.5%; /* Desaturated violet white background */
-    --foreground: 0 0% 0%; /* Black text */
+    --background: 255 20% 99%; /* Very subtle violet white */
+    --foreground: 0 0% 0%;
     --card: 0 0% 100%;
     --card-foreground: 0 0% 0%;
     --popover: 0 0% 100%;
     --popover-foreground: 0 0% 0%;
-    --primary: 0 0% 0%; /* Black primary */
+    --primary: 0 0% 0%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 255 10% 90%;
+    --secondary: 255 10% 96%;
     --secondary-foreground: 0 0% 0%;
-    --muted: 255 10% 95%;
-    --muted-foreground: 0 0% 40%;
-    --accent: 255 15% 95%;
+    --muted: 255 10% 97%;
+    --muted-foreground: 0 0% 45%;
+    --accent: 255 15% 96%;
     --accent-foreground: 0 0% 0%;
     --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 100%;
-    --border: 0 0% 88%;
-    --input: 0 0% 88%;
+    --border: 0 0% 92%;
+    --input: 0 0% 92%;
     --ring: 0 0% 0%;
-    --radius: 0.25rem;
+    --radius: 0.75rem; /* Increased for a friendlier modern look */
   }
 }
 
@@ -33,18 +33,19 @@
     @apply border-border;
   }
   body {
-    @apply bg-background text-foreground font-body antialiased;
+    @apply bg-background text-foreground font-body antialiased selection:bg-black selection:text-white;
   }
   h1, h2, h3, h4, h5, h6 {
     @apply font-headline font-bold tracking-tight;
   }
-  pre, code {
-    font-family: 'Source Code Pro', monospace;
-  }
 }
 
-.tech-shadow {
-  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+.soft-shadow {
+  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05), 0 2px 8px -2px rgba(0, 0, 0, 0.03);
+}
+
+.glass-card {
+  @apply bg-white/70 backdrop-blur-md border border-white/20;
 }
 
 /* Custom Scrollbar */

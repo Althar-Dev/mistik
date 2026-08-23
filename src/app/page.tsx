@@ -9,10 +9,8 @@ import {
   ShieldCheck, 
   RotateCw, 
   BarChart3, 
-  Globe, 
-  Code2, 
   ChevronRight,
-  Link2
+  LayoutDashboard
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -25,27 +23,24 @@ export default function LandingPage() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-background text-foreground selection:bg-black selection:text-white">
+    <div className="min-h-screen bg-background">
       {/* Navigation */}
-      <nav className="fixed top-0 w-full z-50 border-b bg-white/80 backdrop-blur-md">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center h-16">
-            <div className="flex items-center gap-2">
-              <div className="w-8 h-8 bg-black flex items-center justify-center rounded">
-                <Zap className="text-white w-5 h-5" />
+      <nav className="fixed top-0 w-full z-50 bg-white/80 backdrop-blur-xl border-b border-black/5">
+        <div className="max-w-7xl mx-auto px-6">
+          <div className="flex justify-between items-center h-20">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 bg-black flex items-center justify-center rounded-xl soft-shadow">
+                <Zap className="text-white w-6 h-6" />
               </div>
-              <span className="text-xl font-headline font-bold tracking-tighter">STStudio</span>
+              <span className="text-2xl font-headline font-bold tracking-tighter">STStudio</span>
             </div>
             <div className="hidden md:flex items-center gap-8">
-              <a href="#features" className="text-sm font-medium hover:text-black/60 transition-colors">Features</a>
-              <a href="#architecture" className="text-sm font-medium hover:text-black/60 transition-colors">Architecture</a>
+              <a href="#features" className="text-sm font-semibold text-muted-foreground hover:text-black transition-colors">Features</a>
               <Link href="/dashboard">
-                <Button variant="outline" className="border-black text-black hover:bg-black hover:text-white transition-all">
-                  Sign In
-                </Button>
+                <Button variant="ghost" className="font-bold text-sm">Sign In</Button>
               </Link>
               <Link href="/dashboard">
-                <Button className="bg-black text-white hover:bg-black/90 px-6">
+                <Button className="bg-black text-white hover:bg-black/90 px-6 rounded-full font-bold h-11 transition-all hover:scale-105 active:scale-95">
                   Get Started <ArrowRight className="ml-2 w-4 h-4" />
                 </Button>
               </Link>
@@ -55,114 +50,67 @@ export default function LandingPage() {
       </nav>
 
       {/* Hero Section */}
-      <section className="pt-32 pb-20 md:pt-48 md:pb-32 px-4">
-        <div className="max-w-5xl mx-auto text-center space-y-8">
-          <Badge variant="outline" className="border-black text-black px-4 py-1 font-headline uppercase tracking-widest text-[10px]">
+      <section className="pt-40 pb-24 px-6">
+        <div className="max-w-4xl mx-auto text-center space-y-10">
+          <Badge variant="secondary" className="px-4 py-1.5 rounded-full font-bold text-[11px] uppercase tracking-widest bg-black/5 text-black border-none">
             Intelligence & Technical Precision
           </Badge>
-          <h1 className="text-5xl md:text-7xl font-headline font-bold tracking-tight leading-[1.1]">
-            Automated <span className="underline decoration-4">Shortlink Rotator</span> for Enterprise Scale.
+          <h1 className="text-6xl md:text-8xl font-headline font-bold tracking-tight leading-[1] text-black">
+            Automated Logic <span className="text-muted-foreground/40">Rotator.</span>
           </h1>
-          <p className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto font-medium">
-            MISTIK logic ensures your shortlinks never die. Automatic failover, domain rotation, and deep analytics in one high-precision dashboard.
+          <p className="text-xl md:text-2xl text-muted-foreground max-w-2xl mx-auto font-medium leading-relaxed">
+            Ensure your shortlinks never expire. Smart failover, enterprise domain management, and high-precision analytics.
           </p>
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4">
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-5 pt-6">
             <Link href="/dashboard">
-              <Button className="w-full sm:w-auto bg-black text-white hover:bg-black/90 text-lg px-8 py-6 rounded-md">
-                Deploy Rotator Node
+              <Button className="w-full sm:w-auto bg-black text-white hover:bg-black/90 text-lg px-10 py-7 rounded-2xl soft-shadow font-bold transition-transform hover:-translate-y-1">
+                Launch Workspace
               </Button>
             </Link>
-            <Button variant="ghost" className="w-full sm:w-auto text-lg px-8 py-6 group">
-              View Documentation <ChevronRight className="ml-1 w-5 h-5 group-hover:translate-x-1 transition-transform" />
+            <Button variant="outline" className="w-full sm:w-auto text-lg px-10 py-7 rounded-2xl border-2 font-bold group">
+              View API Docs <ChevronRight className="ml-1 w-5 h-5 group-hover:translate-x-1 transition-transform" />
             </Button>
           </div>
         </div>
       </section>
 
       {/* Features Grid */}
-      <section id="features" className="py-20 bg-white border-y">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-12">
-            <FeatureItem 
+      <section id="features" className="py-24 bg-white/50 border-y border-black/5">
+        <div className="max-w-7xl mx-auto px-6">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
+            <FeatureCard 
               icon={<RotateCw className="w-6 h-6" />}
               title="Smart Rotation"
-              description="Automatically cycle through available destination domains to optimize traffic and prevent blocking."
+              description="Seamlessly cycle through your domain pool to optimize availability and prevent dead ends."
             />
-            <FeatureItem 
+            <FeatureCard 
               icon={<ShieldCheck className="w-6 h-6" />}
-              title="Failover Logic"
-              description="Real-time health monitoring detects dead domains instantly and switches to fallbacks."
+              title="Auto Failover"
+              description="Real-time health monitoring instantly detects broken paths and reroutes traffic automatically."
             />
-            <FeatureItem 
+            <FeatureCard 
               icon={<BarChart3 className="w-6 h-6" />}
-              title="Deep Analytics"
-              description="Track clicks, user location, devices, and domain performance with granular precision."
+              title="Rich Analytics"
+              description="Granular tracking of user behavior, performance metrics, and domain health in one view."
             />
-          </div>
-        </div>
-      </section>
-
-      {/* Code / Architecture Section */}
-      <section id="architecture" className="py-20 px-4">
-        <div className="max-w-7xl mx-auto grid lg:grid-cols-2 gap-16 items-center">
-          <div className="space-y-6">
-            <h2 className="text-4xl font-headline font-bold">Built for Developers</h2>
-            <p className="text-muted-foreground leading-relaxed">
-              Integrate the STStudio API into your existing platform. Our headless architecture allows you to create links, manage pools, and fetch stats via REST.
-            </p>
-            <ul className="space-y-4">
-              <li className="flex items-start gap-3">
-                <div className="mt-1 bg-black rounded-full p-1"><Zap className="w-3 h-3 text-white" /></div>
-                <span className="font-medium">Latency-optimized redirection nodes</span>
-              </li>
-              <li className="flex items-start gap-3">
-                <div className="mt-1 bg-black rounded-full p-1"><Zap className="w-3 h-3 text-white" /></div>
-                <span className="font-medium">Custom domain pooling with bulk management</span>
-              </li>
-              <li className="flex items-start gap-3">
-                <div className="mt-1 bg-black rounded-full p-1"><Zap className="w-3 h-3 text-white" /></div>
-                <span className="font-medium">Automated SSL provisioning for all nodes</span>
-              </li>
-            </ul>
-          </div>
-          <div className="bg-black rounded-lg shadow-2xl p-6 font-code text-[13px] text-white/90 leading-relaxed overflow-x-auto">
-            <div className="flex gap-2 mb-4 border-b border-white/10 pb-4">
-              <div className="w-3 h-3 rounded-full bg-red-500/50" />
-              <div className="w-3 h-3 rounded-full bg-yellow-500/50" />
-              <div className="w-3 h-3 rounded-full bg-green-500/50" />
-            </div>
-            <pre className="text-blue-400">POST /api/v1/rotator/create</pre>
-            <pre className="text-white">{`{
-  "linkId": "promo-2024",
-  "pool": ["link-x.studio", "proxy-node.net"],
-  "fallback": "secure-path.org",
-  "rotation": "random-weighted"
-}`}</pre>
-            <pre className="mt-4 text-green-400">{`// Response 200 OK
-{
-  "status": "active",
-  "nodes": 2,
-  "health": "99.99%",
-  "endpoint": "https://st.studio/promo-2024"
-}`}</pre>
           </div>
         </div>
       </section>
 
       {/* Footer */}
-      <footer className="border-t bg-white py-12 px-4">
-        <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-8">
-          <div className="flex items-center gap-2">
-            <Zap className="w-5 h-5" />
-            <span className="font-headline font-bold text-lg tracking-tighter">STStudio</span>
+      <footer className="py-16 px-6 border-t border-black/5 bg-white">
+        <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-8 text-muted-foreground">
+          <div className="flex items-center gap-3">
+            <Zap className="w-6 h-6 text-black" />
+            <span className="font-headline font-bold text-xl tracking-tighter text-black">STStudio</span>
           </div>
-          <div className="flex gap-8 text-[11px] font-bold uppercase tracking-widest text-muted-foreground">
+          <div className="flex gap-10 text-[11px] font-bold uppercase tracking-[0.2em]">
             <span>Uptime: 99.99%</span>
             <span>API v2.4</span>
             {mounted && <span>UTC: {new Date().toLocaleTimeString()}</span>}
           </div>
-          <p className="text-xs text-muted-foreground font-medium">
-            © {new Date().getFullYear()} STStudio Architect. All rights reserved.
+          <p className="text-xs font-medium">
+            © {new Date().getFullYear()} STStudio Architect.
           </p>
         </div>
       </footer>
@@ -170,14 +118,14 @@ export default function LandingPage() {
   );
 }
 
-function FeatureItem({ icon, title, description }: { icon: React.ReactNode, title: string, description: string }) {
+function FeatureCard({ icon, title, description }: { icon: React.ReactNode, title: string, description: string }) {
   return (
-    <div className="space-y-4">
-      <div className="w-12 h-12 bg-black text-white flex items-center justify-center rounded-lg shadow-lg">
+    <div className="p-8 bg-white rounded-[2rem] soft-shadow border border-black/5 space-y-6 group hover:scale-[1.02] transition-transform duration-300">
+      <div className="w-14 h-14 bg-black text-white flex items-center justify-center rounded-2xl shadow-xl shadow-black/10 transition-transform group-hover:rotate-6">
         {icon}
       </div>
-      <h3 className="text-xl font-headline font-bold">{title}</h3>
-      <p className="text-muted-foreground text-sm leading-relaxed">{description}</p>
+      <h3 className="text-2xl font-headline font-bold">{title}</h3>
+      <p className="text-muted-foreground text-md leading-relaxed font-medium">{description}</p>
     </div>
   );
 }
