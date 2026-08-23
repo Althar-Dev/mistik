@@ -102,15 +102,7 @@ export default function MistikDashboard() {
 
         {/* Dashboard Area */}
         <div className="flex-1 p-4 md:p-6 space-y-4 md:space-y-6 overflow-auto bg-[#fafafa]">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="space-y-0.5">
-              <h1 className="text-xl md:text-2xl font-headline font-bold text-black tracking-tight">Logic Rotator</h1>
-              <p className="text-muted-foreground text-[11px] md:text-xs font-medium">Monitoring failover clusters & domain distribution.</p>
-            </div>
-            <Button className="bg-black text-white hover:bg-black/90 font-bold px-4 h-9 rounded-lg shadow-sm transition-transform active:scale-95 text-xs">
-              <Plus className="w-3.5 h-3.5 mr-1.5" /> New Shortlink
-            </Button>
-          </div>
+          {/* Header Content Removed for Minimalist Look */}
 
           {/* Stats Grid */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
