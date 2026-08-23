@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect } from "react";
@@ -40,11 +41,11 @@ export default function LandingPage() {
             <div className="hidden md:flex items-center gap-6">
               <a href="#features" className="text-sm font-semibold text-muted-foreground hover:text-black transition-colors">Features</a>
               <Link href="/dashboard">
-                <Button variant="ghost" className="font-bold text-sm">Sign In</Button>
+                <Button variant="ghost" className="font-bold text-sm">Sign in</Button>
               </Link>
               <Link href="/dashboard">
                 <Button className="bg-black text-white hover:bg-black/90 px-5 rounded-full font-bold h-10 transition-all active:scale-95">
-                  Get Started
+                  Get started
                 </Button>
               </Link>
             </div>
@@ -62,10 +63,10 @@ export default function LandingPage() {
             <a href="#features" onClick={() => setMobileMenuOpen(false)} className="block text-sm font-semibold py-2">Features</a>
             <div className="flex flex-col gap-2 pt-2">
               <Link href="/dashboard">
-                <Button variant="outline" className="w-full font-bold">Sign In</Button>
+                <Button variant="outline" className="w-full font-bold">Sign in</Button>
               </Link>
               <Link href="/dashboard">
-                <Button className="w-full bg-black text-white font-bold">Get Started</Button>
+                <Button className="w-full bg-black text-white font-bold">Get started</Button>
               </Link>
             </div>
           </div>
@@ -75,8 +76,8 @@ export default function LandingPage() {
       {/* Hero Section */}
       <section className="pt-32 pb-16 px-4 sm:px-6">
         <div className="max-w-4xl mx-auto text-center space-y-6 md:space-y-8">
-          <Badge variant="secondary" className="px-3 py-1 rounded-full font-bold text-[10px] uppercase tracking-widest bg-black/5 text-black border-none">
-            Intelligence & Technical Precision
+          <Badge variant="secondary" className="px-3 py-1 rounded-full font-bold text-[10px] bg-black/5 text-black border-none">
+            Intelligence & technical precision
           </Badge>
           <h1 className="text-4xl sm:text-6xl md:text-7xl font-headline font-bold tracking-tight leading-[1.1] text-black">
             Automated Logic <br className="hidden sm:block" /> <span className="text-muted-foreground/40">Rotator.</span>
@@ -87,11 +88,11 @@ export default function LandingPage() {
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4">
             <Link href="/dashboard" className="w-full sm:w-auto">
               <Button className="w-full sm:w-auto bg-black text-white hover:bg-black/90 text-md px-8 py-6 rounded-xl shadow-lg shadow-black/5 font-bold transition-transform hover:-translate-y-0.5 active:scale-95">
-                Launch Workspace
+                Launch workspace
               </Button>
             </Link>
             <Button variant="outline" className="w-full sm:w-auto text-md px-8 py-6 rounded-xl border-2 font-bold group">
-              View API Docs <ChevronRight className="ml-1 w-4 h-4 group-hover:translate-x-1 transition-transform" />
+              View API docs <ChevronRight className="ml-1 w-4 h-4 group-hover:translate-x-1 transition-transform" />
             </Button>
           </div>
         </div>
@@ -103,17 +104,17 @@ export default function LandingPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
             <FeatureCard 
               icon={<RotateCw className="w-5 h-5" />}
-              title="Smart Rotation"
+              title="Smart rotation"
               description="Seamlessly cycle through your domain pool to optimize availability and prevent dead ends."
             />
             <FeatureCard 
               icon={<ShieldCheck className="w-5 h-5" />}
-              title="Auto Failover"
+              title="Auto failover"
               description="Real-time health monitoring instantly detects broken paths and reroutes traffic automatically."
             />
             <FeatureCard 
               icon={<BarChart3 className="w-5 h-5" />}
-              title="Rich Analytics"
+              title="Rich analytics"
               description="Granular tracking of user behavior, performance metrics, and domain health in one view."
             />
           </div>
@@ -127,12 +128,12 @@ export default function LandingPage() {
             <Zap className="w-5 h-5 text-black" />
             <span className="font-headline font-bold text-lg tracking-tighter text-black">Mistik</span>
           </div>
-          <div className="flex flex-wrap justify-center gap-4 md:gap-8 text-[10px] font-bold uppercase tracking-wider">
+          <div className="flex flex-wrap justify-center gap-4 md:gap-8 text-[10px] font-bold">
             <span>Uptime: 99.99%</span>
             <span>API v2.4</span>
             {mounted && <span className="hidden sm:inline">UTC: {new Date().toLocaleTimeString()}</span>}
           </div>
-          <p className="text-[10px] font-medium uppercase tracking-widest">
+          <p className="text-[10px] font-medium">
             © {new Date().getFullYear()} Mistik Architect.
           </p>
         </div>
