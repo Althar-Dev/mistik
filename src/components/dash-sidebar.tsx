@@ -8,7 +8,6 @@ import {
   Link2, 
   BarChart3, 
   LayoutDashboard, 
-  LogOut, 
   ChevronRight,
   Settings 
 } from "lucide-react";
@@ -28,7 +27,7 @@ export function SidebarContent() {
             height={28} 
             className="w-7 h-7 object-contain"
           />
-          <span className="text-lg font-headline font-bold tracking-tighter">Mistik</span>
+          <span className="text-lg font-headline font-bold tracking-tighter text-black">Mistik</span>
         </Link>
       </div>
       
@@ -44,9 +43,8 @@ export function SidebarContent() {
             <Settings size={14} />
           </div>
           <div className="flex-1 overflow-hidden">
-            <p className="text-[11px] font-bold truncate text-black">Settings</p>
+            <p className="text-[11px] font-bold text-black">Settings</p>
           </div>
-          <LogOut size={12} className="text-muted-foreground group-hover:text-black" />
         </div>
       </div>
     </div>
