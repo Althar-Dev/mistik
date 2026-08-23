@@ -5,18 +5,10 @@ import {
   Link2, 
   Globe, 
   BarChart3, 
-  Zap,
-  MoreVertical,
   ArrowRightLeft,
-  LayoutDashboard,
-  Bell,
   Terminal,
-  LogOut,
-  ChevronRight,
-  Menu,
   Activity
 } from "lucide-react";
-import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -28,14 +20,8 @@ import {
   TableHeader, 
   TableRow 
 } from "@/components/ui/table";
-import { 
-  Sheet, 
-  SheetContent, 
-  SheetTrigger,
-  SheetTitle,
-  SheetDescription,
-  SheetHeader
-} from "@/components/ui/sheet";
+import { SidebarContent } from "@/components/dash-sidebar";
+import { DashHeader } from "@/components/dash-header";
 
 export default function MistikDashboard() {
   const [mounted, setMounted] = useState(false);
@@ -61,40 +47,7 @@ export default function MistikDashboard() {
 
       {/* Main Content */}
       <main className="flex-1 flex flex-col h-screen overflow-hidden">
-        {/* Header */}
-        <header className="h-14 md:h-16 border-b flex items-center justify-between px-4 md:px-6 bg-white/80 backdrop-blur-md sticky top-0 z-10">
-          <div className="flex items-center gap-3">
-            <Sheet>
-              <SheetTrigger asChild>
-                <Button variant="ghost" size="icon" className="lg:hidden rounded-lg h-9 w-9">
-                  <Menu size={18} />
-                </Button>
-              </SheetTrigger>
-              <SheetContent side="left" className="p-0 w-60">
-                <SheetHeader className="sr-only">
-                  <SheetTitle>Navigation Menu</SheetTitle>
-                  <SheetDescription>Access Mistik dashboard modules and system tools.</SheetDescription>
-                </SheetHeader>
-                <SidebarContent />
-              </SheetContent>
-            </Sheet>
-            
-            {/* Logo/Brand for mobile toggle area if needed, otherwise empty for spacing */}
-            <div className="lg:hidden flex items-center gap-2">
-              <Zap size={16} className="text-black" />
-              <span className="text-sm font-headline font-bold tracking-tight">Mistik</span>
-            </div>
-          </div>
-          
-          <div className="flex items-center gap-2">
-            <Button variant="ghost" size="icon" className="rounded-full w-8 h-8">
-              <Bell size={16} />
-            </Button>
-            <div className="w-7 h-7 rounded-full bg-black flex items-center justify-center text-white text-[9px] font-bold">
-              A
-            </div>
-          </div>
-        </header>
+        <DashHeader />
 
         {/* Dashboard Area */}
         <div className="flex-1 p-4 md:p-6 space-y-4 md:space-y-6 overflow-auto bg-[#fafafa]">
@@ -119,15 +72,15 @@ export default function MistikDashboard() {
                     <TableRow className="hover:bg-transparent border-b border-black/5">
                       <TableHead className="text-[9px] font-bold text-muted-foreground uppercase tracking-wider py-2 pl-4">Node Domain</TableHead>
                       <TableHead className="text-[9px] font-bold text-muted-foreground uppercase tracking-wider py-2 hidden sm:table-cell">Status</TableHead>
-                      <TableHead className="text-[9px] font-bold text-muted-foreground uppercase tracking-wider py-2">Uptime</TableHead>
+                      <TableHead className="text-[9px] font-bold text-muted-foreground uppercase tracking-wider py-2">Health</TableHead>
                       <TableHead className="w-10"></TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    <DomainRow name="link-x.studio" status="Active" latency="42ms" health="99.2%" />
-                    <DomainRow name="fast-rotator.io" status="Active" latency="120ms" health="98.5%" />
-                    <DomainRow name="proxy-node.net" status="Error" latency="--" health="0%" error />
-                    <DomainRow name="secure-path.org" status="Active" latency="85ms" health="99.9%" />
+                    <DomainRow name="link-x.studio" status="Active" health="99.2%" />
+                    <DomainRow name="fast-rotator.io" status="Active" health="98.5%" />
+                    <DomainRow name="proxy-node.net" status="Error" health="0%" error />
+                    <DomainRow name="secure-path.org" status="Active" health="99.9%" />
                   </TableBody>
                 </Table>
               </CardContent>
@@ -169,50 +122,6 @@ export default function MistikDashboard() {
   );
 }
 
-function SidebarContent() {
-  return (
-    <div className="flex flex-col h-full bg-white">
-      <div className="p-5 md:p-6 flex items-center gap-2">
-        <Link href="/" className="flex items-center gap-2 hover:opacity-80 transition-opacity">
-          <div className="w-7 h-7 bg-black flex items-center justify-center rounded-lg">
-            <Zap className="text-white w-3.5 h-3.5" />
-          </div>
-          <span className="text-lg font-headline font-bold tracking-tighter">Mistik</span>
-        </Link>
-      </div>
-      <nav className="flex-1 px-3 space-y-0.5 mt-2">
-        <NavItem icon={<LayoutDashboard size={16} />} label="Overview" active />
-        <NavItem icon={<Link2 size={16} />} label="Shortlinks" />
-        <NavItem icon={<Globe size={16} />} label="Domains" />
-        <NavItem icon={<BarChart3 size={16} />} label="Analytics" />
-        <NavItem icon={<ArrowRightLeft size={16} />} label="Rotator" />
-      </nav>
-      <div className="p-3 border-t">
-        <div className="flex items-center gap-2.5 p-2.5 rounded-lg bg-muted/50 hover:bg-muted transition-colors cursor-pointer group">
-          <div className="w-7 h-7 rounded-md bg-black flex items-center justify-center text-white text-[9px] font-bold">A</div>
-          <div className="flex-1 overflow-hidden">
-            <p className="text-[11px] font-bold truncate">Admin Node</p>
-            <p className="text-[8px] text-muted-foreground uppercase font-bold tracking-tighter">Connected</p>
-          </div>
-          <LogOut size={12} className="text-muted-foreground group-hover:text-black" />
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function NavItem({ icon, label, active = false }: { icon: React.ReactNode, label: string, active?: boolean }) {
-  return (
-    <div className={`flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] font-bold transition-all cursor-pointer ${
-      active ? "bg-black text-white shadow-sm" : "text-muted-foreground hover:bg-muted/80 hover:text-black"
-    }`}>
-      <span className={active ? "text-white" : "text-muted-foreground/60 transition-colors"}>{icon}</span>
-      <span className="flex-1">{label}</span>
-      {active && <ChevronRight size={10} className="opacity-40" />}
-    </div>
-  );
-}
-
 function StatCard({ label, value, sub, icon }: { label: string, value: string, sub: string, icon: React.ReactNode }) {
   return (
     <Card className="rounded-xl border-black/5 shadow-sm hover:shadow-md transition-all duration-300">
@@ -228,7 +137,7 @@ function StatCard({ label, value, sub, icon }: { label: string, value: string, s
   );
 }
 
-function DomainRow({ name, status, latency, health, error = false }: { name: string, status: string, latency: string, health: string, error?: boolean }) {
+function DomainRow({ name, status, health, error = false }: { name: string, status: string, health: string, error?: boolean }) {
   return (
     <TableRow className="hover:bg-muted/30 border-b border-black/5 last:border-none">
       <TableCell className="font-bold text-[11px] py-3 text-black pl-4">{name}</TableCell>
@@ -239,7 +148,9 @@ function DomainRow({ name, status, latency, health, error = false }: { name: str
       </TableCell>
       <TableCell className="font-bold text-[10px] text-black py-3">{health}</TableCell>
       <TableCell className="text-right py-3 pr-2">
-        <Button variant="ghost" size="icon" className="h-6 w-6 rounded-md hover:bg-muted"><MoreVertical size={12} /></Button>
+        <Button variant="ghost" size="icon" className="h-6 w-6 rounded-md hover:bg-muted">
+          <Activity size={12} className="opacity-50" />
+        </Button>
       </TableCell>
     </TableRow>
   );
