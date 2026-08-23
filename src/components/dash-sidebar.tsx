@@ -8,7 +8,8 @@ import {
   BarChart3, 
   LayoutDashboard, 
   LogOut, 
-  ChevronRight 
+  ChevronRight,
+  Settings 
 } from "lucide-react";
 
 export function SidebarContent() {
@@ -26,6 +27,9 @@ export function SidebarContent() {
         <NavItem icon={<LayoutDashboard size={16} />} label="Overview" active />
         <NavItem icon={<Link2 size={16} />} label="Shortlinks" />
         <NavItem icon={<BarChart3 size={16} />} label="Analytics" />
+        <div className="pt-4 mt-4 border-t border-black/5">
+          <NavItem icon={<Settings size={16} />} label="Settings" />
+        </div>
       </nav>
       <div className="p-3 border-t">
         <div className="flex items-center gap-2.5 p-2.5 rounded-lg bg-muted/50 hover:bg-muted transition-colors cursor-pointer group">
