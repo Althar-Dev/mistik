@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Menu, Zap, Bell } from "lucide-react";
+import { Menu, Zap, Bell, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { 
   Sheet, 
@@ -38,11 +38,17 @@ export function DashHeader() {
         </div>
       </div>
       
-      <div className="flex items-center gap-2">
-        <Button variant="ghost" size="icon" className="rounded-full w-8 h-8">
+      <div className="flex items-center gap-2 md:gap-3">
+        <Button className="h-8 px-3 text-[10px] font-bold uppercase rounded-full gap-1.5 bg-black text-white hover:bg-black/90 shadow-sm transition-all active:scale-95">
+          <Plus size={12} strokeWidth={3} />
+          <span className="hidden sm:inline">New Shortlink</span>
+        </Button>
+        
+        <Button variant="ghost" size="icon" className="rounded-full w-8 h-8 hover:bg-muted">
           <Bell size={16} />
         </Button>
-        <div className="w-7 h-7 rounded-full bg-black flex items-center justify-center text-white text-[9px] font-bold">
+        
+        <div className="w-8 h-8 rounded-full bg-black flex items-center justify-center text-white text-[10px] font-bold border-2 border-white shadow-sm">
           A
         </div>
       </div>
