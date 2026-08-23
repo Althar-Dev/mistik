@@ -2,183 +2,171 @@
 
 import { useState, useEffect } from "react";
 import { 
-  Code2, 
-  Settings, 
-  User, 
-  Bell, 
-  Search, 
+  Link2, 
   Globe, 
-  ChevronRight, 
-  Layout, 
-  Terminal, 
-  Cpu, 
-  Zap, 
-  History,
-  Plus
+  Activity, 
+  BarChart3, 
+  Plus, 
+  Settings, 
+  ShieldCheck, 
+  Zap,
+  MoreVertical,
+  ArrowRightLeft,
+  LayoutDashboard,
+  Search,
+  Bell,
+  Terminal
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Card } from "@/components/ui/card";
+import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import { cn } from "@/lib/utils";
+import { 
+  Table, 
+  TableBody, 
+  TableCell, 
+  TableHead, 
+  TableHeader, 
+  TableRow 
+} from "@/components/ui/table";
 
-export default function StudioDashboard() {
+export default function STStudioDashboard() {
   const [mounted, setMounted] = useState(false);
-  const [currentTime, setCurrentTime] = useState("");
+  const [time, setTime] = useState("");
 
   useEffect(() => {
     setMounted(true);
-    const updateTime = () => {
-      setCurrentTime(new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }));
-    };
-    updateTime();
-    const interval = setInterval(updateTime, 1000);
-    return () => clearInterval(interval);
+    const update = () => setTime(new Date().toLocaleTimeString());
+    update();
+    const timer = setInterval(update, 1000);
+    return () => clearInterval(timer);
   }, []);
 
   return (
-    <div className="flex h-screen bg-background overflow-hidden">
-      {/* Sidebar - Persistent on Desktop */}
-      <aside className="hidden md:flex w-64 flex-col border-r bg-card/30 backdrop-blur-sm">
-        <div className="p-6 flex items-center gap-3">
-          <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
-            <Cpu className="w-5 h-5 text-primary-foreground" />
+    <div className="flex min-h-screen bg-background text-foreground">
+      {/* Sidebar */}
+      <aside className="hidden lg:flex w-64 flex-col border-r bg-white z-20">
+        <div className="p-6 border-b flex items-center gap-3">
+          <div className="w-8 h-8 bg-black flex items-center justify-center rounded">
+            <Zap className="text-white w-5 h-5" />
           </div>
-          <span className="font-headline font-bold text-xl tracking-tight">STStudio</span>
+          <span className="text-xl font-headline tracking-tighter">STStudio</span>
         </div>
-
-        <ScrollArea className="flex-1 px-4">
-          <div className="space-y-6">
-            <div>
-              <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider mb-3 px-2">Main Menu</p>
-              <nav className="space-y-1">
-                <NavItem icon={<Layout className="w-4 h-4" />} label="Dashboard" active />
-                <NavItem icon={<Code2 className="w-4 h-4" />} label="Editor" />
-                <NavItem icon={<History className="w-4 h-4" />} label="Recent Work" />
-              </nav>
-            </div>
-
-            <div>
-              <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider mb-3 px-2">Workspaces</p>
-              <nav className="space-y-1">
-                <NavItem icon={<div className="w-2 h-2 rounded-full bg-blue-500" />} label="Logic Architect v1" />
-                <NavItem icon={<div className="w-2 h-2 rounded-full bg-indigo-500" />} label="GenAI Prototypes" />
-                <Button variant="ghost" className="w-full justify-start gap-3 text-sm text-muted-foreground hover:text-foreground h-9">
-                  <Plus className="w-4 h-4" /> New Project
-                </Button>
-              </nav>
-            </div>
-          </div>
-        </ScrollArea>
-
-        <div className="p-4 border-t bg-card/50">
-          <div className="flex items-center gap-3 p-2 rounded-lg hover:bg-muted/50 transition-colors cursor-pointer">
-            <div className="w-8 h-8 rounded-full bg-indigo-600 flex items-center justify-center font-bold text-xs">JD</div>
+        <nav className="flex-1 p-4 space-y-1">
+          <NavItem icon={<LayoutDashboard size={18} />} label="Overview" active />
+          <NavItem icon={<Link2 size={18} />} label="Shortlinks" />
+          <NavItem icon={<Globe size={18} />} label="Domain Pool" />
+          <NavItem icon={<BarChart3 size={18} />} label="Analytics" />
+          <NavItem icon={<ArrowRightLeft size={18} />} label="Rotator Config" />
+          <NavItem icon={<ShieldCheck size={18} />} label="Failover Logs" />
+        </nav>
+        <div className="p-4 border-t">
+          <div className="flex items-center gap-3 p-2 rounded-md hover:bg-muted cursor-pointer transition-colors">
+            <div className="w-8 h-8 rounded-full bg-black flex items-center justify-center text-white text-xs font-bold font-headline">ST</div>
             <div className="flex-1 overflow-hidden">
-              <p className="text-sm font-medium truncate">John Doe</p>
-              <p className="text-[10px] text-muted-foreground truncate">Pro Plan</p>
+              <p className="text-sm font-bold truncate">Admin Node</p>
+              <p className="text-[10px] text-muted-foreground uppercase font-medium">API: Connected</p>
             </div>
-            <Settings className="w-4 h-4 text-muted-foreground" />
           </div>
         </div>
       </aside>
 
       {/* Main Content */}
-      <main className="flex-1 flex flex-col relative overflow-hidden">
+      <main className="flex-1 flex flex-col">
         {/* Header */}
-        <header className="h-16 border-b flex items-center justify-between px-6 bg-background/50 backdrop-blur-md z-10">
+        <header className="h-16 border-b flex items-center justify-between px-6 bg-white/80 backdrop-blur-sm sticky top-0 z-10">
           <div className="flex items-center gap-4 flex-1">
-            <div className="relative w-full max-w-md hidden sm:block">
+            <div className="relative w-full max-w-md hidden md:block">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-              <Input className="pl-10 bg-muted/30 border-none focus-visible:ring-1 h-9 text-sm" placeholder="Search components, logic, or files..." />
+              <Input className="pl-10 h-9 bg-muted/50 border-none focus-visible:ring-1" placeholder="Search link ID or domain..." />
             </div>
           </div>
           <div className="flex items-center gap-4">
-            <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-blue-500/10 border border-blue-500/20">
-              <div className="w-2 h-2 rounded-full bg-blue-500 animate-pulse" />
-              <span className="text-[10px] font-medium text-blue-400 uppercase tracking-widest">System Online</span>
-            </div>
-            <Button variant="ghost" size="icon" className="relative">
-              <Bell className="w-4 h-4" />
-              <span className="absolute top-2 right-2 w-2 h-2 bg-primary rounded-full border-2 border-background" />
-            </Button>
-            <Button variant="ghost" size="icon" className="md:hidden">
-              <Layout className="w-4 h-4" />
-            </Button>
+            <Badge variant="outline" className="hidden sm:flex border-black text-black font-medium text-[10px] tracking-wider">
+              SYSTEM: STABLE
+            </Badge>
+            <Button variant="ghost" size="icon"><Bell size={18} /></Button>
+            <Button variant="ghost" size="icon" className="lg:hidden"><LayoutDashboard size={18} /></Button>
           </div>
         </header>
 
-        {/* Workspace Area */}
-        <div className="flex-1 overflow-auto p-4 md:p-8">
-          <div className="max-w-4xl mx-auto space-y-8">
-            {/* Hero Section */}
-            <div className="space-y-4">
-              <Badge variant="outline" className="px-3 py-1 border-primary/30 text-primary bg-primary/5 rounded-full animate-in fade-in slide-in-from-bottom-2 duration-700">
-                Next-Gen Logic Prototyping
-              </Badge>
-              <h1 className="text-4xl md:text-6xl font-headline font-bold text-gradient tracking-tight leading-tight">
-                Design, Architect, <br />Deploy with STStudio
-              </h1>
-              <p className="text-muted-foreground text-lg max-w-2xl">
-                The ultimate AI-powered studio for rapid logical architecting. Connect your stack and start building.
-              </p>
+        {/* Dashboard Area */}
+        <div className="p-6 md:p-8 space-y-8 overflow-auto">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div>
+              <h1 className="text-3xl font-headline font-bold">Logic Rotator</h1>
+              <p className="text-muted-foreground mt-1 text-sm">Manage automated failover and shortlink distribution.</p>
             </div>
+            <Button className="bg-black text-white hover:bg-black/90 font-medium px-6 h-9">
+              <Plus className="w-4 h-4 mr-2" /> New Shortlink
+            </Button>
+          </div>
 
-            {/* AI Prompt Area */}
-            <Card className="p-1 shadow-2xl bg-gradient-to-br from-blue-500/10 to-indigo-600/10 border-white/5">
-              <div className="bg-background rounded-[calc(var(--radius)-4px)] p-2 flex flex-col sm:flex-row gap-2">
-                <div className="flex-1 flex items-center px-4">
-                  <Zap className="w-5 h-5 text-blue-500 mr-3 hidden sm:block" />
-                  <input 
-                    className="w-full bg-transparent border-none outline-none py-4 text-lg placeholder:text-muted-foreground/50" 
-                    placeholder="Describe the logic you want to build..."
-                  />
-                </div>
-                <Button className="h-auto py-4 px-8 rounded-lg font-bold text-base bg-blue-600 hover:bg-blue-700 shadow-[0_0_20px_rgba(37,99,235,0.3)] transition-all">
-                  Generate Logic
-                </Button>
-              </div>
+          {/* Stats Grid */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <StatCard label="Total Shortlinks" value="1,284" sub="+12 today" icon={<Link2 size={20} />} />
+            <StatCard label="Active Domains" value="42" sub="3 Offline" icon={<Globe size={20} />} />
+            <StatCard label="Total Hits" value="892.4k" sub="+4.2% week" icon={<BarChart3 size={20} />} />
+            <StatCard label="Rotations" value="12,042" sub="Failover active" icon={<ArrowRightLeft size={20} />} />
+          </div>
+
+          <div className="grid lg:grid-cols-3 gap-8">
+            {/* Domain Pool Table */}
+            <Card className="lg:col-span-2 shadow-sm">
+              <CardHeader className="flex flex-row items-center justify-between pb-2">
+                <CardTitle className="text-base font-headline font-bold uppercase tracking-wide">Domain Pool Monitoring</CardTitle>
+                <Button variant="outline" size="sm" className="h-8 text-xs font-medium">Refresh Status</Button>
+              </CardHeader>
+              <CardContent>
+                <Table>
+                  <TableHeader>
+                    <TableRow className="hover:bg-transparent">
+                      <TableHead className="text-xs font-bold text-black uppercase tracking-widest">Domain</TableHead>
+                      <TableHead className="text-xs font-bold text-black uppercase tracking-widest">Status</TableHead>
+                      <TableHead className="text-xs font-bold text-black uppercase tracking-widest">Latency</TableHead>
+                      <TableHead className="text-xs font-bold text-black uppercase tracking-widest">Health</TableHead>
+                      <TableHead></TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    <DomainRow name="link-x.studio" status="Active" latency="42ms" health="99.2%" />
+                    <DomainRow name="fast-rotator.io" status="Active" latency="120ms" health="98.5%" />
+                    <DomainRow name="proxy-node.net" status="Error" latency="--" health="0%" error />
+                    <DomainRow name="secure-path.org" status="Active" latency="65ms" health="99.9%" />
+                  </TableBody>
+                </Table>
+              </CardContent>
             </Card>
 
-            {/* Tech Stack Grid */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-              <TechStackItem label="NextJS" active />
-              <TechStackItem label="React" active />
-              <TechStackItem label="Tailwind" active />
-              <TechStackItem label="Genkit" active />
-            </div>
-
-            {/* Recent Section */}
-            <div className="grid md:grid-cols-2 gap-6 pt-4">
-              <ProjectCard 
-                title="E-commerce Engine" 
-                description="Complex state management logic for a multi-vendor cart system."
-                time="2 hours ago"
-              />
-              <ProjectCard 
-                title="Authentication Flow" 
-                description="NextAuth integration with custom server-side validation logic."
-                time="5 hours ago"
-              />
-            </div>
+            {/* System Console */}
+            <Card className="bg-black text-white shadow-lg border-none">
+              <CardHeader className="pb-2">
+                <CardTitle className="text-sm font-headline flex items-center gap-2 uppercase tracking-widest opacity-80">
+                  <Terminal size={16} /> System Log
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="font-code text-[11px] space-y-2 opacity-90 leading-relaxed">
+                  <p className="text-green-400">[OK] Failover engine initialized</p>
+                  <p>[INFO] Request from 192.168.1.1 redirected</p>
+                  <p className="text-red-400">[ERR] Domain proxy-node.net unreachable</p>
+                  <p className="text-yellow-400">[WARN] Switching to secure-path.org</p>
+                  <p>[INFO] Analytics heartbeat sent</p>
+                  <p className="text-blue-400 font-medium">[STStudio] New shortlink created: /promo-2024</p>
+                </div>
+              </CardContent>
+            </Card>
           </div>
         </div>
 
-        {/* Footer / Console area */}
-        <footer className="h-12 border-t bg-card/50 flex items-center justify-between px-6 text-[10px] text-muted-foreground uppercase tracking-widest font-medium">
-          <div className="flex items-center gap-6">
-            <span className="flex items-center gap-2">
-              <div className="w-1 h-1 rounded-full bg-green-500" />
-              API: Stable
-            </span>
-            <span className="flex items-center gap-2">
-              <Terminal className="w-3 h-3" />
-              Terminal: Connected
-            </span>
+        {/* Footer */}
+        <footer className="h-10 border-t bg-white px-6 flex items-center justify-between text-[10px] font-medium uppercase tracking-[0.2em] text-muted-foreground mt-auto">
+          <div className="flex gap-6">
+            <span>Uptime: 99.99%</span>
+            <span>API v2.4</span>
           </div>
           <div>
-            {mounted ? `L-TIME: ${currentTime}` : "L-TIME: --:--:--"}
+            {mounted ? `UTC: ${time}` : "--:--:--"}
           </div>
         </footer>
       </main>
@@ -188,45 +176,44 @@ export default function StudioDashboard() {
 
 function NavItem({ icon, label, active = false }: { icon: React.ReactNode, label: string, active?: boolean }) {
   return (
-    <div className={cn(
-      "flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-all cursor-pointer group",
-      active ? "bg-primary/10 text-primary" : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
-    )}>
-      <span className={cn("transition-transform", active ? "" : "group-hover:scale-110")}>{icon}</span>
+    <div className={`flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium transition-colors cursor-pointer ${
+      active ? "bg-black text-white" : "text-muted-foreground hover:bg-muted hover:text-black"
+    }`}>
+      {icon}
       <span>{label}</span>
-      {active && <div className="ml-auto w-1 h-4 bg-primary rounded-full" />}
     </div>
   );
 }
 
-function TechStackItem({ label, active = false }: { label: string, active?: boolean }) {
+function StatCard({ label, value, sub, icon }: { label: string, value: string, sub: string, icon: React.ReactNode }) {
   return (
-    <div className={cn(
-      "flex items-center gap-2 px-3 py-2 rounded-md border text-xs font-bold transition-all",
-      active ? "bg-blue-500/5 border-blue-500/20 text-blue-400" : "bg-card border-white/5 text-muted-foreground"
-    )}>
-      <div className={cn("w-1.5 h-1.5 rounded-full", active ? "bg-blue-500" : "bg-muted")} />
-      {label}
-    </div>
-  );
-}
-
-function ProjectCard({ title, description, time }: { title: string, description: string, time: string }) {
-  return (
-    <Card className="p-5 hover:border-primary/30 transition-all cursor-pointer group bg-card/30 backdrop-blur-sm">
-      <div className="flex justify-between items-start mb-3">
-        <div className="w-10 h-10 rounded-lg bg-indigo-500/10 flex items-center justify-center">
-          <Code2 className="w-5 h-5 text-indigo-400" />
+    <Card className="shadow-sm">
+      <CardContent className="pt-6">
+        <div className="flex justify-between items-start mb-4">
+          <div className="p-2 bg-muted/50 rounded text-black">{icon}</div>
+          <Badge variant="ghost" className="text-[9px] font-bold tracking-tighter uppercase opacity-60">{sub}</Badge>
         </div>
-        <Badge variant="ghost" className="text-[10px]">{time}</Badge>
-      </div>
-      <h3 className="font-bold text-lg mb-2 group-hover:text-primary transition-colors">{title}</h3>
-      <p className="text-sm text-muted-foreground line-clamp-2 leading-relaxed">
-        {description}
-      </p>
-      <div className="mt-4 flex items-center text-xs font-bold text-primary opacity-0 group-hover:opacity-100 transition-all translate-x-[-10px] group-hover:translate-x-0">
-        OPEN ARCHITECT <ChevronRight className="w-3 h-3 ml-1" />
-      </div>
+        <h3 className="text-2xl font-headline font-bold">{value}</h3>
+        <p className="text-[10px] text-muted-foreground uppercase font-bold mt-1 tracking-widest">{label}</p>
+      </CardContent>
     </Card>
+  );
+}
+
+function DomainRow({ name, status, latency, health, error = false }: { name: string, status: string, latency: string, health: string, error?: boolean }) {
+  return (
+    <TableRow className="hover:bg-muted/30 border-b border-muted/20">
+      <TableCell className="font-bold text-sm">{name}</TableCell>
+      <TableCell>
+        <Badge variant={error ? "destructive" : "outline"} className={`text-[10px] font-bold ${!error ? "bg-green-50 text-green-700 border-green-200" : ""}`}>
+          {status}
+        </Badge>
+      </TableCell>
+      <TableCell className="font-code text-xs opacity-70">{latency}</TableCell>
+      <TableCell className="font-bold text-sm">{health}</TableCell>
+      <TableCell className="text-right">
+        <Button variant="ghost" size="icon" className="h-8 w-8"><MoreVertical size={14} /></Button>
+      </TableCell>
+    </TableRow>
   );
 }
