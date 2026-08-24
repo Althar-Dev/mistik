@@ -55,13 +55,17 @@ export function SidebarContent() {
       </nav>
 
       <div className="p-3 border-t">
-        <Link href="#">
-          <div className="flex items-center gap-2.5 p-2.5 rounded-lg bg-muted/50 hover:bg-muted transition-colors cursor-pointer group">
-            <div className="w-7 h-7 rounded-md bg-black flex items-center justify-center text-white">
+        <Link href="/settings">
+          <div className={`flex items-center gap-2.5 p-2.5 rounded-lg transition-colors cursor-pointer group ${
+            pathname === "/settings" ? "bg-black text-white" : "bg-muted/50 hover:bg-muted"
+          }`}>
+            <div className={`w-7 h-7 rounded-md flex items-center justify-center ${
+              pathname === "/settings" ? "bg-white text-black" : "bg-black text-white"
+            }`}>
               <Settings size={14} />
             </div>
             <div className="flex-1 overflow-hidden">
-              <p className="text-[11px] font-bold text-black">Settings</p>
+              <p className={`text-[11px] font-bold ${pathname === "/settings" ? "text-white" : "text-black"}`}>Settings</p>
             </div>
           </div>
         </Link>
