@@ -49,7 +49,7 @@ export function SidebarContent() {
         <NavItem 
           icon={<BarChart3 size={16} />} 
           label="Analytics" 
-          href="#" 
+          href="/analytics" 
           active={pathname === "/analytics"} 
         />
       </nav>
