@@ -5,11 +5,9 @@ import {
   Cpu, 
   HardDrive, 
   Wifi, 
-  AlertCircle,
-  RefreshCw
+  AlertCircle
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 
 export default function AdminDashboard() {
@@ -26,16 +24,6 @@ export default function AdminDashboard() {
 
   return (
     <div className="space-y-8 animate-in fade-in duration-500">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-headline font-bold text-black tracking-tight">System infrastructure</h1>
-          <p className="text-sm text-muted-foreground font-medium mt-1">Real-time telemetry from Singapore-01 clusters.</p>
-        </div>
-        <Button size="sm" className="bg-black text-white hover:bg-black/90 font-bold h-9 px-4 rounded-xl">
-          <RefreshCw size={14} className="mr-2" /> Force global sync
-        </Button>
-      </div>
-
       {/* Real-time Hardware Metrics */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <ResourceCard 
