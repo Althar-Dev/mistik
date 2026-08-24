@@ -24,11 +24,9 @@ import { SidebarContent } from "@/components/dash-sidebar";
 import { DashHeader } from "@/components/dash-header";
 
 export default function MistikDashboard() {
-  const [mounted, setMounted] = useState(false);
-  const [time, setTime] = useState("");
+  const [time, setTime] = useState<string | null>(null);
 
   useEffect(() => {
-    setMounted(true);
     const update = () => {
       const now = new Date();
       setTime(now.toLocaleTimeString('en-US', { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' }));
@@ -95,7 +93,7 @@ export default function MistikDashboard() {
             <span className="hidden sm:inline">Build: 2.4.0-stable</span>
           </div>
           <div>
-            {mounted ? `Sys clock: ${time}` : "00:00:00"}
+            Sys clock: {time ?? "00:00:00"}
           </div>
         </footer>
       </main>

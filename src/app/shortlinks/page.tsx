@@ -32,18 +32,16 @@ import { SidebarContent } from "@/components/dash-sidebar";
 import { DashHeader } from "@/components/dash-header";
 
 export default function ShortlinksPage() {
-  const [mounted, setMounted] = useState(false);
-  const [time, setTime] = useState("");
+  const [time, setTime] = useState<string | null>(null);
 
   useEffect(() => {
-    setMounted(true);
     const update = () => {
       const now = new Date();
       setTime(now.toLocaleTimeString('en-US', { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' }));
     };
     update();
     const timer = setInterval(update, 1000);
-    return () => clearInterval(timer);
+    return () => setInterval(update, 1000);
   }, []);
 
   return (
@@ -149,7 +147,7 @@ export default function ShortlinksPage() {
             <span className="hidden sm:inline">Shortlink Engine: 1.2.0</span>
           </div>
           <div>
-            {mounted ? `Sys clock: ${time}` : "00:00:00"}
+            Sys clock: {time ?? "00:00:00"}
           </div>
         </footer>
       </main>

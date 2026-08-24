@@ -59,11 +59,9 @@ const chartConfig = {
 } satisfies ChartConfig;
 
 export default function AnalyticsPage() {
-  const [mounted, setMounted] = useState(false);
-  const [time, setTime] = useState("");
+  const [time, setTime] = useState<string | null>(null);
 
   useEffect(() => {
-    setMounted(true);
     const update = () => {
       const now = new Date();
       setTime(now.toLocaleTimeString('en-US', { 
@@ -77,8 +75,6 @@ export default function AnalyticsPage() {
     const timer = setInterval(update, 1000);
     return () => clearInterval(timer);
   }, []);
-
-  if (!mounted) return null;
 
   return (
     <div className="flex min-h-screen bg-background text-foreground font-body">
@@ -222,7 +218,7 @@ export default function AnalyticsPage() {
             <span className="hidden sm:inline">Analytics Engine: 2.1.0-alpha</span>
           </div>
           <div>
-            {mounted ? `Sys clock: ${time}` : "00:00:00"}
+            Sys clock: {time ?? "00:00:00"}
           </div>
         </footer>
       </main>
