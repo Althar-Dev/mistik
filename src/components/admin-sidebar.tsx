@@ -1,15 +1,13 @@
-
 "use client";
 
 import React from "react";
-import Link from "next/link";
+import Link from "next/navigation";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { 
   ShieldAlert, 
   Server, 
   Users, 
-  Terminal, 
   Settings,
   Activity,
   Database
@@ -30,24 +28,25 @@ export function AdminSidebar() {
           width={24} 
           height={24} 
           className="w-6 h-6 object-contain"
+          data-ai-hint="brand logo"
         />
         <div className="flex flex-col">
-          <span className="text-sm font-headline font-bold tracking-tight text-black">Mistik Admin</span>
-          <span className="text-[9px] font-bold text-emerald-600 uppercase tracking-widest">Root access</span>
+          <span className="text-sm font-headline font-bold tracking-tight text-black">Mistik admin</span>
+          <span className="text-[9px] font-bold text-emerald-600 tracking-tight">Root access</span>
         </div>
       </div>
       
       <nav className="flex-1 px-4 py-6 space-y-1 overflow-y-auto">
-        <div className="text-[10px] font-bold text-zinc-400 uppercase tracking-widest mb-4 px-2">Core Infrastructure</div>
+        <div className="text-[10px] font-bold text-zinc-400 tracking-tight mb-4 px-2">Core infrastructure</div>
         <AdminNavItem 
           icon={<Activity size={16} />} 
-          label="System Health" 
+          label="System health" 
           href="/admin" 
           active={pathname === "/admin"} 
         />
         <AdminNavItem 
           icon={<Server size={16} />} 
-          label="Node Clusters" 
+          label="Node clusters" 
           href="/admin/clusters" 
           active={pathname === "/admin/clusters"} 
         />
@@ -58,29 +57,23 @@ export function AdminSidebar() {
           active={pathname === "/admin/database"} 
         />
         
-        <div className="pt-6 text-[10px] font-bold text-zinc-400 uppercase tracking-widest mb-4 px-2">Management</div>
+        <div className="pt-6 text-[10px] font-bold text-zinc-400 tracking-tight mb-4 px-2">Management</div>
         <AdminNavItem 
           icon={<Users size={16} />} 
-          label="User Access" 
+          label="User access" 
           href="/admin/users" 
           active={pathname === "/admin/users"} 
         />
         <AdminNavItem 
           icon={<ShieldAlert size={16} />} 
-          label="Security Audits" 
+          label="Security audits" 
           href="/admin/security" 
           active={pathname === "/admin/security"} 
-        />
-        <AdminNavItem 
-          icon={<Terminal size={16} />} 
-          label="Console Logs" 
-          href="/admin/logs" 
-          active={pathname === "/admin/logs"} 
         />
       </nav>
 
       <div className="p-4 border-t border-black/5 bg-muted/30">
-        <Link href="/admin/settings" className="flex items-center gap-3 p-3 rounded-xl hover:bg-black/5 transition-colors group">
+        <a href="/admin/settings" className="flex items-center gap-3 p-3 rounded-xl hover:bg-black/5 transition-colors group">
           <div className={cn(
             "w-8 h-8 rounded-lg flex items-center justify-center transition-colors",
             pathname === "/admin/settings" ? "bg-black text-white" : "bg-zinc-200 text-black group-hover:bg-zinc-300"
@@ -88,10 +81,10 @@ export function AdminSidebar() {
             <Settings size={14} />
           </div>
           <div className="flex-1">
-            <p className="text-[11px] font-bold text-black">Global Config</p>
+            <p className="text-[11px] font-bold text-black">Global config</p>
             <p className="text-[9px] text-muted-foreground font-medium">v2.4.0-root</p>
           </div>
-        </Link>
+        </a>
       </div>
     </div>
   );
@@ -99,7 +92,7 @@ export function AdminSidebar() {
 
 function AdminNavItem({ icon, label, href, active = false }: { icon: React.ReactNode, label: string, href: string, active?: boolean }) {
   return (
-    <Link href={href}>
+    <a href={href}>
       <div className={cn(
         "flex items-center gap-3 px-3 py-2.5 rounded-xl text-[12px] font-bold transition-all group cursor-pointer",
         active 
@@ -112,6 +105,6 @@ function AdminNavItem({ icon, label, href, active = false }: { icon: React.React
         )}>{icon}</span>
         <span className="flex-1">{label}</span>
       </div>
-    </Link>
+    </a>
   );
 }

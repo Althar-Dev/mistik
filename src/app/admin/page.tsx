@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect } from "react";
@@ -7,8 +6,7 @@ import {
   HardDrive, 
   Wifi, 
   AlertCircle,
-  RefreshCw,
-  Terminal as TerminalIcon
+  RefreshCw
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -17,13 +15,11 @@ import { Progress } from "@/components/ui/progress";
 export default function AdminDashboard() {
   const [cpuUsage, setCpuUsage] = useState(32);
   const [ramUsage, setRamUsage] = useState(58);
-  const [time, setTime] = useState<string | null>(null);
 
   useEffect(() => {
     const interval = setInterval(() => {
       setCpuUsage(Math.floor(Math.random() * 20) + 20);
       setRamUsage(Math.floor(Math.random() * 10) + 55);
-      setTime(new Date().toLocaleTimeString());
     }, 2000);
     return () => clearInterval(interval);
   }, []);
@@ -32,11 +28,11 @@ export default function AdminDashboard() {
     <div className="space-y-8 animate-in fade-in duration-500">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-headline font-bold text-black tracking-tight">System Infrastructure</h1>
+          <h1 className="text-3xl font-headline font-bold text-black tracking-tight">System infrastructure</h1>
           <p className="text-sm text-muted-foreground font-medium mt-1">Real-time telemetry from Singapore-01 clusters.</p>
         </div>
         <Button size="sm" className="bg-black text-white hover:bg-black/90 font-bold h-9 px-4 rounded-xl">
-          <RefreshCw size={14} className="mr-2" /> Force Global Sync
+          <RefreshCw size={14} className="mr-2" /> Force global sync
         </Button>
       </div>
 
@@ -65,54 +61,39 @@ export default function AdminDashboard() {
         />
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Terminal/Log section - Keep it dark for functional feel */}
-        <Card className="lg:col-span-2 bg-zinc-950 border-black/5 rounded-2xl overflow-hidden shadow-sm">
-          <CardHeader className="flex flex-row items-center justify-between border-b border-white/5 py-3 px-5 bg-black/20">
-            <div className="flex items-center gap-2">
-              <TerminalIcon size={14} className="text-zinc-500" />
-              <CardTitle className="text-[11px] font-bold text-zinc-400 uppercase tracking-widest">Live kernel logs</CardTitle>
-            </div>
-            <div className="flex gap-1">
-              <div className="w-2.5 h-2.5 rounded-full bg-red-500/20" />
-              <div className="w-2.5 h-2.5 rounded-full bg-yellow-500/20" />
-              <div className="w-2.5 h-2.5 rounded-full bg-green-500/20" />
-            </div>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {/* System Health Status */}
+        <Card className="bg-white border-black/5 rounded-2xl shadow-sm">
+          <CardHeader className="py-4 px-5 border-b border-black/5">
+            <CardTitle className="text-[11px] font-bold text-muted-foreground tracking-tight">Node health status</CardTitle>
           </CardHeader>
-          <CardContent className="p-0 font-code text-[11px] leading-relaxed">
-            <div className="p-4 space-y-1 text-emerald-500/70 h-[300px] overflow-y-auto custom-scrollbar">
-              <p><span className="text-zinc-600">[{time}]</span> INFO: Cluster sync initiated...</p>
-              <p><span className="text-zinc-600">[{time}]</span> SUCCESS: Node SG-01-A handshake successful.</p>
-              <p><span className="text-zinc-600">[{time}]</span> WARN: Latency spike detected in US-EAST-1 (420ms).</p>
-              <p><span className="text-zinc-600">[{time}]</span> INFO: Optimizing database indexing for 'link_rotations'...</p>
-              <p><span className="text-zinc-500">[{time}]</span> &gt; root@mistik: systemctl status logic-engine.service</p>
-              <p className="text-white font-bold">● logic-engine.service - Mistik Logic Controller</p>
-              <p className="pl-4 text-emerald-400">Active: active (running) since Mon 2024-05-20 08:00:12 UTC</p>
-              <p className="pl-4">CPU: 4.2s (avg: 2.1%)</p>
-              <p><span className="text-zinc-600">[{time}]</span> INFO: Garbage collection completed (released 124MB).</p>
-            </div>
+          <CardContent className="p-5 space-y-4">
+            <HealthItem label="API Gateway" status="operational" latency="12ms" />
+            <HealthItem label="Database Cluster" status="operational" latency="45ms" />
+            <HealthItem label="Link Rotator Engine" status="operational" latency="8ms" />
+            <HealthItem label="Auth Service" status="operational" latency="15ms" />
           </CardContent>
         </Card>
 
         {/* System Alerts */}
         <Card className="bg-white border-black/5 rounded-2xl shadow-sm">
           <CardHeader className="py-4 px-5 border-b border-black/5">
-            <CardTitle className="text-[11px] font-bold text-muted-foreground uppercase tracking-widest">Active alerts</CardTitle>
+            <CardTitle className="text-[11px] font-bold text-muted-foreground tracking-tight">Active alerts</CardTitle>
           </CardHeader>
           <CardContent className="p-4 space-y-3">
             <AlertItem 
               type="error"
-              title="SSL Expiration"
+              title="SSL expiration"
               desc="Node proxy-03 certificate expires in 48h."
             />
             <AlertItem 
               type="warning"
-              title="Database Load"
+              title="Database load"
               desc="Read operations peaking at 85% capacity."
             />
             <AlertItem 
               type="info"
-              title="New Admin Session"
+              title="New admin session"
               desc="User root logged in from Jakarta, ID."
             />
           </CardContent>
@@ -131,9 +112,24 @@ function ResourceCard({ label, value, progress, icon, color }: { label: string, 
         </div>
         <span className="text-2xl font-headline font-bold text-black">{value}</span>
       </div>
-      <p className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider mb-2">{label}</p>
+      <p className="text-[11px] font-bold text-muted-foreground tracking-tight mb-2">{label}</p>
       <Progress value={progress} className="h-1.5 bg-muted" indicatorClassName={color} />
     </Card>
+  );
+}
+
+function HealthItem({ label, status, latency }: { label: string, status: string, latency: string }) {
+  return (
+    <div className="flex items-center justify-between">
+      <div className="flex items-center gap-2">
+        <div className="w-2 h-2 rounded-full bg-emerald-500" />
+        <span className="text-[11px] font-bold text-black">{label}</span>
+      </div>
+      <div className="flex items-center gap-4">
+        <span className="text-[10px] text-muted-foreground font-medium">{latency}</span>
+        <span className="text-[10px] font-bold text-emerald-600">{status}</span>
+      </div>
+    </div>
   );
 }
 
