@@ -3,7 +3,6 @@
 
 import React, { useState, useEffect } from "react";
 import { 
-  Activity, 
   Cpu, 
   HardDrive, 
   Wifi, 
@@ -33,46 +32,46 @@ export default function AdminDashboard() {
     <div className="space-y-8 animate-in fade-in duration-500">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-headline font-bold text-white tracking-tight">System Infrastructure</h1>
-          <p className="text-sm text-zinc-500 font-medium mt-1">Real-time telemetry from Singapore-01 clusters.</p>
+          <h1 className="text-3xl font-headline font-bold text-black tracking-tight">System Infrastructure</h1>
+          <p className="text-sm text-muted-foreground font-medium mt-1">Real-time telemetry from Singapore-01 clusters.</p>
         </div>
-        <Button size="sm" className="bg-emerald-600 hover:bg-emerald-500 text-white font-bold h-9 px-4 rounded-xl">
+        <Button size="sm" className="bg-black text-white hover:bg-black/90 font-bold h-9 px-4 rounded-xl">
           <RefreshCw size={14} className="mr-2" /> Force Global Sync
         </Button>
       </div>
 
-      {/* Real-time Hardware Metris */}
+      {/* Real-time Hardware Metrics */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <ResourceCard 
-          label="CPU Load" 
+          label="CPU load" 
           value={`${cpuUsage}%`} 
           progress={cpuUsage}
-          icon={<Cpu size={18} className="text-emerald-400" />}
-          color="bg-emerald-500"
+          icon={<Cpu size={18} className="text-black" />}
+          color="bg-black"
         />
         <ResourceCard 
-          label="RAM Usage" 
+          label="RAM usage" 
           value={`${ramUsage}%`} 
           progress={ramUsage}
-          icon={<HardDrive size={18} className="text-blue-400" />}
-          color="bg-blue-500"
+          icon={<HardDrive size={18} className="text-black" />}
+          color="bg-black"
         />
         <ResourceCard 
-          label="Network Throughput" 
+          label="Network throughput" 
           value="892 Mb/s" 
           progress={78}
-          icon={<Wifi size={18} className="text-purple-400" />}
-          color="bg-purple-500"
+          icon={<Wifi size={18} className="text-black" />}
+          color="bg-black"
         />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Terminal/Log section */}
-        <Card className="lg:col-span-2 bg-zinc-900/50 border-white/5 rounded-2xl overflow-hidden">
+        {/* Terminal/Log section - Keep it dark for functional feel */}
+        <Card className="lg:col-span-2 bg-zinc-950 border-black/5 rounded-2xl overflow-hidden shadow-sm">
           <CardHeader className="flex flex-row items-center justify-between border-b border-white/5 py-3 px-5 bg-black/20">
             <div className="flex items-center gap-2">
               <TerminalIcon size={14} className="text-zinc-500" />
-              <CardTitle className="text-[11px] font-bold text-zinc-400 uppercase tracking-widest">Live Kernel Logs</CardTitle>
+              <CardTitle className="text-[11px] font-bold text-zinc-400 uppercase tracking-widest">Live kernel logs</CardTitle>
             </div>
             <div className="flex gap-1">
               <div className="w-2.5 h-2.5 rounded-full bg-red-500/20" />
@@ -96,9 +95,9 @@ export default function AdminDashboard() {
         </Card>
 
         {/* System Alerts */}
-        <Card className="bg-zinc-900/50 border-white/5 rounded-2xl">
-          <CardHeader className="py-4 px-5 border-b border-white/5">
-            <CardTitle className="text-[11px] font-bold text-zinc-400 uppercase tracking-widest">Active Alerts</CardTitle>
+        <Card className="bg-white border-black/5 rounded-2xl shadow-sm">
+          <CardHeader className="py-4 px-5 border-b border-black/5">
+            <CardTitle className="text-[11px] font-bold text-muted-foreground uppercase tracking-widest">Active alerts</CardTitle>
           </CardHeader>
           <CardContent className="p-4 space-y-3">
             <AlertItem 
@@ -125,24 +124,24 @@ export default function AdminDashboard() {
 
 function ResourceCard({ label, value, progress, icon, color }: { label: string, value: string, progress: number, icon: React.ReactNode, color: string }) {
   return (
-    <Card className="bg-zinc-900/40 border-white/5 rounded-2xl p-5 hover:bg-zinc-900/60 transition-colors">
+    <Card className="bg-white border-black/5 rounded-2xl p-5 hover:shadow-md transition-all">
       <div className="flex justify-between items-start mb-4">
-        <div className="w-10 h-10 rounded-xl bg-black/40 flex items-center justify-center border border-white/5">
+        <div className="w-10 h-10 rounded-xl bg-muted/50 flex items-center justify-center border border-black/5">
           {icon}
         </div>
-        <span className="text-2xl font-headline font-bold text-white">{value}</span>
+        <span className="text-2xl font-headline font-bold text-black">{value}</span>
       </div>
-      <p className="text-[11px] font-bold text-zinc-500 uppercase tracking-wider mb-2">{label}</p>
-      <Progress value={progress} className="h-1.5 bg-black/40" indicatorClassName={color} />
+      <p className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider mb-2">{label}</p>
+      <Progress value={progress} className="h-1.5 bg-muted" indicatorClassName={color} />
     </Card>
   );
 }
 
 function AlertItem({ title, desc, type }: { title: string, desc: string, type: 'error' | 'warning' | 'info' }) {
   const colors = {
-    error: 'bg-red-500/10 text-red-500 border-red-500/20',
-    warning: 'bg-yellow-500/10 text-yellow-500 border-yellow-500/20',
-    info: 'bg-blue-500/10 text-blue-500 border-blue-500/20',
+    error: 'bg-red-50 text-red-600 border-red-100',
+    warning: 'bg-yellow-50 text-yellow-600 border-yellow-100',
+    info: 'bg-blue-50 text-blue-600 border-blue-100',
   };
   
   return (
