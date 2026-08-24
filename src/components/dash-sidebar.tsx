@@ -4,6 +4,7 @@
 import React from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { usePathname } from "next/navigation";
 import { 
   Link2, 
   BarChart3, 
@@ -15,6 +16,7 @@ import { PlaceHolderImages } from "@/lib/placeholder-images";
 
 export function SidebarContent() {
   const logo = PlaceHolderImages.find(img => img.id === 'mistik-logo');
+  const pathname = usePathname();
 
   return (
     <div className="flex flex-col h-full bg-white">
@@ -32,33 +34,52 @@ export function SidebarContent() {
       </div>
       
       <nav className="flex-1 px-3 space-y-0.5 mt-2">
-        <NavItem icon={<LayoutDashboard size={16} />} label="Overview" active />
-        <NavItem icon={<Link2 size={16} />} label="Shortlinks" />
-        <NavItem icon={<BarChart3 size={16} />} label="Analytics" />
+        <NavItem 
+          icon={<LayoutDashboard size={16} />} 
+          label="Overview" 
+          href="/dashboard" 
+          active={pathname === "/dashboard"} 
+        />
+        <NavItem 
+          icon={<Link2 size={16} />} 
+          label="Shortlinks" 
+          href="/shortlinks" 
+          active={pathname === "/shortlinks"} 
+        />
+        <NavItem 
+          icon={<BarChart3 size={16} />} 
+          label="Analytics" 
+          href="#" 
+          active={pathname === "/analytics"} 
+        />
       </nav>
 
       <div className="p-3 border-t">
-        <div className="flex items-center gap-2.5 p-2.5 rounded-lg bg-muted/50 hover:bg-muted transition-colors cursor-pointer group">
-          <div className="w-7 h-7 rounded-md bg-black flex items-center justify-center text-white">
-            <Settings size={14} />
+        <Link href="#">
+          <div className="flex items-center gap-2.5 p-2.5 rounded-lg bg-muted/50 hover:bg-muted transition-colors cursor-pointer group">
+            <div className="w-7 h-7 rounded-md bg-black flex items-center justify-center text-white">
+              <Settings size={14} />
+            </div>
+            <div className="flex-1 overflow-hidden">
+              <p className="text-[11px] font-bold text-black">Settings</p>
+            </div>
           </div>
-          <div className="flex-1 overflow-hidden">
-            <p className="text-[11px] font-bold text-black">Settings</p>
-          </div>
-        </div>
+        </Link>
       </div>
     </div>
   );
 }
 
-function NavItem({ icon, label, active = false }: { icon: React.ReactNode, label: string, active?: boolean }) {
+function NavItem({ icon, label, href, active = false }: { icon: React.ReactNode, label: string, href: string, active?: boolean }) {
   return (
-    <div className={`flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] font-bold transition-all cursor-pointer ${
-      active ? "bg-black text-white shadow-sm" : "text-muted-foreground hover:bg-muted/80 hover:text-black"
-    }`}>
-      <span className={active ? "text-white" : "text-muted-foreground/60 transition-colors"}>{icon}</span>
-      <span className="flex-1">{label}</span>
-      {active && <ChevronRight size={10} className="opacity-40" />}
-    </div>
+    <Link href={href}>
+      <div className={`flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] font-bold transition-all cursor-pointer ${
+        active ? "bg-black text-white shadow-sm" : "text-muted-foreground hover:bg-muted/80 hover:text-black"
+      }`}>
+        <span className={active ? "text-white" : "text-muted-foreground/60 transition-colors"}>{icon}</span>
+        <span className="flex-1">{label}</span>
+        {active && <ChevronRight size={10} className="opacity-40" />}
+      </div>
+    </Link>
   );
 }
