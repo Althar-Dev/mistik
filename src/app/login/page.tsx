@@ -1,9 +1,7 @@
-
 'use client';
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { 
   signInWithEmailAndPassword, 
@@ -15,7 +13,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { ShieldCheck, ArrowRight, Github } from 'lucide-react';
+import { ShieldCheck, ArrowRight, Github, Lock, Mail } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
 export default function LoginPage() {
@@ -38,8 +36,8 @@ export default function LoginPage() {
     } catch (error: any) {
       toast({
         variant: "destructive",
-        title: "Login Failed",
-        description: error.message || "Invalid credentials.",
+        title: "Access Denied",
+        description: error.message || "Invalid credentials provided.",
       });
     } finally {
       setLoading(false);
@@ -56,45 +54,49 @@ export default function LoginPage() {
     } catch (error: any) {
       toast({
         variant: "destructive",
-        title: "Google Login Failed",
+        title: "Protocol Error",
         description: error.message,
       });
     }
   };
 
   return (
-    <div className="min-h-screen bg-[#F5F3FF] flex flex-col items-center justify-center p-4">
-      <Link href="/" className="mb-8 flex items-center gap-3 hover:opacity-90 transition-opacity">
-        <div className="w-10 h-10 bg-[#06B6D4] border-2 border-black rounded-xl shadow-[3px_3px_0px_0px_#000000] flex items-center justify-center">
-          <ShieldCheck className="text-black" size={24} strokeWidth={2.5} />
+    <div className="min-h-screen bg-[#F5F3FF] flex flex-col items-center justify-center p-6 sm:p-8">
+      <Link href="/" className="mb-10 flex items-center gap-4 group transition-all duration-300">
+        <div className="w-12 h-12 bg-[#06B6D4] border-2 border-black rounded-2xl shadow-[4px_4px_0px_0px_#000000] flex items-center justify-center group-hover:-rotate-6 transition-transform">
+          <ShieldCheck className="text-black" size={28} strokeWidth={2.5} />
         </div>
-        <span className="text-2xl font-headline font-bold tracking-tighter text-black">Mistik</span>
+        <span className="text-3xl font-headline font-bold tracking-tighter text-black">Mistik</span>
       </Link>
 
-      <Card className="w-full max-w-md rounded-3xl border-2 border-black bg-white shadow-[8px_8px_0px_0px_#000000] overflow-hidden">
-        <CardHeader className="text-center pt-8 pb-4">
-          <CardTitle className="text-3xl font-headline font-bold">Welcome Back</CardTitle>
-          <CardDescription className="text-xs font-bold text-gray-700 uppercase tracking-widest mt-1">
-            Access your logic control center
+      <Card className="w-full max-w-md rounded-[2.5rem] border-[3px] border-black bg-white shadow-[12px_12px_0px_0px_#000000] overflow-hidden transition-all duration-300 hover:shadow-[16px_16px_0px_0px_#000000]">
+        <CardHeader className="text-center pt-10 pb-6 border-b-2 border-black bg-[#F5F3FF]">
+          <CardTitle className="text-4xl font-headline font-bold tracking-tight">Authorized Entry</CardTitle>
+          <CardDescription className="text-[10px] font-bold text-gray-700 uppercase tracking-[0.2em] mt-2 bg-white border border-black inline-block px-3 py-1 rounded-full">
+            System Logic Rotator v2.4
           </CardDescription>
         </CardHeader>
-        <CardContent className="p-8 space-y-6">
-          <form onSubmit={handleEmailLogin} className="space-y-4">
-            <div className="space-y-2">
-              <Label className="text-xs font-bold uppercase tracking-wider text-black">Email Endpoint</Label>
+        <CardContent className="p-8 space-y-8">
+          <form onSubmit={handleEmailLogin} className="space-y-6">
+            <div className="space-y-2.5">
+              <Label className="text-xs font-bold uppercase tracking-widest text-black flex items-center gap-2">
+                <Mail size={12} className="text-[#7C3AED]" /> Email Endpoint
+              </Label>
               <Input 
                 type="email" 
-                placeholder="admin@mistik.io" 
+                placeholder="operator@mistik.io" 
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
-                className="h-12 border-2 border-black shadow-[4px_4px_0px_0px_#000000] focus:shadow-[2px_2px_0px_0px_#000000] focus:translate-x-0.5 focus:translate-y-0.5"
+                className="h-14 border-2 border-black bg-[#F5F3FF] shadow-[4px_4px_0px_0px_#000000] focus:shadow-[2px_2px_0px_0px_#000000] focus:translate-x-0.5 focus:translate-y-0.5 transition-all text-sm font-bold placeholder:text-gray-400"
               />
             </div>
-            <div className="space-y-2">
-              <div className="flex justify-between">
-                <Label className="text-xs font-bold uppercase tracking-wider text-black">Access Key</Label>
-                <Link href="#" className="text-[10px] font-bold text-[#7C3AED] uppercase hover:underline">Forgot?</Link>
+            <div className="space-y-2.5">
+              <div className="flex justify-between items-center px-1">
+                <Label className="text-xs font-bold uppercase tracking-widest text-black flex items-center gap-2">
+                  <Lock size={12} className="text-[#7C3AED]" /> Access Key
+                </Label>
+                <Link href="#" className="text-[10px] font-bold text-[#7C3AED] hover:underline uppercase tracking-tighter italic">Lost Key?</Link>
               </div>
               <Input 
                 type="password" 
@@ -102,17 +104,17 @@ export default function LoginPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
-                className="h-12 border-2 border-black shadow-[4px_4px_0px_0px_#000000] focus:shadow-[2px_2px_0px_0px_#000000] focus:translate-x-0.5 focus:translate-y-0.5"
+                className="h-14 border-2 border-black bg-[#F5F3FF] shadow-[4px_4px_0px_0px_#000000] focus:shadow-[2px_2px_0px_0px_#000000] focus:translate-x-0.5 focus:translate-y-0.5 transition-all text-sm font-bold"
               />
             </div>
             <Button 
               type="submit" 
               disabled={loading}
-              className="w-full h-12 bg-[#7C3AED] text-white text-sm font-bold border-2 border-black shadow-[4px_4px_0px_0px_#000000] hover:bg-[#6d28d9] group"
+              className="w-full h-14 bg-[#7C3AED] text-white text-base font-bold border-2 border-black shadow-[6px_6px_0px_0px_#000000] hover:bg-[#6d28d9] group active:shadow-[2px_2px_0px_0px_#000000] active:translate-x-1 active:translate-y-1 transition-all"
             >
-              {loading ? 'Authenticating...' : (
+              {loading ? 'Decrypting...' : (
                 <>
-                  Enter Workspace <ArrowRight className="ml-2 group-hover:translate-x-1 transition-transform" size={18} />
+                  Establish Connection <ArrowRight className="ml-2 group-hover:translate-x-2 transition-transform" size={20} />
                 </>
               )}
             </Button>
@@ -122,8 +124,8 @@ export default function LoginPage() {
             <div className="absolute inset-0 flex items-center">
               <span className="w-full border-t-2 border-black"></span>
             </div>
-            <div className="relative flex justify-center text-xs uppercase">
-              <span className="bg-white px-3 font-bold text-black border-2 border-black rounded-full">Or Connect Via</span>
+            <div className="relative flex justify-center text-[10px] uppercase font-bold">
+              <span className="bg-white px-4 text-gray-500">SSO Gateways</span>
             </div>
           </div>
 
@@ -131,28 +133,28 @@ export default function LoginPage() {
             <Button 
               variant="outline" 
               onClick={handleGoogleLogin}
-              className="h-12 border-2 border-black bg-white shadow-[4px_4px_0px_0px_#000000] font-bold text-xs"
+              className="h-14 border-2 border-black bg-white shadow-[5px_5px_0px_0px_#000000] font-bold text-xs hover:bg-[#06B6D4] hover:text-black transition-colors"
             >
-              <svg className="mr-2 h-4 w-4" aria-hidden="true" focusable="false" data-prefix="fab" data-icon="google" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 488 512"><path fill="currentColor" d="M488 261.8C488 403.3 391.1 504 248 504 110.8 504 0 393.2 0 256S110.8 8 248 8c66.8 0 123 24.5 166.3 64.9l-67.5 64.9C258.5 52.6 94.3 116.6 94.3 256c0 86.5 69.1 156.6 153.7 156.6 98.2 0 135-70.4 140.8-106.9H248v-85.3h236.1c2.3 12.7 3.9 24.9 3.9 41.4z"></path></svg>
-              Google
+              <svg className="mr-2 h-5 w-5" aria-hidden="true" focusable="false" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 488 512"><path fill="currentColor" d="M488 261.8C488 403.3 391.1 504 248 504 110.8 504 0 393.2 0 256S110.8 8 248 8c66.8 0 123 24.5 166.3 64.9l-67.5 64.9C258.5 52.6 94.3 116.6 94.3 256c0 86.5 69.1 156.6 153.7 156.6 98.2 0 135-70.4 140.8-106.9H248v-85.3h236.1c2.3 12.7 3.9 24.9 3.9 41.4z"></path></svg>
+              Google Hub
             </Button>
             <Button 
               variant="outline" 
-              className="h-12 border-2 border-black bg-white shadow-[4px_4px_0px_0px_#000000] font-bold text-xs"
+              className="h-14 border-2 border-black bg-white shadow-[5px_5px_0px_0px_#000000] font-bold text-xs hover:bg-black hover:text-white transition-colors"
             >
-              <Github className="mr-2 h-4 w-4" />
-              Github
+              <Github className="mr-2 h-5 w-5" />
+              Github Repo
             </Button>
           </div>
 
-          <p className="text-center text-xs font-bold text-gray-700">
-            No access granted yet? <Link href="/register" className="text-[#7C3AED] hover:underline">Request Account</Link>
+          <p className="text-center text-xs font-bold text-gray-700 pt-2">
+            Unauthorized operator? <Link href="/register" className="text-[#7C3AED] hover:underline decoration-2 underline-offset-4">Register New Node</Link>
           </p>
         </CardContent>
       </Card>
       
-      <div className="mt-8 text-[10px] font-bold text-gray-500 uppercase tracking-widest">
-        Secured by Mistik Cryptography v2.4
+      <div className="mt-12 text-[9px] font-bold text-gray-400 uppercase tracking-[0.4em]">
+        End-to-End Cryptography | Node-ID: {Math.random().toString(36).substring(7).toUpperCase()}
       </div>
     </div>
   );
