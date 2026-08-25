@@ -2,14 +2,17 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import {
   Search,
   MoreVertical,
   ExternalLink,
   Copy,
   Trash2,
-  Filter
+  Filter,
+  Loader2
 } from "lucide-react";
+import { useUser } from "@/firebase";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
@@ -32,32 +35,35 @@ import { SidebarContent } from "@/components/dash-sidebar";
 import { DashHeader } from "@/components/dash-header";
 
 export default function ShortlinksPage() {
-  const [time, setTime] = useState<string | null>(null);
+  const { user, loading } = useUser();
+  const router = useRouter();
 
   useEffect(() => {
-    const update = () => {
-      const now = new Date();
-      setTime(now.toLocaleTimeString('en-US', { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' }));
-    };
-    update();
-    const timer = setInterval(update, 1000);
-    return () => clearInterval(timer);
-  }, []);
+    if (!loading && !user) {
+      router.push("/login");
+    }
+  }, [user, loading, router]);
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-[#F5F3FF]">
+        <Loader2 className="animate-spin text-[#7C3AED]" size={40} />
+      </div>
+    );
+  }
+
+  if (!user) return null;
 
   return (
     <div className="flex min-h-screen bg-[#F5F3FF] text-black font-body">
-      {/* Desktop Sidebar */}
       <aside className="hidden lg:flex w-64 flex-col border-r-2 border-black bg-[#F5F3FF] z-20">
         <SidebarContent />
       </aside>
 
-      {/* Main Content */}
       <main className="flex-1 flex flex-col h-screen overflow-hidden">
         <DashHeader />
 
-        {/* Dashboard Area */}
         <div className="flex-1 p-4 md:p-6 space-y-4 md:space-y-6 overflow-auto bg-[#F5F3FF]">
-
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <h2 className="text-2xl font-headline font-bold text-black tracking-tight">Shortlinks</h2>
@@ -77,11 +83,10 @@ export default function ShortlinksPage() {
             </div>
           </div>
 
-          {/* Quick Stats */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
             <QuickStat label="Total Links" value="1,284" accentColor="yellow" />
             <QuickStat label="Active Clicks" value="892.4k" accentColor="mint" />
-            <QuickStat label="Broken Paths" value="2" alert accentColor="coral" />
+            <QuickStat label="Broken Paths" value="2" accentColor="coral" />
             <QuickStat label="Today's Growth" value="+12" accentColor="purple" />
           </div>
 
@@ -106,21 +111,6 @@ export default function ShortlinksPage() {
                     status="Active"
                   />
                   <LinkRow
-                    alias="app-download"
-                    path="/s/get-app"
-                    target="https://store.apple.com/app/id984920"
-                    clicks="88.2k"
-                    status="Active"
-                  />
-                  <LinkRow
-                    alias="partner-ref"
-                    path="/s/ref-hub"
-                    target="https://partner-portal.io/register"
-                    clicks="0"
-                    status="Error"
-                    error
-                  />
-                  <LinkRow
                     alias="doc-latest"
                     path="/s/docs"
                     target="https://docs.mistic.dev/v2/api"
@@ -140,12 +130,10 @@ export default function ShortlinksPage() {
 function QuickStat({
   label,
   value,
-  alert = false,
   accentColor = "yellow"
 }: {
   label: string,
   value: string,
-  alert?: boolean,
   accentColor?: "yellow" | "mint" | "coral" | "purple"
 }) {
   const bgClasses = {
@@ -204,7 +192,7 @@ function LinkRow({ alias, path, target, clicks, status, error = false }: {
             <DropdownMenuItem className="text-xs font-bold gap-2">
               <ExternalLink size={13} /> Open Target
             </DropdownMenuItem>
-            <DropdownMenuItem className="text-xs font-bold gap-2 text-destructive focus:bg-[#7C3AED] focus:text-white">
+            <DropdownMenuItem className="text-xs font-bold gap-2 text-destructive">
               <Trash2 size={13} /> Delete
             </DropdownMenuItem>
           </DropdownMenuContent>

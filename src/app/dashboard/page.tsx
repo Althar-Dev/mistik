@@ -2,13 +2,16 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import {
   Link2,
   Globe,
   BarChart3,
   ArrowRightLeft,
-  Activity
+  Activity,
+  Loader2
 } from "lucide-react";
+import { useUser } from "@/firebase";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -24,7 +27,15 @@ import { SidebarContent } from "@/components/dash-sidebar";
 import { DashHeader } from "@/components/dash-header";
 
 export default function MistikDashboard() {
+  const { user, loading } = useUser();
+  const router = useRouter();
   const [time, setTime] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!loading && !user) {
+      router.push("/login");
+    }
+  }, [user, loading, router]);
 
   useEffect(() => {
     const update = () => {
@@ -36,20 +47,26 @@ export default function MistikDashboard() {
     return () => clearInterval(timer);
   }, []);
 
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-[#F5F3FF]">
+        <Loader2 className="animate-spin text-[#7C3AED]" size={40} />
+      </div>
+    );
+  }
+
+  if (!user) return null;
+
   return (
     <div className="flex min-h-screen bg-[#F5F3FF] text-black font-body">
-      {/* Desktop Sidebar */}
       <aside className="hidden lg:flex w-64 flex-col border-r-2 border-black bg-[#F5F3FF] z-20">
         <SidebarContent />
       </aside>
 
-      {/* Main Content */}
       <main className="flex-1 flex flex-col h-screen overflow-hidden">
         <DashHeader />
 
-        {/* Dashboard Area */}
         <div className="flex-1 p-4 md:p-6 space-y-4 md:space-y-6 overflow-auto bg-[#F5F3FF]">
-          {/* Stats Grid */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-5">
             <StatCard label="Shortlinks" value="1,284" sub="+12 today" icon={<Link2 size={18} />} accentColor="yellow" />
             <StatCard label="Domains" value="42" sub="3 offline" icon={<Globe size={18} />} accentColor="coral" />
@@ -58,7 +75,6 @@ export default function MistikDashboard() {
           </div>
 
           <div className="grid grid-cols-1 gap-4 md:gap-6">
-            {/* Domain Pool Table */}
             <Card className="rounded-2xl border-2 border-black bg-white shadow-[5px_5px_0px_0px_#000000] overflow-hidden">
               <CardHeader className="flex flex-row items-center justify-between py-3 px-5 border-b-2 border-black bg-[#F5F3FF] space-y-0">
                 <CardTitle className="text-xs font-headline font-bold text-black uppercase tracking-wider">Domain cluster pool</CardTitle>

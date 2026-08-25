@@ -2,14 +2,17 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import {
   User,
   Key,
   Bell,
   Shield,
   Cpu,
-  Save
+  Save,
+  Loader2
 } from "lucide-react";
+import { useUser } from "@/firebase";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -20,22 +23,24 @@ import { SidebarContent } from "@/components/dash-sidebar";
 import { DashHeader } from "@/components/dash-header";
 
 export default function SettingsPage() {
-  const [time, setTime] = useState<string | null>(null);
+  const { user, loading } = useUser();
+  const router = useRouter();
 
   useEffect(() => {
-    const update = () => {
-      const now = new Date();
-      setTime(now.toLocaleTimeString('en-US', {
-        hour12: false,
-        hour: '2-digit',
-        minute: '2-digit',
-        second: '2-digit'
-      }));
-    };
-    update();
-    const timer = setInterval(update, 1000);
-    return () => clearInterval(timer);
-  }, []);
+    if (!loading && !user) {
+      router.push("/login");
+    }
+  }, [user, loading, router]);
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-[#F5F3FF]">
+        <Loader2 className="animate-spin text-[#7C3AED]" size={40} />
+      </div>
+    );
+  }
+
+  if (!user) return null;
 
   return (
     <div className="flex min-h-screen bg-[#F5F3FF] text-black font-body">
@@ -72,21 +77,17 @@ export default function SettingsPage() {
                     <User size={16} className="text-black" />
                     <CardTitle className="text-xs font-headline font-bold text-black uppercase tracking-wider">Profile settings</CardTitle>
                   </div>
-                  <CardDescription className="text-xs font-bold text-gray-700">Manage your account identity and timezone</CardDescription>
+                  <CardDescription className="text-xs font-bold text-gray-700">Manage your account identity and email</CardDescription>
                 </CardHeader>
                 <CardContent className="p-6 space-y-4">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div className="space-y-2">
                       <Label className="text-xs font-bold text-black">Display Name</Label>
-                      <Input placeholder="Admin Node" className="h-10 text-xs bg-white border-2 border-black shadow-[2px_2px_0px_0px_#000000]" />
+                      <Input defaultValue={user.displayName || ""} placeholder="Your Name" className="h-10 text-xs bg-white border-2 border-black shadow-[2px_2px_0px_0px_#000000]" />
                     </div>
                     <div className="space-y-2">
                       <Label className="text-xs font-bold text-black">Email Address</Label>
-                      <Input placeholder="admin@mistik.io" className="h-10 text-xs bg-white border-2 border-black shadow-[2px_2px_0px_0px_#000000]" />
-                    </div>
-                    <div className="space-y-2">
-                      <Label className="text-xs font-bold text-black">Timezone</Label>
-                      <Input placeholder="UTC+07:00 (Jakarta)" className="h-10 text-xs bg-white border-2 border-black shadow-[2px_2px_0px_0px_#000000]" />
+                      <Input value={user.email || ""} readOnly className="h-10 text-xs bg-gray-100 border-2 border-black shadow-[2px_2px_0px_0px_#000000]" />
                     </div>
                   </div>
                 </CardContent>
@@ -107,13 +108,6 @@ export default function SettingsPage() {
                       <p className="text-[10px] text-gray-700 font-bold">Automatically reroute traffic if a node is detected as offline.</p>
                     </div>
                     <Switch />
-                  </div>
-                  <div className="flex items-center justify-between p-4 bg-[#F5F3FF] rounded-xl border-2 border-black shadow-[2px_2px_0px_0px_#000000]">
-                    <div className="space-y-0.5">
-                      <p className="text-xs font-bold text-black">Analytics Tracking</p>
-                      <p className="text-[10px] text-gray-700 font-bold">Collect detailed visitor data for every rotation event.</p>
-                    </div>
-                    <Switch defaultChecked />
                   </div>
                 </CardContent>
               </Card>
@@ -136,9 +130,6 @@ export default function SettingsPage() {
                       <Button variant="outline" size="sm" className="h-10 text-xs font-bold border-2 border-black shadow-[2px_2px_0px_0px_#000000] bg-[#7C3AED] text-white hover:bg-[#6d28d9]">Revoke</Button>
                     </div>
                   </div>
-                  <Button variant="outline" className="w-full h-10 text-xs font-bold border-2 border-dashed border-black bg-[#F5F3FF]">
-                    Create new secret key
-                  </Button>
                 </CardContent>
               </Card>
             </TabsContent>
@@ -159,27 +150,6 @@ export default function SettingsPage() {
                       <p className="text-[10px] text-gray-700 font-bold">Require a mobile code in addition to your password.</p>
                     </div>
                     <Button variant="outline" size="sm" className="text-xs font-bold h-9 border-2 border-black bg-[#10B981] text-white shadow-[2px_2px_0px_0px_#000000]">Enable</Button>
-                  </div>
-                </CardContent>
-              </Card>
-            </TabsContent>
-
-            <TabsContent value="notifications" className="space-y-6">
-              <Card className="rounded-2xl border-2 border-black bg-white shadow-[5px_5px_0px_0px_#000000] overflow-hidden">
-                <CardHeader className="py-4 px-6 border-b-2 border-black bg-[#F5F3FF]">
-                  <div className="flex items-center gap-2">
-                    <Bell size={16} className="text-black" />
-                    <CardTitle className="text-xs font-headline font-bold text-black uppercase tracking-wider">System Alerts</CardTitle>
-                  </div>
-                  <CardDescription className="text-xs font-bold text-gray-700">Choose how you receive important updates</CardDescription>
-                </CardHeader>
-                <CardContent className="p-6 space-y-4">
-                  <div className="flex items-center justify-between p-4 bg-[#F5F3FF] rounded-xl border-2 border-black shadow-[2px_2px_0px_0px_#000000]">
-                    <div className="space-y-0.5">
-                      <p className="text-xs font-bold text-black">Node Outage Reports</p>
-                      <p className="text-[10px] text-gray-700 font-bold">Get notified immediately when a domain node goes down.</p>
-                    </div>
-                    <Switch defaultChecked />
                   </div>
                 </CardContent>
               </Card>

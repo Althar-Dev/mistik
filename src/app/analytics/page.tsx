@@ -2,14 +2,16 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import {
-  BarChart3,
   TrendingUp,
   Users,
-  MousePointer2,
-  Globe2,
-  Calendar
+  Calendar,
+  Clock,
+  Activity,
+  Loader2
 } from "lucide-react";
+import { useUser } from "@/firebase";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from "@/components/ui/card";
 import { SidebarContent } from "@/components/dash-sidebar";
@@ -59,22 +61,24 @@ const chartConfig = {
 } satisfies ChartConfig;
 
 export default function AnalyticsPage() {
-  const [time, setTime] = useState<string | null>(null);
+  const { user, loading } = useUser();
+  const router = useRouter();
 
   useEffect(() => {
-    const update = () => {
-      const now = new Date();
-      setTime(now.toLocaleTimeString('en-US', {
-        hour12: false,
-        hour: '2-digit',
-        minute: '2-digit',
-        second: '2-digit'
-      }));
-    };
-    update();
-    const timer = setInterval(update, 1000);
-    return () => clearInterval(timer);
-  }, []);
+    if (!loading && !user) {
+      router.push("/login");
+    }
+  }, [user, loading, router]);
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-[#F5F3FF]">
+        <Loader2 className="animate-spin text-[#7C3AED]" size={40} />
+      </div>
+    );
+  }
+
+  if (!user) return null;
 
   return (
     <div className="flex min-h-screen bg-[#F5F3FF] text-black font-body">
@@ -96,7 +100,6 @@ export default function AnalyticsPage() {
             </Button>
           </div>
 
-          {/* Key Metrics */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
             <MetricCard label="Total Clicks" value="1.2M" change="+14.2%" icon={<TrendingUp size={16} />} accentColor="yellow" />
             <MetricCard label="Avg Latency" value="42ms" change="-8ms" icon={<Clock size={16} />} accentColor="mint" />
@@ -104,7 +107,6 @@ export default function AnalyticsPage() {
             <MetricCard label="Active Nodes" value="24/24" change="100%" icon={<Users size={16} />} accentColor="coral" />
           </div>
 
-          {/* Charts Grid */}
           <div className="grid grid-cols-1 xl:grid-cols-3 gap-4 md:gap-6">
             <Card className="xl:col-span-2 rounded-2xl border-2 border-black bg-white shadow-[5px_5px_0px_0px_#000000] overflow-hidden">
               <CardHeader className="py-4 px-6 border-b-2 border-black bg-[#F5F3FF]">
