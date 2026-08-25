@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState } from 'react';
@@ -13,7 +14,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { ShieldPlus, UserPlus, User, Mail, Lock } from 'lucide-react';
+import { UserPlus, User, Mail, Lock } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
 export default function RegisterPage() {
@@ -64,13 +65,6 @@ export default function RegisterPage() {
 
   return (
     <div className="min-h-screen bg-[#F5F3FF] flex flex-col items-center justify-center p-6 sm:p-8">
-      <Link href="/" className="mb-8 flex items-center gap-3 group transition-all duration-300">
-        <div className="w-10 h-10 bg-[#10B981] border-2 border-black rounded-xl shadow-[3px_3px_0px_0px_#000000] flex items-center justify-center group-hover:scale-110 transition-transform">
-          <ShieldPlus className="text-white" size={24} strokeWidth={2.5} />
-        </div>
-        <span className="text-2xl font-headline font-bold tracking-tight text-black">Mistik</span>
-      </Link>
-
       <Card className="w-full max-w-lg rounded-2xl border-2 border-black bg-white shadow-[8px_8px_0px_0px_#000000] overflow-hidden">
         <CardHeader className="text-center pt-8 pb-4 border-b-2 border-black bg-[#F5F3FF]">
           <CardTitle className="text-3xl font-headline font-bold">Buat Akun</CardTitle>
