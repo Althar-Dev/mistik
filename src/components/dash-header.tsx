@@ -20,15 +20,15 @@ export function DashHeader() {
   const logo = PlaceHolderImages.find(img => img.id === 'mistik-logo');
 
   return (
-    <header className="h-14 md:h-16 border-b flex items-center justify-between px-4 md:px-6 bg-white/80 backdrop-blur-md sticky top-0 z-10">
+    <header className="h-16 border-b-2 border-black flex items-center justify-between px-4 md:px-6 bg-white sticky top-0 z-20">
       <div className="flex items-center gap-3">
         <Sheet>
           <SheetTrigger asChild>
-            <Button variant="ghost" size="icon" className="lg:hidden rounded-lg h-9 w-9">
+            <Button variant="outline" size="icon" className="lg:hidden rounded-xl h-9 w-9 border-2 border-black shadow-[2px_2px_0px_0px_#000000]">
               <Menu size={18} />
             </Button>
           </SheetTrigger>
-          <SheetContent side="left" className="p-0 w-60">
+          <SheetContent side="left" className="p-0 w-64 border-r-2 border-black">
             <SheetHeader className="sr-only">
               <SheetTitle>Navigation Menu</SheetTitle>
               <SheetDescription>Access Mistik dashboard modules and system tools.</SheetDescription>
@@ -41,25 +41,25 @@ export function DashHeader() {
           <Image 
             src={logo?.imageUrl || "/img/icon.png"} 
             alt="Mistik Logo" 
-            width={20} 
-            height={20} 
-            className="w-5 h-5 object-contain"
+            width={24} 
+            height={24} 
+            className="w-6 h-6 object-contain"
           />
-          <span className="text-sm font-headline font-bold tracking-tight">Mistik</span>
+          <span className="text-sm font-headline font-bold tracking-tight text-black">Mistik</span>
         </div>
       </div>
       
       <div className="flex items-center gap-2 md:gap-3">
-        <Button className="h-8 px-3 text-[10px] font-bold rounded-full gap-1.5 bg-black text-white hover:bg-black/90 shadow-sm transition-all active:scale-95">
-          <Plus size={12} strokeWidth={3} />
+        <Button className="h-9 px-4 text-xs font-bold rounded-xl gap-1.5 bg-[#06B6D4] text-black border-2 border-black shadow-[2px_2px_0px_0px_#000000] hover:bg-[#22d3ee]">
+          <Plus size={14} strokeWidth={3} />
           <span className="hidden sm:inline">New Shortlink</span>
         </Button>
         
-        <Button variant="ghost" size="icon" className="rounded-full w-8 h-8 hover:bg-muted">
+        <Button variant="outline" size="icon" className="rounded-xl w-9 h-9 border-2 border-black bg-white shadow-[2px_2px_0px_0px_#000000] hover:bg-[#F5F3FF]">
           <Bell size={16} />
         </Button>
         
-        <div className="w-8 h-8 rounded-full bg-black flex items-center justify-center text-white text-[10px] font-bold border-2 border-white shadow-sm">
+        <div className="w-9 h-9 rounded-xl bg-[#8B5CF6] flex items-center justify-center text-white text-xs font-bold border-2 border-black shadow-[2px_2px_0px_0px_#000000]">
           A
         </div>
       </div>

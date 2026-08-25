@@ -16,6 +16,17 @@ export default {
         code: ['Source Code Pro', 'monospace'],
       },
       colors: {
+        neo: {
+          cream: '#F5F3FF',
+          yellow: '#06B6D4',
+          coral: '#7C3AED',
+          mint: '#10B981',
+          purple: '#8B5CF6',
+          pink: '#EC4899',
+          blue: '#2563EB',
+          silver: '#E2E8F0',
+          black: '#000000',
+        },
         background: 'hsl(var(--background))',
         foreground: 'hsl(var(--foreground))',
         card: {
@@ -59,6 +70,12 @@ export default {
           border: 'hsl(var(--sidebar-border))',
           ring: 'hsl(var(--sidebar-ring))',
         },
+      },
+      boxShadow: {
+        'neo-sm': '2px 2px 0px 0px #000000',
+        'neo': '4px 4px 0px 0px #000000',
+        'neo-lg': '6px 6px 0px 0px #000000',
+        'neo-xl': '8px 8px 0px 0px #000000',
       },
       borderRadius: {
         lg: 'var(--radius)',

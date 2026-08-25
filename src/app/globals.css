@@ -4,24 +4,24 @@
 
 @layer base {
   :root {
-    --background: 255 20% 99%; /* Very subtle violet white */
+    --background: 250 100% 98%; /* #F5F3FF Ice Violet */
     --foreground: 0 0% 0%;
     --card: 0 0% 100%;
     --card-foreground: 0 0% 0%;
     --popover: 0 0% 100%;
     --popover-foreground: 0 0% 0%;
-    --primary: 0 0% 0%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 255 10% 96%;
-    --secondary-foreground: 0 0% 0%;
-    --muted: 255 10% 97%;
-    --muted-foreground: 0 0% 45%;
-    --accent: 255 15% 96%;
-    --accent-foreground: 0 0% 0%;
-    --destructive: 0 84% 60%;
+    --primary: 189 94% 43%; /* #06B6D4 Electric Cyan */
+    --primary-foreground: 0 0% 0%;
+    --secondary: 263 90% 66%; /* #8B5CF6 Vibrant Purple */
+    --secondary-foreground: 0 0% 100%;
+    --muted: 250 30% 95%;
+    --muted-foreground: 250 10% 40%;
+    --accent: 160 84% 39%; /* #10B981 Emerald / Aqua Teal */
+    --accent-foreground: 0 0% 100%;
+    --destructive: 263 84% 58%; /* #7C3AED Deep Purple */
     --destructive-foreground: 0 0% 100%;
-    --border: 0 0% 92%;
-    --input: 0 0% 92%;
+    --border: 0 0% 0%; /* Solid Black */
+    --input: 0 0% 0%;
     --ring: 0 0% 0%;
     --radius: 0.75rem;
   }
@@ -29,32 +29,63 @@
 
 @layer base {
   * {
-    @apply border-border;
+    @apply border-black;
   }
   body {
-    @apply bg-background text-foreground font-body antialiased selection:bg-black selection:text-white;
+    @apply bg-[#F5F3FF] text-black font-body antialiased selection:bg-[#8B5CF6] selection:text-white;
   }
   h1, h2, h3, h4, h5, h6 {
-    @apply font-headline font-bold tracking-tight;
+    @apply font-headline font-bold tracking-tight text-black;
   }
 }
 
-.soft-shadow {
-  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05), 0 2px 8px -2px rgba(0, 0, 0, 0.03);
+.neo-box {
+  border: 2px solid #000000;
+  box-shadow: 4px 4px 0px 0px #000000;
+  transition: all 0.15s ease-in-out;
+}
+
+.neo-box-sm {
+  border: 2px solid #000000;
+  box-shadow: 2px 2px 0px 0px #000000;
+  transition: all 0.15s ease-in-out;
+}
+
+.neo-box-lg {
+  border: 3px solid #000000;
+  box-shadow: 6px 6px 0px 0px #000000;
+  transition: all 0.15s ease-in-out;
+}
+
+.neo-clickable {
+  transition: all 0.15s ease-in-out;
+}
+
+.neo-clickable:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0px 0px #000000;
+}
+
+.neo-clickable:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0px 0px #000000;
 }
 
 /* Custom Scrollbar */
 ::-webkit-scrollbar {
-  width: 5px;
+  width: 8px;
+  height: 8px;
 }
 ::-webkit-scrollbar-track {
-  @apply bg-transparent;
+  background: #F5F3FF;
+  border-left: 2px solid #000;
 }
 ::-webkit-scrollbar-thumb {
-  @apply bg-black/10 rounded-full;
+  background: #000000;
+  border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  @apply bg-black/20;
+  background: #06B6D4;
 }
 
 @layer utilities {
@@ -62,3 +93,4 @@
     font-family: 'Source Code Pro', monospace;
   }
 }
+

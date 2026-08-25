@@ -2,23 +2,23 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { 
-  Link2, 
-  Globe, 
-  BarChart3, 
+import {
+  Link2,
+  Globe,
+  BarChart3,
   ArrowRightLeft,
   Activity
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { 
-  Table, 
-  TableBody, 
-  TableCell, 
-  TableHead, 
-  TableHeader, 
-  TableRow 
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow
 } from "@/components/ui/table";
 import { SidebarContent } from "@/components/dash-sidebar";
 import { DashHeader } from "@/components/dash-header";
@@ -37,9 +37,9 @@ export default function MistikDashboard() {
   }, []);
 
   return (
-    <div className="flex min-h-screen bg-background text-foreground font-body">
+    <div className="flex min-h-screen bg-[#F5F3FF] text-black font-body">
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:flex w-60 flex-col border-r bg-white z-20">
+      <aside className="hidden lg:flex w-64 flex-col border-r-2 border-black bg-[#F5F3FF] z-20">
         <SidebarContent />
       </aside>
 
@@ -48,30 +48,30 @@ export default function MistikDashboard() {
         <DashHeader />
 
         {/* Dashboard Area */}
-        <div className="flex-1 p-4 md:p-6 space-y-4 md:space-y-6 overflow-auto bg-[#fafafa]">
+        <div className="flex-1 p-4 md:p-6 space-y-4 md:space-y-6 overflow-auto bg-[#F5F3FF]">
           {/* Stats Grid */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
-            <StatCard label="Shortlinks" value="1,284" sub="+12 today" icon={<Link2 size={16} />} />
-            <StatCard label="Domains" value="42" sub="3 offline" icon={<Globe size={16} />} />
-            <StatCard label="Traffic" value="892k" sub="+4.2% week" icon={<BarChart3 size={16} />} />
-            <StatCard label="Rotations" value="12,042" sub="Active" icon={<ArrowRightLeft size={16} />} />
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-5">
+            <StatCard label="Shortlinks" value="1,284" sub="+12 today" icon={<Link2 size={18} />} accentColor="yellow" />
+            <StatCard label="Domains" value="42" sub="3 offline" icon={<Globe size={18} />} accentColor="coral" />
+            <StatCard label="Traffic" value="892k" sub="+4.2% week" icon={<BarChart3 size={18} />} accentColor="mint" />
+            <StatCard label="Rotations" value="12,042" sub="Active" icon={<ArrowRightLeft size={18} />} accentColor="purple" />
           </div>
 
           <div className="grid grid-cols-1 gap-4 md:gap-6">
             {/* Domain Pool Table */}
-            <Card className="rounded-xl shadow-[0_2px_10px_-4px_rgba(0,0,0,0.05)] border-black/5 overflow-hidden">
-              <CardHeader className="flex flex-row items-center justify-between py-3 px-4 border-b border-black/5 space-y-0">
-                <CardTitle className="text-[11px] font-headline font-bold text-muted-foreground">Domain cluster pool</CardTitle>
-                <Button variant="ghost" size="sm" className="rounded-md px-2 text-[10px] font-bold h-6 hover:bg-muted">Configure</Button>
+            <Card className="rounded-2xl border-2 border-black bg-white shadow-[5px_5px_0px_0px_#000000] overflow-hidden">
+              <CardHeader className="flex flex-row items-center justify-between py-3 px-5 border-b-2 border-black bg-[#F5F3FF] space-y-0">
+                <CardTitle className="text-xs font-headline font-bold text-black uppercase tracking-wider">Domain cluster pool</CardTitle>
+                <Button variant="outline" size="sm" className="rounded-xl px-3 text-xs font-bold h-7 border-2 border-black bg-white shadow-[2px_2px_0px_0px_#000000]">Configure</Button>
               </CardHeader>
               <CardContent className="p-0">
                 <Table>
                   <TableHeader>
-                    <TableRow className="hover:bg-transparent border-b border-black/5">
-                      <TableHead className="text-[10px] font-bold text-muted-foreground py-2 pl-4">Node domain</TableHead>
-                      <TableHead className="text-[10px] font-bold text-muted-foreground py-2 hidden sm:table-cell">Status</TableHead>
-                      <TableHead className="text-[10px] font-bold text-muted-foreground py-2">Health</TableHead>
-                      <TableHead className="w-10"></TableHead>
+                    <TableRow className="hover:bg-transparent border-b-2 border-black bg-gray-50">
+                      <TableHead className="text-xs font-bold text-black py-3 pl-5">Node domain</TableHead>
+                      <TableHead className="text-xs font-bold text-black py-3 hidden sm:table-cell">Status</TableHead>
+                      <TableHead className="text-xs font-bold text-black py-3">Health</TableHead>
+                      <TableHead className="w-12 py-3"></TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -85,50 +85,56 @@ export default function MistikDashboard() {
             </Card>
           </div>
         </div>
-
-        {/* Footer */}
-        <footer className="h-8 border-t bg-white px-4 md:px-6 flex items-center justify-between text-[9px] font-bold tracking-tight text-muted-foreground/60">
-          <div className="flex gap-4 md:gap-6">
-            <span className="flex items-center gap-1">Node: Singapore-01</span>
-            <span className="hidden sm:inline">Build: 2.4.0-stable</span>
-          </div>
-          <div>
-            Sys clock: {time ?? "00:00:00"}
-          </div>
-        </footer>
       </main>
     </div>
   );
 }
 
-function StatCard({ label, value, sub, icon }: { label: string, value: string, sub: string, icon: React.ReactNode }) {
+function StatCard({
+  label,
+  value,
+  sub,
+  icon,
+  accentColor = "yellow"
+}: {
+  label: string,
+  value: string,
+  sub: string,
+  icon: React.ReactNode,
+  accentColor?: "yellow" | "coral" | "mint" | "purple"
+}) {
+  const bgClasses = {
+    yellow: "bg-[#06B6D4] text-black",
+    coral: "bg-[#7C3AED] text-white",
+    mint: "bg-[#10B981] text-white",
+    purple: "bg-[#8B5CF6] text-white"
+  }[accentColor];
+
   return (
-    <Card className="rounded-xl border-black/5 shadow-sm hover:shadow-md transition-all duration-300">
-      <CardContent className="p-3 md:p-4">
-        <div className="flex justify-between items-start mb-2">
-          <div className="p-1.5 bg-muted rounded-md text-black">{icon}</div>
-          <span className="text-[8px] font-bold px-1.5 py-0.5 bg-muted/50 rounded-full text-muted-foreground">{sub}</span>
-        </div>
-        <h3 className="text-lg md:text-xl font-headline font-bold tracking-tight text-black leading-tight">{value}</h3>
-        <p className="text-[9px] text-muted-foreground font-bold mt-0.5">{label}</p>
-      </CardContent>
-    </Card>
+    <div className={`p-4 md:p-5 rounded-2xl ${bgClasses} border-2 border-black shadow-[4px_4px_0px_0px_#000000] hover:-translate-y-0.5 hover:shadow-[6px_6px_0px_0px_#000000] transition-all`}>
+      <div className="flex justify-between items-start mb-3">
+        <div className="p-2 bg-white border-2 border-black rounded-xl text-black shadow-[2px_2px_0px_0px_#000000]">{icon}</div>
+        <span className="text-[10px] font-bold px-2.5 py-0.5 bg-white border-2 border-black rounded-full text-black shadow-[2px_2px_0px_0px_#000000]">{sub}</span>
+      </div>
+      <h3 className="text-2xl md:text-3xl font-headline font-bold leading-none">{value}</h3>
+      <p className="text-xs font-bold mt-1.5">{label}</p>
+    </div>
   );
 }
 
 function DomainRow({ name, status, health, error = false }: { name: string, status: string, health: string, error?: boolean }) {
   return (
-    <TableRow className="hover:bg-muted/30 border-b border-black/5 last:border-none">
-      <TableCell className="font-bold text-[11px] py-3 text-black pl-4">{name}</TableCell>
-      <TableCell className="hidden sm:table-cell py-3">
-        <Badge variant={error ? "destructive" : "secondary"} className={`text-[8px] font-bold px-1.5 py-0 rounded-md ${!error ? "bg-emerald-50 text-emerald-700 border-emerald-100" : ""}`}>
+    <TableRow className="hover:bg-[#F5F3FF] border-b border-black last:border-none">
+      <TableCell className="font-bold text-xs py-3.5 text-black pl-5">{name}</TableCell>
+      <TableCell className="hidden sm:table-cell py-3.5">
+        <Badge variant={error ? "destructive" : "mint"} className="text-xs font-bold px-3 py-0.5">
           {status}
         </Badge>
       </TableCell>
-      <TableCell className="font-bold text-[10px] text-black py-3">{health}</TableCell>
-      <TableCell className="text-right py-3 pr-2">
-        <Button variant="ghost" size="icon" className="h-6 w-6 rounded-md hover:bg-muted">
-          <Activity size={12} className="opacity-50" />
+      <TableCell className="font-bold text-xs text-black py-3.5">{health}</TableCell>
+      <TableCell className="text-right py-3.5 pr-4">
+        <Button variant="outline" size="icon" className="h-7 w-7 rounded-lg border-2 border-black shadow-[2px_2px_0px_0px_#000000] bg-white">
+          <Activity size={13} className="text-black" />
         </Button>
       </TableCell>
     </TableRow>

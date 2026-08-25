@@ -30,32 +30,32 @@ export default function AdminDashboard() {
           label="CPU load" 
           value={`${cpuUsage}%`} 
           progress={cpuUsage}
-          icon={<Cpu size={18} className="text-black" />}
-          color="bg-black"
+          icon={<Cpu size={20} className="text-black" />}
+          accentColor="yellow"
         />
         <ResourceCard 
           label="RAM usage" 
           value={`${ramUsage}%`} 
           progress={ramUsage}
-          icon={<HardDrive size={18} className="text-black" />}
-          color="bg-black"
+          icon={<HardDrive size={20} className="text-black" />}
+          accentColor="purple"
         />
         <ResourceCard 
           label="Network throughput" 
           value="892 Mb/s" 
           progress={78}
-          icon={<Wifi size={18} className="text-black" />}
-          color="bg-black"
+          icon={<Wifi size={20} className="text-black" />}
+          accentColor="mint"
         />
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {/* System Health Status */}
-        <Card className="bg-white border-black/5 rounded-2xl shadow-sm">
-          <CardHeader className="py-4 px-5 border-b border-black/5">
-            <CardTitle className="text-[11px] font-bold text-muted-foreground tracking-tight">Node health status</CardTitle>
+        <Card className="bg-white border-2 border-black rounded-2xl shadow-[5px_5px_0px_0px_#000000] overflow-hidden">
+          <CardHeader className="py-4 px-6 border-b-2 border-black bg-[#F5F3FF]">
+            <CardTitle className="text-xs font-bold text-black uppercase tracking-wider">Node health status</CardTitle>
           </CardHeader>
-          <CardContent className="p-5 space-y-4">
+          <CardContent className="p-6 space-y-4">
             <HealthItem label="API Gateway" status="operational" latency="12ms" />
             <HealthItem label="Database Cluster" status="operational" latency="45ms" />
             <HealthItem label="Link Rotator Engine" status="operational" latency="8ms" />
@@ -64,11 +64,11 @@ export default function AdminDashboard() {
         </Card>
 
         {/* System Alerts */}
-        <Card className="bg-white border-black/5 rounded-2xl shadow-sm">
-          <CardHeader className="py-4 px-5 border-b border-black/5">
-            <CardTitle className="text-[11px] font-bold text-muted-foreground tracking-tight">Active alerts</CardTitle>
+        <Card className="bg-white border-2 border-black rounded-2xl shadow-[5px_5px_0px_0px_#000000] overflow-hidden">
+          <CardHeader className="py-4 px-6 border-b-2 border-black bg-[#F5F3FF]">
+            <CardTitle className="text-xs font-bold text-black uppercase tracking-wider">Active alerts</CardTitle>
           </CardHeader>
-          <CardContent className="p-4 space-y-3">
+          <CardContent className="p-6 space-y-3">
             <AlertItem 
               type="error"
               title="SSL expiration"
@@ -91,31 +91,51 @@ export default function AdminDashboard() {
   );
 }
 
-function ResourceCard({ label, value, progress, icon, color }: { label: string, value: string, progress: number, icon: React.ReactNode, color: string }) {
+function ResourceCard({ 
+  label, 
+  value, 
+  progress, 
+  icon,
+  accentColor = "yellow"
+}: { 
+  label: string, 
+  value: string, 
+  progress: number, 
+  icon: React.ReactNode,
+  accentColor?: "yellow" | "purple" | "mint"
+}) {
+  const bgClasses = {
+    yellow: "bg-[#06B6D4] text-black",
+    purple: "bg-[#8B5CF6] text-white",
+    mint: "bg-[#10B981] text-white"
+  }[accentColor];
+
   return (
-    <Card className="bg-white border-black/5 rounded-2xl p-5 hover:shadow-md transition-all">
+    <div className={`${bgClasses} border-2 border-black rounded-2xl p-5 shadow-[4px_4px_0px_0px_#000000] hover:-translate-y-0.5 transition-all`}>
       <div className="flex justify-between items-start mb-4">
-        <div className="w-10 h-10 rounded-xl bg-muted/50 flex items-center justify-center border border-black/5">
+        <div className="w-10 h-10 rounded-xl bg-white border-2 border-black flex items-center justify-center shadow-[2px_2px_0px_0px_#000000]">
           {icon}
         </div>
-        <span className="text-2xl font-headline font-bold text-black">{value}</span>
+        <span className="text-3xl font-headline font-bold leading-none">{value}</span>
       </div>
-      <p className="text-[11px] font-bold text-muted-foreground tracking-tight mb-2">{label}</p>
-      <Progress value={progress} className="h-1.5 bg-muted" indicatorClassName={color} />
-    </Card>
+      <p className="text-xs font-bold tracking-tight mb-2.5">{label}</p>
+      <div className="w-full bg-white border-2 border-black rounded-full h-3.5 p-0.5 shadow-[2px_2px_0px_0px_#000000] overflow-hidden">
+        <div className="bg-black h-full rounded-full transition-all duration-500" style={{ width: `${progress}%` }} />
+      </div>
+    </div>
   );
 }
 
 function HealthItem({ label, status, latency }: { label: string, status: string, latency: string }) {
   return (
-    <div className="flex items-center justify-between">
-      <div className="flex items-center gap-2">
-        <div className="w-2 h-2 rounded-full bg-emerald-500" />
-        <span className="text-[11px] font-bold text-black">{label}</span>
+    <div className="flex items-center justify-between p-3 rounded-xl border-2 border-black bg-[#F5F3FF] shadow-[2px_2px_0px_0px_#000000]">
+      <div className="flex items-center gap-2.5">
+        <div className="w-3 h-3 rounded-full bg-[#10B981] border border-black shadow-sm" />
+        <span className="text-xs font-bold text-black">{label}</span>
       </div>
-      <div className="flex items-center gap-4">
-        <span className="text-[10px] text-muted-foreground font-medium">{latency}</span>
-        <span className="text-[10px] font-bold text-emerald-600">{status}</span>
+      <div className="flex items-center gap-3">
+        <span className="text-xs text-gray-700 font-bold">{latency}</span>
+        <span className="text-xs font-bold bg-[#10B981] border border-black px-2 py-0.5 rounded-md text-white">{status}</span>
       </div>
     </div>
   );
@@ -123,17 +143,17 @@ function HealthItem({ label, status, latency }: { label: string, status: string,
 
 function AlertItem({ title, desc, type }: { title: string, desc: string, type: 'error' | 'warning' | 'info' }) {
   const colors = {
-    error: 'bg-red-50 text-red-600 border-red-100',
-    warning: 'bg-yellow-50 text-yellow-600 border-yellow-100',
-    info: 'bg-blue-50 text-blue-600 border-blue-100',
+    error: 'bg-[#7C3AED] text-white',
+    warning: 'bg-[#06B6D4] text-black',
+    info: 'bg-[#8B5CF6] text-white',
   };
   
   return (
-    <div className={`p-3 rounded-xl border ${colors[type]} flex gap-3`}>
-      <AlertCircle size={14} className="shrink-0 mt-0.5" />
+    <div className={`p-3.5 rounded-xl border-2 border-black ${colors[type]} flex gap-3 shadow-[3px_3px_0px_0px_#000000]`}>
+      <AlertCircle size={18} className="shrink-0 mt-0.5 stroke-[2.5]" />
       <div>
-        <h5 className="text-[11px] font-bold leading-none mb-1">{title}</h5>
-        <p className="text-[9px] font-medium opacity-80">{desc}</p>
+        <h5 className="text-xs font-bold leading-none mb-1">{title}</h5>
+        <p className="text-xs font-semibold opacity-90">{desc}</p>
       </div>
     </div>
   );

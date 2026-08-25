@@ -2,11 +2,11 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { 
-  Search, 
-  MoreVertical, 
-  ExternalLink, 
-  Copy, 
+import {
+  Search,
+  MoreVertical,
+  ExternalLink,
+  Copy,
   Trash2,
   Filter
 } from "lucide-react";
@@ -14,13 +14,13 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { 
-  Table, 
-  TableBody, 
-  TableCell, 
-  TableHead, 
-  TableHeader, 
-  TableRow 
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow
 } from "@/components/ui/table";
 import {
   DropdownMenu,
@@ -41,13 +41,13 @@ export default function ShortlinksPage() {
     };
     update();
     const timer = setInterval(update, 1000);
-    return () => setInterval(update, 1000);
+    return () => clearInterval(timer);
   }, []);
 
   return (
-    <div className="flex min-h-screen bg-background text-foreground font-body">
+    <div className="flex min-h-screen bg-[#F5F3FF] text-black font-body">
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:flex w-60 flex-col border-r bg-white z-20">
+      <aside className="hidden lg:flex w-64 flex-col border-r-2 border-black bg-[#F5F3FF] z-20">
         <SidebarContent />
       </aside>
 
@@ -56,157 +56,156 @@ export default function ShortlinksPage() {
         <DashHeader />
 
         {/* Dashboard Area */}
-        <div className="flex-1 p-4 md:p-6 space-y-4 md:space-y-6 overflow-auto bg-[#fafafa]">
-          
+        <div className="flex-1 p-4 md:p-6 space-y-4 md:space-y-6 overflow-auto bg-[#F5F3FF]">
+
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <h2 className="text-xl font-headline font-bold text-black tracking-tight">Shortlinks</h2>
-              <p className="text-[11px] text-muted-foreground font-bold">Manage and monitor your logic rotation paths.</p>
+              <h2 className="text-2xl font-headline font-bold text-black tracking-tight">Shortlinks</h2>
+              <p className="text-xs text-black font-bold">Manage and monitor your logic rotation paths.</p>
             </div>
             <div className="flex items-center gap-2">
               <div className="relative w-full sm:w-64">
-                <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground" size={12} />
-                <Input 
-                  placeholder="Search alias or target..." 
-                  className="pl-8 h-8 text-[11px] bg-white border-black/5 focus:ring-black" 
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-black" size={14} />
+                <Input
+                  placeholder="Search alias or target..."
+                  className="pl-9 h-9 text-xs bg-white border-2 border-black focus:shadow-[4px_4px_0px_0px_#000000]"
                 />
               </div>
-              <Button variant="outline" size="sm" className="h-8 px-2 text-[10px] font-bold border-black/5 bg-white">
-                <Filter size={12} className="mr-1.5" /> Filter
+              <Button variant="outline" size="sm" className="h-9 px-3 text-xs font-bold border-2 border-black bg-white shadow-[2px_2px_0px_0px_#000000]">
+                <Filter size={14} className="mr-1.5" /> Filter
               </Button>
             </div>
           </div>
 
           {/* Quick Stats */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-            <QuickStat label="Total Links" value="1,284" />
-            <QuickStat label="Active Clicks" value="892.4k" />
-            <QuickStat label="Broken Paths" value="2" alert />
-            <QuickStat label="Today's Growth" value="+12" />
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
+            <QuickStat label="Total Links" value="1,284" accentColor="yellow" />
+            <QuickStat label="Active Clicks" value="892.4k" accentColor="mint" />
+            <QuickStat label="Broken Paths" value="2" alert accentColor="coral" />
+            <QuickStat label="Today's Growth" value="+12" accentColor="purple" />
           </div>
 
-          <Card className="rounded-xl shadow-[0_2px_10px_-4px_rgba(0,0,0,0.05)] border-black/5 overflow-hidden">
+          <Card className="rounded-2xl border-2 border-black bg-white shadow-[5px_5px_0px_0px_#000000] overflow-hidden">
             <CardContent className="p-0">
               <Table>
                 <TableHeader>
-                  <TableRow className="hover:bg-transparent border-b border-black/5 bg-white">
-                    <TableHead className="text-[10px] font-bold text-muted-foreground py-2 pl-4">Alias / Path</TableHead>
-                    <TableHead className="text-[10px] font-bold text-muted-foreground py-2">Target URL</TableHead>
-                    <TableHead className="text-[10px] font-bold text-muted-foreground py-2 hidden sm:table-cell">Status</TableHead>
-                    <TableHead className="text-[10px] font-bold text-muted-foreground py-2">Clicks</TableHead>
-                    <TableHead className="w-10 pr-4"></TableHead>
+                  <TableRow className="hover:bg-transparent border-b-2 border-black bg-[#F5F3FF]">
+                    <TableHead className="text-xs font-bold text-black py-3 pl-5">Alias / Path</TableHead>
+                    <TableHead className="text-xs font-bold text-black py-3">Target URL</TableHead>
+                    <TableHead className="text-xs font-bold text-black py-3 hidden sm:table-cell">Status</TableHead>
+                    <TableHead className="text-xs font-bold text-black py-3">Clicks</TableHead>
+                    <TableHead className="w-12 pr-4"></TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  <LinkRow 
-                    alias="promo-summer-24" 
-                    path="mstk.io/s24" 
-                    target="https://shop.brand.com/campaign/summer-2024" 
-                    clicks="12,402" 
-                    status="Active" 
+                  <LinkRow
+                    alias="promo-summer"
+                    path="/s/summer24"
+                    target="https://campaign.brand.com/v2/landing"
+                    clicks="142.8k"
+                    status="Active"
                   />
-                  <LinkRow 
-                    alias="referral-node-1" 
-                    path="mstk.io/ref1" 
-                    target="https://app.mistik.io/signup?ref=internal" 
-                    clicks="4,291" 
-                    status="Active" 
+                  <LinkRow
+                    alias="app-download"
+                    path="/s/get-app"
+                    target="https://store.apple.com/app/id984920"
+                    clicks="88.2k"
+                    status="Active"
                   />
-                  <LinkRow 
-                    alias="beta-redirect" 
-                    path="mstk.io/beta" 
-                    target="https://legacy-site.net/beta-v2" 
-                    clicks="892" 
-                    status="Offline" 
+                  <LinkRow
+                    alias="partner-ref"
+                    path="/s/ref-hub"
+                    target="https://partner-portal.io/register"
+                    clicks="0"
+                    status="Error"
                     error
                   />
-                  <LinkRow 
-                    alias="marketing-ad-fb" 
-                    path="mstk.io/fb-ads" 
-                    target="https://facebook.com/ads/manager/129402" 
-                    clicks="45,012" 
-                    status="Active" 
-                  />
-                  <LinkRow 
-                    alias="social-bio-link" 
-                    path="mstk.io/bio" 
-                    target="https://linktree.com/mistik-official" 
-                    clicks="8,122" 
-                    status="Active" 
+                  <LinkRow
+                    alias="doc-latest"
+                    path="/s/docs"
+                    target="https://docs.mistic.dev/v2/api"
+                    clicks="12.4k"
+                    status="Active"
                   />
                 </TableBody>
               </Table>
             </CardContent>
           </Card>
         </div>
-
-        {/* Footer */}
-        <footer className="h-8 border-t bg-white px-4 md:px-6 flex items-center justify-between text-[9px] font-bold tracking-tight text-muted-foreground/60">
-          <div className="flex gap-4 md:gap-6">
-            <span className="flex items-center gap-1">Node: Singapore-01</span>
-            <span className="hidden sm:inline">Shortlink Engine: 1.2.0</span>
-          </div>
-          <div>
-            Sys clock: {time ?? "00:00:00"}
-          </div>
-        </footer>
       </main>
     </div>
   );
 }
 
-function QuickStat({ label, value, alert = false }: { label: string, value: string, alert?: boolean }) {
+function QuickStat({
+  label,
+  value,
+  alert = false,
+  accentColor = "yellow"
+}: {
+  label: string,
+  value: string,
+  alert?: boolean,
+  accentColor?: "yellow" | "mint" | "coral" | "purple"
+}) {
+  const bgClasses = {
+    yellow: "bg-[#06B6D4] text-black",
+    mint: "bg-[#10B981] text-white",
+    coral: "bg-[#7C3AED] text-white",
+    purple: "bg-[#8B5CF6] text-white"
+  }[accentColor];
+
   return (
-    <div className="bg-white border border-black/5 p-2.5 rounded-lg shadow-sm">
-      <p className="text-[9px] font-bold text-muted-foreground">{label}</p>
-      <h4 className={`text-md font-bold font-headline ${alert ? "text-destructive" : "text-black"}`}>{value}</h4>
+    <div className={`${bgClasses} border-2 border-black p-3.5 rounded-2xl shadow-[3px_3px_0px_0px_#000000] hover:-translate-y-0.5 transition-all`}>
+      <p className="text-xs font-bold">{label}</p>
+      <h4 className="text-xl font-bold font-headline mt-0.5">{value}</h4>
     </div>
   );
 }
 
-function LinkRow({ alias, path, target, clicks, status, error = false }: { 
-  alias: string, 
-  path: string, 
-  target: string, 
-  clicks: string, 
+function LinkRow({ alias, path, target, clicks, status, error = false }: {
+  alias: string,
+  path: string,
+  target: string,
+  clicks: string,
   status: string,
-  error?: boolean 
+  error?: boolean
 }) {
   return (
-    <TableRow className="hover:bg-muted/30 border-b border-black/5 last:border-none bg-white">
-      <TableCell className="py-3 pl-4">
+    <TableRow className="hover:bg-[#F5F3FF] border-b border-black last:border-none bg-white">
+      <TableCell className="py-3.5 pl-5">
         <div className="flex flex-col">
-          <span className="font-bold text-[11px] text-black">{alias}</span>
-          <span className="text-[9px] text-muted-foreground font-medium">{path}</span>
+          <span className="font-bold text-xs text-black">{alias}</span>
+          <span className="text-[10px] text-gray-700 font-bold">{path}</span>
         </div>
       </TableCell>
-      <TableCell className="py-3">
-        <span className="text-[10px] text-muted-foreground truncate block max-w-[150px] sm:max-w-[250px]">
+      <TableCell className="py-3.5">
+        <span className="text-xs font-semibold text-gray-700 truncate block max-w-[150px] sm:max-w-[250px]">
           {target}
         </span>
       </TableCell>
-      <TableCell className="hidden sm:table-cell py-3">
-        <Badge variant={error ? "destructive" : "secondary"} className={`text-[8px] font-bold px-1.5 py-0 rounded-md ${!error ? "bg-emerald-50 text-emerald-700 border-emerald-100" : ""}`}>
+      <TableCell className="hidden sm:table-cell py-3.5">
+        <Badge variant={error ? "destructive" : "mint"} className="text-xs font-bold px-3 py-0.5">
           {status}
         </Badge>
       </TableCell>
-      <TableCell className="font-bold text-[10px] text-black py-3">{clicks}</TableCell>
-      <TableCell className="text-right py-3 pr-4">
+      <TableCell className="font-bold text-xs text-black py-3.5">{clicks}</TableCell>
+      <TableCell className="text-right py-3.5 pr-4">
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="icon" className="h-7 w-7 rounded-md hover:bg-muted">
-              <MoreVertical size={14} className="opacity-50" />
+            <Button variant="outline" size="icon" className="h-7 w-7 rounded-lg border-2 border-black bg-white shadow-[2px_2px_0px_0px_#000000]">
+              <MoreVertical size={14} className="text-black" />
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-32 border-black/5">
-            <DropdownMenuItem className="text-[10px] font-bold gap-2">
-              <Copy size={12} /> Copy Link
+          <DropdownMenuContent align="end" className="w-36 border-2 border-black shadow-[4px_4px_0px_0px_#000000]">
+            <DropdownMenuItem className="text-xs font-bold gap-2">
+              <Copy size={13} /> Copy Link
             </DropdownMenuItem>
-            <DropdownMenuItem className="text-[10px] font-bold gap-2">
-              <ExternalLink size={12} /> Open Target
+            <DropdownMenuItem className="text-xs font-bold gap-2">
+              <ExternalLink size={13} /> Open Target
             </DropdownMenuItem>
-            <DropdownMenuItem className="text-[10px] font-bold gap-2 text-destructive">
-              <Trash2 size={12} /> Delete
+            <DropdownMenuItem className="text-xs font-bold gap-2 text-destructive focus:bg-[#7C3AED] focus:text-white">
+              <Trash2 size={13} /> Delete
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
