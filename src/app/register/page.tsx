@@ -10,12 +10,12 @@ import {
   GoogleAuthProvider
 } from 'firebase/auth';
 import { doc, setDoc, serverTimestamp } from 'firebase/firestore';
-import { useAuth, useFirestore } from '@/firebase';
+import { useAuth, useFirestore, errorEmitter, FirestorePermissionError } from '@/firebase';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { UserPlus, User, Mail, Lock, ArrowRight } from 'lucide-react';
+import { UserPlus, User, Mail, Lock } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
 export default function RegisterPage() {
@@ -40,23 +40,29 @@ export default function RegisterPage() {
       
       await updateProfile(user, { displayName: name });
       
-      await setDoc(doc(db, 'users', user.uid), {
+      const userRef = doc(db, 'users', user.uid);
+      const userData = {
         uid: user.uid,
         email: user.email,
         displayName: name,
         createdAt: serverTimestamp(),
-      });
-      
-      toast({
-        title: "Pendaftaran Berhasil",
-        description: "Akun Anda telah berhasil dibuat.",
-      });
+      };
+
+      setDoc(userRef, userData, { merge: true })
+        .catch(async (serverError) => {
+          const permissionError = new FirestorePermissionError({
+            path: userRef.path,
+            operation: 'write',
+            requestResourceData: userData,
+          });
+          errorEmitter.emit('permission-error', permissionError);
+        });
       
       router.push('/dashboard');
     } catch (error: any) {
       toast({
         variant: "destructive",
-        title: "Pendaftaran Gagal",
+        title: "Registration Failed",
         description: error.message,
       });
     } finally {
@@ -72,20 +78,31 @@ export default function RegisterPage() {
       const result = await signInWithPopup(auth, provider);
       const user = result.user;
 
-      await setDoc(doc(db, 'users', user.uid), {
+      const userRef = doc(db, 'users', user.uid);
+      const userData = {
         uid: user.uid,
         email: user.email,
         displayName: user.displayName,
         photoURL: user.photoURL,
         createdAt: serverTimestamp(),
-      }, { merge: true });
+      };
+
+      setDoc(userRef, userData, { merge: true })
+        .catch(async (serverError) => {
+          const permissionError = new FirestorePermissionError({
+            path: userRef.path,
+            operation: 'write',
+            requestResourceData: userData,
+          });
+          errorEmitter.emit('permission-error', permissionError);
+        });
 
       router.push('/dashboard');
     } catch (error: any) {
       toast({
         variant: "destructive",
-        title: "Gagal dengan Google",
-        description: error.message,
+        title: "Google Login Failed",
+        description: error.message || "Could not sign in with Google.",
       });
     }
   };
@@ -94,50 +111,47 @@ export default function RegisterPage() {
     <div className="min-h-screen bg-[#F5F3FF] flex flex-col items-center justify-center p-6 sm:p-8">
       <Card className="w-full max-w-lg rounded-2xl border-2 border-black bg-white shadow-[8px_8px_0px_0px_#000000] overflow-hidden">
         <CardHeader className="text-center pt-8 pb-4 border-b-2 border-black bg-[#F5F3FF]">
-          <CardTitle className="text-3xl font-headline font-bold">Buat Akun</CardTitle>
+          <CardTitle className="text-3xl font-headline font-bold text-black">Sign Up</CardTitle>
           <CardDescription className="text-sm font-semibold text-gray-600 mt-1">
-            Lengkapi data diri Anda untuk mendaftar
+            Create an account to start managing your assets.
           </CardDescription>
         </CardHeader>
         <CardContent className="p-8 space-y-6">
           <form onSubmit={handleRegister} className="space-y-5">
             <div className="space-y-2">
               <Label className="text-xs font-bold uppercase tracking-wider text-black flex items-center gap-2">
-                <User size={14} className="text-[#10B981]" /> Nama Lengkap
+                <User size={14} /> Full Name
               </Label>
               <Input 
                 type="text" 
-                placeholder="Nama Anda" 
+                placeholder="John Doe" 
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 required
-                className="h-12 border-2 border-black bg-white shadow-[3px_3px_0px_0px_#000000] font-semibold"
               />
             </div>
             <div className="space-y-2">
               <Label className="text-xs font-bold uppercase tracking-wider text-black flex items-center gap-2">
-                <Mail size={14} className="text-[#10B981]" /> Alamat Email
+                <Mail size={14} /> Email Address
               </Label>
               <Input 
                 type="email" 
-                placeholder="email@contoh.com" 
+                placeholder="email@example.com" 
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
-                className="h-12 border-2 border-black bg-white shadow-[3px_3px_0px_0px_#000000] font-semibold"
               />
             </div>
             <div className="space-y-2">
               <Label className="text-xs font-bold uppercase tracking-wider text-black flex items-center gap-2">
-                <Lock size={14} className="text-[#10B981]" /> Password Baru
+                <Lock size={14} /> New Password
               </Label>
               <Input 
                 type="password" 
-                placeholder="Masukkan password Anda" 
+                placeholder="Create a strong password" 
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
-                className="h-12 border-2 border-black bg-white shadow-[3px_3px_0px_0px_#000000] font-semibold"
               />
             </div>
             
@@ -146,9 +160,9 @@ export default function RegisterPage() {
               disabled={loading}
               className="w-full h-14 bg-[#10B981] text-white font-bold border-2 border-black shadow-[4px_4px_0px_0px_#000000] hover:bg-[#059669] group active:shadow-[1px_1px_0px_0px_#000000] active:translate-x-1 active:translate-y-1 transition-all"
             >
-              {loading ? 'Memproses...' : (
+              {loading ? 'Processing...' : (
                 <>
-                  Daftar Sekarang <UserPlus className="ml-2 group-hover:rotate-12 transition-transform" size={20} />
+                  Create Account <UserPlus className="ml-2 group-hover:rotate-12 transition-transform" size={20} />
                 </>
               )}
             </Button>
@@ -159,7 +173,7 @@ export default function RegisterPage() {
               <span className="w-full border-t-2 border-black"></span>
             </div>
             <div className="relative flex justify-center text-[10px] uppercase font-bold">
-              <span className="bg-white px-4 text-gray-500">Atau daftar dengan</span>
+              <span className="bg-white px-4 text-gray-500">Or sign up with</span>
             </div>
           </div>
 
@@ -173,7 +187,7 @@ export default function RegisterPage() {
           </Button>
 
           <p className="text-center text-xs font-bold text-gray-600 mt-2">
-            Sudah punya akun? <Link href="/login" className="text-[#06B6D4] hover:underline underline-offset-4">Masuk di sini</Link>
+            Already have an account? <Link href="/login" className="text-[#06B6D4] hover:underline underline-offset-4">Log in here</Link>
           </p>
         </CardContent>
       </Card>

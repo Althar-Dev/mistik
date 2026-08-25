@@ -36,8 +36,8 @@ export default function LoginPage() {
     } catch (error: any) {
       toast({
         variant: "destructive",
-        title: "Gagal Masuk",
-        description: "Email atau password salah.",
+        title: "Login Failed",
+        description: "Invalid email or password.",
       });
     } finally {
       setLoading(false);
@@ -54,8 +54,8 @@ export default function LoginPage() {
     } catch (error: any) {
       toast({
         variant: "destructive",
-        title: "Gagal Masuk dengan Google",
-        description: error.message,
+        title: "Google Login Failed",
+        description: error.message || "Failed to sign in with Google. Please check your connection or browser settings.",
       });
     }
   };
@@ -64,40 +64,38 @@ export default function LoginPage() {
     <div className="min-h-screen bg-[#F5F3FF] flex flex-col items-center justify-center p-6 sm:p-8">
       <Card className="w-full max-w-md rounded-2xl border-2 border-black bg-white shadow-[8px_8px_0px_0px_#000000] overflow-hidden">
         <CardHeader className="text-center pt-8 pb-4 border-b-2 border-black bg-[#F5F3FF]">
-          <CardTitle className="text-3xl font-headline font-bold">Masuk</CardTitle>
+          <CardTitle className="text-3xl font-headline font-bold text-black">Login</CardTitle>
           <CardDescription className="text-sm font-semibold text-gray-600 mt-1">
-            Silakan masuk ke akun Anda untuk melanjutkan
+            Welcome back. Please enter your credentials.
           </CardDescription>
         </CardHeader>
         <CardContent className="p-8 space-y-6">
           <form onSubmit={handleEmailLogin} className="space-y-5">
             <div className="space-y-2">
               <Label className="text-xs font-bold uppercase tracking-wider text-black flex items-center gap-2">
-                <Mail size={14} className="text-[#7C3AED]" /> Alamat Email
+                <Mail size={14} /> Email Address
               </Label>
               <Input 
                 type="email" 
-                placeholder="email@contoh.com" 
+                placeholder="email@example.com" 
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
-                className="h-12 border-2 border-black bg-white shadow-[3px_3px_0px_0px_#000000] font-semibold"
               />
             </div>
             <div className="space-y-2">
               <div className="flex justify-between items-center">
                 <Label className="text-xs font-bold uppercase tracking-wider text-black flex items-center gap-2">
-                  <Lock size={14} className="text-[#7C3AED]" /> Password
+                  <Lock size={14} /> Password
                 </Label>
-                <Link href="#" className="text-[10px] font-bold text-[#7C3AED] hover:underline uppercase">Lupa Password?</Link>
+                <Link href="#" className="text-[10px] font-bold text-[#7C3AED] hover:underline uppercase">Forgot Password?</Link>
               </div>
               <Input 
                 type="password" 
-                placeholder="Masukkan password Anda" 
+                placeholder="Enter your password" 
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
-                className="h-12 border-2 border-black bg-white shadow-[3px_3px_0px_0px_#000000] font-semibold"
               />
             </div>
             <Button 
@@ -105,9 +103,9 @@ export default function LoginPage() {
               disabled={loading}
               className="w-full h-12 bg-[#7C3AED] text-white font-bold border-2 border-black shadow-[4px_4px_0px_0px_#000000] hover:bg-[#6d28d9] group active:shadow-[1px_1px_0px_0px_#000000] active:translate-x-1 active:translate-y-1 transition-all"
             >
-              {loading ? 'Memproses...' : (
+              {loading ? 'Processing...' : (
                 <>
-                  Masuk Sekarang <ArrowRight className="ml-2 group-hover:translate-x-1 transition-transform" size={18} />
+                  Sign In <ArrowRight className="ml-2 group-hover:translate-x-1 transition-transform" size={18} />
                 </>
               )}
             </Button>
@@ -118,7 +116,7 @@ export default function LoginPage() {
               <span className="w-full border-t-2 border-black"></span>
             </div>
             <div className="relative flex justify-center text-[10px] uppercase font-bold">
-              <span className="bg-white px-4 text-gray-500">Atau masuk dengan</span>
+              <span className="bg-white px-4 text-gray-500">Or continue with</span>
             </div>
           </div>
 
@@ -132,7 +130,7 @@ export default function LoginPage() {
           </Button>
 
           <p className="text-center text-xs font-bold text-gray-600 mt-2">
-            Belum punya akun? <Link href="/register" className="text-[#7C3AED] hover:underline underline-offset-4">Daftar di sini</Link>
+            Don't have an account? <Link href="/register" className="text-[#7C3AED] hover:underline underline-offset-4">Sign up here</Link>
           </p>
         </CardContent>
       </Card>
