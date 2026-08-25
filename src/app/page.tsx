@@ -25,26 +25,27 @@ export default function LandingPage() {
   return (
     <div className="min-h-screen bg-[#F5F3FF] text-black font-body">
       {/* Navigation */}
-      <nav className="fixed top-0 w-full z-50 bg-[#F5F3FF] border-b-2 border-black">
+      <nav className="fixed top-0 w-full z-50 bg-[#F5F3FF]/80 backdrop-blur-md border-b-2 border-black">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <div className="flex justify-between items-center h-16 md:h-20">
             <div className="flex items-center gap-3">
-              <Image 
-                src={logo?.imageUrl || "/img/icon.png"} 
-                alt="Mistik Logo" 
-                width={32} 
-                height={32} 
-                className="w-8 h-8 object-contain"
-                data-ai-hint="brand logo"
-              />
-              <span className="text-xl md:text-2xl font-headline font-bold tracking-tight text-black">Mistik</span>
+              <div className="w-8 h-8 relative">
+                <Image 
+                  src={logo?.imageUrl || "/img/icon.png"} 
+                  alt="Mistik Logo" 
+                  fill
+                  className="object-contain"
+                  data-ai-hint="brand logo"
+                />
+              </div>
+              <span className="text-xl font-headline font-bold tracking-tight text-black">Mistik</span>
             </div>
 
             {/* Desktop Nav */}
             <div className="hidden md:flex items-center gap-8">
-              <a href="#fitur" className="text-sm font-bold hover:underline underline-offset-4 transition-all">Fitur</a>
-              <a href="#cara-kerja" className="text-sm font-bold hover:underline underline-offset-4 transition-all">Cara Kerja</a>
-              <Link href="/login" className="text-sm font-bold hover:underline underline-offset-4 transition-all">Masuk</Link>
+              <a href="#fitur" className="text-sm font-bold hover:text-[#7C3AED] transition-colors">Fitur</a>
+              <a href="#cara-kerja" className="text-sm font-bold hover:text-[#7C3AED] transition-colors">Cara Kerja</a>
+              <Link href="/login" className="text-sm font-bold hover:text-[#7C3AED] transition-colors">Masuk</Link>
               <Link href="/register">
                 <Button className="text-sm font-bold h-10 px-6 bg-[#06B6D4] text-black border-2 border-black shadow-[3px_3px_0px_0px_#000000]">
                   Mulai Gratis
@@ -53,7 +54,10 @@ export default function LandingPage() {
             </div>
 
             {/* Mobile Toggle */}
-            <button className="md:hidden p-2 border-2 border-black bg-white shadow-[2px_2px_0px_0px_#000000]" onClick={() => setMobileMenuOpen(!mobileMenuOpen)}>
+            <button 
+              className="md:hidden p-2 border-2 border-black bg-white shadow-[2px_2px_0px_0px_#000000] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none transition-all" 
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            >
               {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
             </button>
           </div>
@@ -67,7 +71,7 @@ export default function LandingPage() {
             <div className="flex flex-col gap-3 pt-2">
               <Link href="/login" className="text-sm font-bold">Masuk</Link>
               <Link href="/register">
-                <Button className="w-full font-bold bg-[#06B6D4] text-black border-2 border-black shadow-[3px_3px_0px_0px_#000000]">Daftar Sekarang</Button>
+                <Button className="w-full font-bold bg-[#06B6D4] text-black border-2 border-black shadow-[3px_3px_0px_0px_#000000]">Mulai Sekarang</Button>
               </Link>
             </div>
           </div>
@@ -75,35 +79,34 @@ export default function LandingPage() {
       </nav>
 
       {/* Hero Section */}
-      <section className="h-screen flex items-center justify-center px-4 sm:px-6 relative overflow-hidden">
-        {/* Background decorative elements */}
-        <div className="absolute top-20 left-10 w-32 h-32 bg-[#8B5CF6] opacity-10 rounded-full blur-3xl" />
-        <div className="absolute bottom-20 right-10 w-40 h-40 bg-[#06B6D4] opacity-10 rounded-full blur-3xl" />
+      <section className="min-h-screen flex items-center justify-center px-4 sm:px-6 relative overflow-hidden pt-20">
+        <div className="absolute top-1/4 -left-10 w-48 h-48 bg-[#8B5CF6] opacity-10 rounded-full blur-[80px]" />
+        <div className="absolute bottom-1/4 -right-10 w-64 h-64 bg-[#06B6D4] opacity-10 rounded-full blur-[100px]" />
         
-        <div className="max-w-5xl mx-auto text-center space-y-8 z-10">
-          <div className="inline-flex items-center gap-2 bg-white border-2 border-black px-4 py-1.5 rounded-full shadow-[3px_3px_0px_0px_#000000] mb-4">
-            <Zap size={16} className="text-[#7C3AED]" />
-            <span className="text-[10px] sm:text-xs font-bold uppercase tracking-widest">Platform Manajemen Link Generasi Baru</span>
+        <div className="max-w-4xl mx-auto text-center space-y-6 md:space-y-8 z-10">
+          <div className="inline-flex items-center gap-2 bg-white border-2 border-black px-3 py-1 rounded-full shadow-[2px_2px_0px_0px_#000000] mb-2">
+            <Zap size={14} className="text-[#7C3AED]" />
+            <span className="text-[10px] md:text-xs font-bold uppercase tracking-widest">Infrastruktur Link Cerdas</span>
           </div>
           
-          <h1 className="text-5xl sm:text-7xl md:text-8xl font-headline font-bold tracking-tight text-black leading-[1.05]">
-            Optimalkan <br className="hidden sm:block" />
-            <span className="text-[#7C3AED]">Setiap Klik</span> Anda.
+          <h1 className="text-4xl sm:text-6xl md:text-7xl font-headline font-bold tracking-tight text-black leading-[1.1]">
+            Kelola Setiap Klik <br className="hidden sm:block" />
+            Dengan <span className="text-[#7C3AED]">Presisi.</span>
           </h1>
           
-          <p className="text-lg sm:text-xl text-gray-800 max-w-2xl mx-auto font-medium leading-relaxed">
-            Kelola, rotasi, dan pantau performa link bisnis Anda dengan infrastruktur cerdas. Solusi profesional untuk tim pemasaran yang mengutamakan data.
+          <p className="text-base md:text-lg text-gray-700 max-w-2xl mx-auto font-medium leading-relaxed px-4">
+            Optimalkan kampanye pemasaran Anda dengan sistem rotasi domain otomatis dan analitik mendalam dalam satu platform terpusat.
           </p>
           
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-5 pt-6">
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4 px-4">
             <Link href="/register" className="w-full sm:w-auto">
-              <Button className="w-full sm:w-auto text-base px-10 py-7 rounded-2xl font-bold bg-[#7C3AED] text-white border-2 border-black shadow-[6px_6px_0px_0px_#000000]">
-                Mulai Secara Gratis <ArrowRight className="ml-2" size={20} />
+              <Button className="w-full sm:w-auto text-sm md:text-base px-8 py-6 rounded-xl font-bold bg-[#7C3AED] text-white border-2 border-black shadow-[4px_4px_0px_0px_#000000]">
+                Mulai Secara Gratis <ArrowRight className="ml-2" size={18} />
               </Button>
             </Link>
             <Link href="/login" className="w-full sm:w-auto">
-              <Button variant="outline" className="w-full sm:w-auto text-base px-10 py-7 rounded-2xl font-bold bg-white border-2 border-black shadow-[6px_6px_0px_0px_#000000]">
-                Lihat Demo Sistem
+              <Button variant="outline" className="w-full sm:w-auto text-sm md:text-base px-8 py-6 rounded-xl font-bold bg-white border-2 border-black shadow-[4px_4px_0px_0px_#000000]">
+                Lihat Demo
               </Button>
             </Link>
           </div>
@@ -113,64 +116,62 @@ export default function LandingPage() {
       {/* Stats Section */}
       <section className="py-12 border-y-2 border-black bg-[#06B6D4]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 md:gap-8 text-center">
             <StatItem label="Total Klik" value="1.2M+" />
             <StatItem label="Domain Aktif" value="500+" />
-            <StatItem label="Waktu Aktif" value="99.9%" />
-            <StatItem label="Pengguna Puas" value="10k+" />
+            <StatItem label="Uptime" value="99.9%" />
+            <StatItem label="Pengguna" value="10k+" />
           </div>
         </div>
       </section>
 
-      {/* Features Grid */}
-      <section id="fitur" className="py-24 px-4 sm:px-6 bg-white border-b-2 border-black">
+      {/* Features Section */}
+      <section id="fitur" className="py-20 px-4 sm:px-6 bg-white border-b-2 border-black">
         <div className="max-w-7xl mx-auto">
-          <div className="flex flex-col md:flex-row justify-between items-end gap-6 mb-16">
-            <div className="max-w-2xl space-y-4">
-              <h2 className="text-4xl sm:text-5xl font-headline font-bold text-black">
-                Infrastruktur Link yang <span className="underline decoration-4 decoration-[#10B981]">Dapat Diandalkan</span>
-              </h2>
-              <p className="text-lg text-gray-700 font-medium">
-                Fitur lengkap untuk mendukung pertumbuhan bisnis Anda tanpa hambatan teknis.
-              </p>
-            </div>
+          <div className="text-center md:text-left mb-12 space-y-3">
+            <h2 className="text-3xl sm:text-4xl font-headline font-bold text-black leading-tight">
+              Fitur Utama <span className="text-[#10B981]">Profesional</span>
+            </h2>
+            <p className="text-sm md:text-base text-gray-600 font-medium max-w-xl">
+              Segala yang Anda butuhkan untuk mengelola infrastruktur link skala besar.
+            </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             <FeatureCard
-              icon={<RotateCw className="w-7 h-7" />}
+              icon={<RotateCw className="w-6 h-6" />}
               title="Rotasi Domain"
-              description="Distribusikan lalu lintas secara merata ke berbagai domain untuk menghindari pemblokiran dan meningkatkan keandalan."
+              description="Distribusikan traffic secara cerdas ke berbagai domain untuk menghindari limitasi."
               accentColor="yellow"
             />
             <FeatureCard
-              icon={<ShieldCheck className="w-7 h-7" />}
-              title="Keamanan Lanjutan"
-              description="Enkripsi data tingkat tinggi dan pemantauan ancaman real-time untuk melindungi aset digital Anda."
+              icon={<ShieldCheck className="w-6 h-6" />}
+              title="Keamanan Tinggi"
+              description="Perlindungan aset digital dengan enkripsi standar industri dan monitoring real-time."
               accentColor="coral"
             />
             <FeatureCard
-              icon={<BarChart3 className="w-7 h-7" />}
-              title="Analitik Mendalam"
-              description="Dapatkan laporan statistik kunjungan mendetail dengan filter geolokasi, perangkat, dan sumber lalu lintas."
+              icon={<BarChart3 className="w-6 h-6" />}
+              title="Analitik Real-time"
+              description="Laporan statistik kunjungan mendetail untuk pengambilan keputusan berbasis data."
               accentColor="mint"
             />
             <FeatureCard
-              icon={<Zap className="w-7 h-7" />}
-              title="Performa Tinggi"
-              description="Redirect super cepat dengan latensi rendah untuk memastikan pengalaman pengguna yang mulus."
+              icon={<Zap className="w-6 h-6" />}
+              title="Redirect Cepat"
+              description="Latensi rendah yang memastikan pengalaman pengguna tetap mulus tanpa hambatan."
               accentColor="purple"
             />
             <FeatureCard
-              icon={<Globe className="w-7 h-7" />}
+              icon={<Globe className="w-6 h-6" />}
               title="Geo-Targeting"
-              description="Arahkan pengguna ke halaman tujuan yang berbeda berdasarkan lokasi geografis mereka secara otomatis."
+              description="Arahkan traffic berdasarkan lokasi geografis pengguna secara otomatis."
               accentColor="yellow"
             />
             <FeatureCard
-              icon={<CheckCircle2 className="w-7 h-7" />}
+              icon={<CheckCircle2 className="w-6 h-6" />}
               title="API Integrasi"
-              description="Hubungkan Mistik dengan alat internal Anda melalui API yang terdokumentasi dengan baik."
+              description="Mudah dihubungkan dengan berbagai tool eksternal melalui API yang handal."
               accentColor="mint"
             />
           </div>
@@ -178,46 +179,46 @@ export default function LandingPage() {
       </section>
 
       {/* How it Works */}
-      <section id="cara-kerja" className="py-24 px-4 sm:px-6 bg-[#F5F3FF]">
+      <section id="cara-kerja" className="py-20 px-4 sm:px-6 bg-[#F5F3FF]">
         <div className="max-w-7xl mx-auto">
-          <div className="text-center mb-16 space-y-4">
-            <h2 className="text-4xl sm:text-5xl font-headline font-bold text-black">Hanya 3 Langkah Mudah</h2>
-            <p className="text-lg text-gray-700 font-medium">Proses yang sederhana untuk efisiensi maksimal bisnis Anda.</p>
+          <div className="text-center mb-12 space-y-3">
+            <h2 className="text-3xl sm:text-4xl font-headline font-bold text-black">Cara Kerja</h2>
+            <p className="text-sm md:text-base text-gray-600 font-medium px-4">Langkah mudah untuk mulai mengoptimalkan link Anda.</p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-12">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             <StepItem 
-              number="01" 
-              title="Daftarkan Domain" 
-              desc="Tambahkan satu atau lebih domain milik Anda ke dalam panel kontrol Mistik." 
+              number="1" 
+              title="Hubungkan Domain" 
+              desc="Tambahkan domain kustom Anda ke panel kontrol kami yang intuitif." 
             />
             <StepItem 
-              number="02" 
-              title="Buat Link Rotator" 
-              desc="Siapkan link pendek dan tentukan tujuan rotasi yang Anda inginkan." 
+              number="2" 
+              title="Konfigurasi Rotasi" 
+              desc="Tentukan logika rotasi dan tujuan link pendek Anda." 
             />
             <StepItem 
-              number="03" 
-              title="Pantau Hasilnya" 
-              desc="Lihat statistik performa secara real-time dan optimalkan strategi Anda." 
+              number="3" 
+              title="Monitoring Performa" 
+              desc="Pantau hasil dan pertumbuhan traffic Anda secara real-time." 
             />
           </div>
         </div>
       </section>
 
       {/* CTA Section */}
-      <section className="py-20 px-4 sm:px-6 bg-[#10B981] border-y-2 border-black">
-        <div className="max-w-5xl mx-auto text-center space-y-8 bg-white p-12 rounded-3xl border-2 border-black shadow-[10px_10px_0px_0px_#000000]">
-          <h2 className="text-3xl sm:text-5xl font-headline font-bold text-black">
-            Siap Mengoptimalkan <br /> Bisnis Anda?
+      <section className="py-16 px-4 sm:px-6 bg-[#10B981] border-y-2 border-black">
+        <div className="max-w-4xl mx-auto text-center space-y-6 bg-white p-8 md:p-12 rounded-2xl border-2 border-black shadow-[8px_8px_0px_0px_#000000]">
+          <h2 className="text-2xl sm:text-4xl font-headline font-bold text-black leading-tight">
+            Tingkatkan Efisiensi Bisnis Anda Sekarang
           </h2>
-          <p className="text-xl text-gray-800 font-bold">
-            Bergabunglah dengan ribuan profesional yang telah meningkatkan efisiensi kampanye mereka.
+          <p className="text-sm md:text-base text-gray-700 font-bold max-w-xl mx-auto leading-relaxed">
+            Bergabunglah dengan tim pemasaran profesional yang mengutamakan kecepatan dan data.
           </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
+          <div className="pt-4">
             <Link href="/register">
-              <Button className="w-full sm:w-auto text-lg px-12 py-8 rounded-2xl font-bold bg-[#7C3AED] text-white border-2 border-black shadow-[6px_6px_0px_0px_#000000]">
-                Daftar Sekarang
+              <Button className="w-full sm:w-auto text-sm md:text-base px-10 py-6 rounded-xl font-bold bg-[#7C3AED] text-white border-2 border-black shadow-[4px_4px_0px_0px_#000000]">
+                Daftar Gratis
               </Button>
             </Link>
           </div>
@@ -225,54 +226,54 @@ export default function LandingPage() {
       </section>
 
       {/* Footer */}
-      <footer className="py-16 px-4 sm:px-6 bg-[#F5F3FF] border-t-2 border-black">
+      <footer className="py-12 px-4 sm:px-6 bg-[#F5F3FF] border-t-2 border-black">
         <div className="max-w-7xl mx-auto">
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-12 mb-12">
-            <div className="col-span-1 md:col-span-2 space-y-6">
-              <div className="flex items-center gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-10 mb-10">
+            <div className="col-span-1 sm:col-span-2 space-y-4">
+              <div className="flex items-center gap-2">
                 <Image 
                   src={logo?.imageUrl || "/img/icon.png"} 
                   alt="Mistik Logo" 
-                  width={28} 
-                  height={28} 
-                  className="w-7 h-7 object-contain"
+                  width={24} 
+                  height={24} 
+                  className="w-6 h-6 object-contain"
                 />
-                <span className="font-headline font-bold text-3xl tracking-tight text-black">Mistik</span>
+                <span className="font-headline font-bold text-xl tracking-tight text-black">Mistik</span>
               </div>
-              <p className="text-gray-700 font-bold max-w-sm">
-                Solusi manajemen link profesional yang membantu bisnis Anda tumbuh lebih cepat melalui data dan infrastruktur yang cerdas.
+              <p className="text-xs md:text-sm text-gray-600 font-bold max-w-sm leading-relaxed">
+                Infrastruktur manajemen link cerdas untuk optimasi traffic dan skalabilitas bisnis tanpa batas.
               </p>
             </div>
             
-            <div className="space-y-4">
-              <h4 className="font-bold text-lg">Perusahaan</h4>
+            <div className="space-y-3">
+              <h4 className="font-bold text-sm uppercase tracking-wider text-[#7C3AED]">Produk</h4>
               <nav className="flex flex-col gap-2">
-                <a href="#" className="font-bold text-gray-600 hover:text-black hover:underline">Tentang Kami</a>
-                <a href="#" className="font-bold text-gray-600 hover:text-black hover:underline">Karir</a>
-                <a href="#" className="font-bold text-gray-600 hover:text-black hover:underline">Kontak</a>
+                <a href="#" className="text-xs font-bold text-gray-600 hover:text-black">Fitur</a>
+                <a href="#" className="text-xs font-bold text-gray-600 hover:text-black">Integrasi</a>
+                <a href="#" className="text-xs font-bold text-gray-600 hover:text-black">Harga</a>
               </nav>
             </div>
 
-            <div className="space-y-4">
-              <h4 className="font-bold text-lg">Legalitas</h4>
+            <div className="space-y-3">
+              <h4 className="font-bold text-sm uppercase tracking-wider text-[#7C3AED]">Bantuan</h4>
               <nav className="flex flex-col gap-2">
-                <a href="#" className="font-bold text-gray-600 hover:text-black hover:underline">Kebijakan Privasi</a>
-                <a href="#" className="font-bold text-gray-600 hover:text-black hover:underline">Syarat & Ketentuan</a>
-                <a href="#" className="font-bold text-gray-600 hover:text-black hover:underline">Keamanan</a>
+                <a href="#" className="text-xs font-bold text-gray-600 hover:text-black">Dokumentasi</a>
+                <a href="#" className="text-xs font-bold text-gray-600 hover:text-black">Kontak</a>
+                <a href="#" className="text-xs font-bold text-gray-600 hover:text-black">Keamanan</a>
               </nav>
             </div>
           </div>
           
-          <div className="pt-8 border-t-2 border-black flex flex-col md:flex-row justify-between items-center gap-6">
-            <p className="text-sm font-bold text-gray-700">
-              © {new Date().getFullYear()} Mistik. Semua hak cipta dilindungi undang-undang.
+          <div className="pt-8 border-t-2 border-black flex flex-col sm:flex-row justify-between items-center gap-4">
+            <p className="text-[10px] md:text-xs font-bold text-gray-500 text-center sm:text-left">
+              © {new Date().getFullYear()} Mistik. Hak Cipta Dilindungi.
             </p>
-            <div className="flex gap-6">
-              <a href="#" className="w-10 h-10 bg-white border-2 border-black rounded-lg flex items-center justify-center shadow-[2px_2px_0px_0px_#000000] hover:-translate-y-1 transition-all">
-                <Globe size={20} />
+            <div className="flex gap-4">
+              <a href="#" className="w-8 h-8 bg-white border-2 border-black rounded-lg flex items-center justify-center shadow-[2px_2px_0px_0px_#000000] hover:-translate-y-0.5 transition-all">
+                <Globe size={16} />
               </a>
-              <a href="#" className="w-10 h-10 bg-white border-2 border-black rounded-lg flex items-center justify-center shadow-[2px_2px_0px_0px_#000000] hover:-translate-y-1 transition-all">
-                <Zap size={20} />
+              <a href="#" className="w-8 h-8 bg-white border-2 border-black rounded-lg flex items-center justify-center shadow-[2px_2px_0px_0px_#000000] hover:-translate-y-0.5 transition-all">
+                <Zap size={16} />
               </a>
             </div>
           </div>
@@ -285,20 +286,20 @@ export default function LandingPage() {
 function StatItem({ label, value }: { label: string, value: string }) {
   return (
     <div className="space-y-1">
-      <h3 className="text-3xl sm:text-4xl font-headline font-bold text-black">{value}</h3>
-      <p className="text-xs sm:text-sm font-bold text-black uppercase tracking-wider">{label}</p>
+      <h3 className="text-2xl sm:text-3xl font-headline font-bold text-black">{value}</h3>
+      <p className="text-[10px] sm:text-xs font-bold text-black/70 uppercase tracking-widest">{label}</p>
     </div>
   );
 }
 
 function StepItem({ number, title, desc }: { number: string, title: string, desc: string }) {
   return (
-    <div className="relative p-8 bg-white border-2 border-black rounded-3xl shadow-[6px_6px_0px_0px_#000000] space-y-4 group hover:-translate-y-2 transition-all">
-      <div className="absolute -top-6 left-8 bg-[#8B5CF6] text-white border-2 border-black px-4 py-1 font-headline font-bold rounded-xl shadow-[3px_3px_0px_0px_#000000]">
+    <div className="relative p-6 bg-white border-2 border-black rounded-2xl shadow-[4px_4px_0px_0px_#000000] space-y-3 hover:-translate-y-1 transition-all">
+      <div className="w-8 h-8 bg-[#8B5CF6] text-white border-2 border-black flex items-center justify-center font-headline font-bold rounded-lg shadow-[2px_2px_0px_0px_#000000]">
         {number}
       </div>
-      <h3 className="text-2xl font-headline font-bold pt-2">{title}</h3>
-      <p className="text-gray-700 font-bold leading-relaxed">{desc}</p>
+      <h3 className="text-lg font-headline font-bold">{title}</h3>
+      <p className="text-xs text-gray-600 font-bold leading-relaxed">{desc}</p>
     </div>
   );
 }
@@ -315,19 +316,19 @@ function FeatureCard({
   accentColor?: "yellow" | "coral" | "mint" | "purple"
 }) {
   const bgClasses = {
-    yellow: "bg-[#06B6D4] text-black",
-    coral: "bg-[#7C3AED] text-white",
-    mint: "bg-[#10B981] text-white",
-    purple: "bg-[#8B5CF6] text-white"
+    yellow: "bg-[#06B6D4]",
+    coral: "bg-[#7C3AED]",
+    mint: "bg-[#10B981]",
+    purple: "bg-[#8B5CF6]"
   }[accentColor];
 
   return (
-    <div className="p-8 bg-white rounded-3xl border-2 border-black shadow-[6px_6px_0px_0px_#000000] space-y-5 hover:shadow-[10px_10px_0px_0px_#000000] transition-all hover:-translate-y-1">
-      <div className={`w-14 h-14 ${bgClasses} border-2 border-black flex items-center justify-center rounded-2xl shadow-[4px_4px_0px_0px_#000000]`}>
+    <div className="p-6 bg-white rounded-2xl border-2 border-black shadow-[4px_4px_0px_0px_#000000] space-y-4 hover:shadow-[6px_6px_0px_0px_#000000] transition-all hover:-translate-y-0.5">
+      <div className={`w-12 h-12 ${bgClasses} border-2 border-black flex items-center justify-center rounded-xl shadow-[3px_3px_0px_0px_#000000] text-white`}>
         {icon}
       </div>
-      <h3 className="text-2xl font-headline font-bold text-black">{title}</h3>
-      <p className="text-gray-700 font-bold leading-relaxed">{description}</p>
+      <h3 className="text-lg font-headline font-bold text-black">{title}</h3>
+      <p className="text-xs text-gray-600 font-bold leading-relaxed">{description}</p>
     </div>
   );
 }
