@@ -3,28 +3,17 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import {
   ShieldCheck,
   RotateCw,
   BarChart3,
-  ChevronRight,
   Menu,
   X
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { PlaceHolderImages } from "@/lib/placeholder-images";
 
 export default function LandingPage() {
-  const [mounted, setMounted] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  const logo = PlaceHolderImages.find(img => img.id === 'mistik-logo');
 
   return (
     <div className="min-h-screen bg-[#F5F3FF] text-black font-body">
@@ -69,7 +58,7 @@ export default function LandingPage() {
       </nav>
 
       {/* Hero Section */}
-      <section className="pt-32 pb-20 px-4 sm:px-6">
+      <section className="h-screen flex items-center justify-center px-4 sm:px-6">
         <div className="max-w-4xl mx-auto text-center space-y-8">
           <h1 className="text-4xl sm:text-6xl md:text-7xl font-headline font-bold tracking-tight text-black leading-[1.1]">
             Kelola Link Pendek <br className="hidden sm:block" />
@@ -98,9 +87,9 @@ export default function LandingPage() {
         <div className="max-w-7xl mx-auto">
           <div className="text-center space-y-4 mb-16">
             <h2 className="text-3xl sm:text-5xl font-headline font-bold text-black">
-              Semua yang Anda Butuhkan
+              Layanan Kami
             </h2>
-            <p className="text-gray-600 font-semibold">Fitur lengkap untuk mendukung pertumbuhan bisnis Anda.</p>
+            <p className="text-gray-600 font-semibold uppercase tracking-widest text-sm">Fitur Terpercaya Untuk Bisnis Anda</p>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
@@ -113,13 +102,13 @@ export default function LandingPage() {
             <FeatureCard
               icon={<ShieldCheck className="w-6 h-6" />}
               title="Keamanan Terjamin"
-              description="Setiap link dilindungi dengan sistem keamanan tingkat tinggi untuk mencegah penyalahgunaan."
+              description="Sistem perlindungan data tingkat tinggi untuk menjaga privasi link dan informasi bisnis Anda."
               accentColor="coral"
             />
             <FeatureCard
               icon={<BarChart3 className="w-6 h-6" />}
-              title="Analitik Lengkap"
-              description="Dapatkan data statistik kunjungan yang akurat untuk membantu pengambilan keputusan."
+              title="Analitik Akurat"
+              description="Dapatkan laporan statistik kunjungan yang detail untuk membantu pengambilan keputusan."
               accentColor="mint"
             />
           </div>
