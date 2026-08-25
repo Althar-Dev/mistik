@@ -9,7 +9,7 @@
     {
       "id": "mistik-logo",
       "description": "Mistik brand icon",
-      "imageUrl": "https://picsum.photos/seed/mistiklogo/100/100",
+      "imageUrl": "/img/icon.png",
       "imageHint": "brand logo"
     }
   ]
