@@ -1,8 +1,9 @@
 
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import {
   ShieldCheck,
   RotateCw,
@@ -11,9 +12,11 @@ import {
   X
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { PlaceHolderImages } from "@/lib/placeholder-images";
 
 export default function LandingPage() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const logo = PlaceHolderImages.find(img => img.id === 'mistik-logo');
 
   return (
     <div className="min-h-screen bg-[#F5F3FF] text-black font-body">
@@ -21,7 +24,15 @@ export default function LandingPage() {
       <nav className="fixed top-0 w-full z-50 bg-[#F5F3FF] border-b-2 border-black">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <div className="flex justify-between items-center h-16 md:h-20">
-            <div className="flex items-center gap-2.5">
+            <div className="flex items-center gap-3">
+              <Image 
+                src={logo?.imageUrl || "https://picsum.photos/seed/mistiklogo/100/100"} 
+                alt="Mistik Logo" 
+                width={32} 
+                height={32} 
+                className="w-8 h-8 object-contain"
+                data-ai-hint="brand logo"
+              />
               <span className="text-xl md:text-2xl font-headline font-bold tracking-tight text-black">Mistik</span>
             </div>
 
@@ -119,6 +130,13 @@ export default function LandingPage() {
       <footer className="py-12 px-4 sm:px-6 border-t-2 border-black bg-[#F5F3FF]">
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-8">
           <div className="flex items-center gap-2">
+            <Image 
+              src={logo?.imageUrl || "https://picsum.photos/seed/mistiklogo/100/100"} 
+              alt="Mistik Logo" 
+              width={24} 
+              height={24} 
+              className="w-6 h-6 object-contain"
+            />
             <span className="font-headline font-bold text-2xl tracking-tight text-black">Mistik</span>
           </div>
           <div className="flex gap-8 text-sm font-bold">

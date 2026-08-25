@@ -1,3 +1,16 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "mistik-hero",
+      "description": "Abstract network representing Mistik logic architecture",
+      "imageUrl": "https://picsum.photos/seed/mistik1/1200/800",
+      "imageHint": "abstract technology network"
+    },
+    {
+      "id": "mistik-logo",
+      "description": "Mistik brand icon",
+      "imageUrl": "https://picsum.photos/seed/mistiklogo/100/100",
+      "imageHint": "brand logo"
+    }
+  ]
 }
