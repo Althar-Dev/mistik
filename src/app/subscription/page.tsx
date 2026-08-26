@@ -1,20 +1,39 @@
 
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useMemo } from "react";
 import { Check, ArrowRight, Loader2, Star } from "lucide-react";
-import { useUser, useFirestore, errorEmitter, FirestorePermissionError } from "@/firebase";
+import { useUser, useFirestore, useDoc, errorEmitter, FirestorePermissionError } from "@/firebase";
 import { doc, updateDoc, serverTimestamp, Timestamp } from "firebase/firestore";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle, CardContent, CardFooter } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
 import { addMonths } from "date-fns";
 
+interface PlanConfig {
+  price: string;
+  shortlinkLimit: string;
+  domainLimit: string;
+}
+
+interface SubscriptionSettings {
+  currency: string;
+  taxRate: string;
+  plans: {
+    Starter: PlanConfig;
+    Pro: PlanConfig;
+    Enterprise: PlanConfig;
+  };
+}
+
 export default function SubscriptionPage() {
   const { user, profile, loading: userLoading } = useUser();
   const db = useFirestore();
   const { toast } = useToast();
   const [processingPlan, setProcessingPlan] = useState<string | null>(null);
+
+  const settingsRef = useMemo(() => (db ? doc(db, "settings", "subscription") : null), [db]);
+  const { data: settings } = useDoc<SubscriptionSettings>(settingsRef);
 
   const handleUpgrade = async (planName: string) => {
     if (!db || !user) return;
@@ -49,7 +68,7 @@ export default function SubscriptionPage() {
       .finally(() => setProcessingPlan(null));
   };
 
-  if (userLoading) {
+  if (userLoading || !settings) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
         <Loader2 className="animate-spin text-[#7C3AED]" size={32} />
@@ -69,9 +88,13 @@ export default function SubscriptionPage() {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
         <PricingCard 
           name="Starter" 
-          price="IDR 0" 
+          price={`${settings.currency} ${settings.plans.Starter.price}`} 
           desc="Perfect for small projects"
-          features={["10 Shortlinks", "2 Domains", "Basic Analytics"]}
+          features={[
+            `${settings.plans.Starter.shortlinkLimit} Shortlinks`, 
+            `${settings.plans.Starter.domainLimit} Domain Rotation`, 
+            "Basic Analytics"
+          ]}
           color="white"
           isCurrent={currentPlan === "Starter"}
           onUpgrade={() => handleUpgrade("Starter")}
@@ -79,9 +102,14 @@ export default function SubscriptionPage() {
         />
         <PricingCard 
           name="Pro" 
-          price="IDR 290k" 
+          price={`${settings.currency} ${settings.plans.Pro.price}`} 
           desc="Best for growing businesses"
-          features={["Unlimited Shortlinks", "10 Domains", "Advanced Analytics", "Priority Support"]}
+          features={[
+            `${settings.plans.Pro.shortlinkLimit} Shortlinks`, 
+            `${settings.plans.Pro.domainLimit} Domain Rotation`, 
+            "Advanced Analytics", 
+            "Priority Support"
+          ]}
           color="yellow"
           recommended
           isCurrent={currentPlan === "Pro"}
@@ -90,9 +118,14 @@ export default function SubscriptionPage() {
         />
         <PricingCard 
           name="Enterprise" 
-          price="IDR 990k" 
+          price={`${settings.currency} ${settings.plans.Enterprise.price}`} 
           desc="For heavy traffic scale"
-          features={["White Label API", "Unlimited Domains", "Custom Nodes", "24/7 Support"]}
+          features={[
+            `${settings.plans.Enterprise.shortlinkLimit} Shortlinks`, 
+            `${settings.plans.Enterprise.domainLimit} Domain Rotation`, 
+            "Custom Nodes", 
+            "24/7 Support"
+          ]}
           color="mint"
           isCurrent={currentPlan === "Enterprise"}
           onUpgrade={() => handleUpgrade("Enterprise")}

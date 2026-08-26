@@ -1,6 +1,7 @@
+
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { 
   Dialog, 
   DialogContent, 
@@ -12,7 +13,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { useFirestore, useUser, errorEmitter, FirestorePermissionError } from '@/firebase';
+import { useFirestore, useUser, useDoc, useCollection, errorEmitter, FirestorePermissionError } from '@/firebase';
 import { collection, addDoc, updateDoc, doc, serverTimestamp, query, where, getDocs, limit } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2, Link2, Globe, Hash, ShieldAlert, Plus, Trash2, Pencil } from 'lucide-react';
@@ -33,11 +34,26 @@ export function CreateShortlinkDialog({ open, onOpenChange, initialData }: Creat
   const db = useFirestore();
   const { toast } = useToast();
 
-  const isPro = profile?.plan === 'Pro' || profile?.plan === 'Enterprise';
-  const maxTargets = isPro ? 10 : 3;
+  // Fetch Global Pricing & Limits
+  const settingsRef = useMemo(() => (db ? doc(db, "settings", "subscription") : null), [db]);
+  const { data: settings } = useDoc<any>(settingsRef);
+
+  // Fetch User's existing shortlinks count
+  const linksQuery = useMemo(() => {
+    if (!db || !user) return null;
+    return query(collection(db, "shortlinks"), where("userId", "==", user.uid));
+  }, [db, user]);
+  const { data: userLinks } = useCollection(linksQuery);
+
+  const currentPlan = profile?.plan || 'Starter';
+  const planLimits = settings?.plans?.[currentPlan] || { shortlinkLimit: '10', domainLimit: '2' };
+  
+  const shortlinkLimit = planLimits.shortlinkLimit === 'Unlimited' ? Infinity : parseInt(planLimits.shortlinkLimit);
+  const domainLimit = planLimits.domainLimit === 'Unlimited' ? Infinity : parseInt(planLimits.domainLimit);
+
+  const isPro = currentPlan === 'Pro' || currentPlan === 'Enterprise';
   const isEdit = !!initialData;
 
-  // Force restorasi interaksi klik saat dialog benar-benar tertutup
   useEffect(() => {
     if (!open) {
       const timer = setTimeout(() => {
@@ -70,13 +86,13 @@ export function CreateShortlinkDialog({ open, onOpenChange, initialData }: Creat
   };
 
   const addTarget = () => {
-    if (targets.length < maxTargets) {
+    if (targets.length < domainLimit) {
       setTargets([...targets, '']);
     } else {
       toast({
         variant: "destructive",
         title: "Limit Reached",
-        description: `Your ${profile?.plan || 'Starter'} plan allows max ${maxTargets} targets.`
+        description: `Your ${currentPlan} plan allows max ${domainLimit} target domains per link.`
       });
     }
   };
@@ -98,6 +114,16 @@ export function CreateShortlinkDialog({ open, onOpenChange, initialData }: Creat
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!db || !user) return;
+
+    // Check Shortlink Count Limit
+    if (!isEdit && userLinks && userLinks.length >= shortlinkLimit) {
+      toast({
+        variant: "destructive",
+        title: "Plan Limit Exceeded",
+        description: `You have reached the maximum of ${shortlinkLimit} shortlinks allowed for your ${currentPlan} plan.`
+      });
+      return;
+    }
 
     const validTargets = targets.filter(t => t.trim() !== '');
     if (validTargets.length === 0) {
@@ -237,7 +263,7 @@ export function CreateShortlinkDialog({ open, onOpenChange, initialData }: Creat
           <div className="space-y-3">
             <div className="flex justify-between items-center">
               <Label className="text-[10px] md:text-xs font-bold uppercase tracking-wider flex items-center gap-1.5">
-                <Link2 size={12} className="text-[#8B5CF6]" /> Target URLs ({targets.length}/{maxTargets})
+                <Link2 size={12} className="text-[#8B5CF6]" /> Target URLs ({targets.length}/{domainLimit})
               </Label>
               <Button 
                 type="button" 

@@ -2,7 +2,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { CreditCard, TrendingUp, Settings2, Package, Star, Loader2, Save } from "lucide-react";
+import { CreditCard, TrendingUp, Settings2, Package, Star, Loader2, Save, Globe, Link2 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -13,7 +13,8 @@ import { useToast } from "@/hooks/use-toast";
 
 interface PlanConfig {
   price: string;
-  limit: string;
+  shortlinkLimit: string;
+  domainLimit: string;
 }
 
 interface SubscriptionSettings {
@@ -44,9 +45,9 @@ export default function AdminSubscriptionManagementPage() {
         currency: "IDR",
         taxRate: "0",
         plans: {
-          Starter: { price: "0", limit: "10" },
-          Pro: { price: "290.000", limit: "50" },
-          Enterprise: { price: "990.000", limit: "Unlimited" },
+          Starter: { price: "0", shortlinkLimit: "10", domainLimit: "2" },
+          Pro: { price: "290.000", shortlinkLimit: "50", domainLimit: "10" },
+          Enterprise: { price: "990.000", shortlinkLimit: "Unlimited", domainLimit: "Unlimited" },
         },
       });
     }
@@ -118,14 +119,16 @@ export default function AdminSubscriptionManagementPage() {
         <PlanConfigCard 
           plan="Starter" 
           price={localSettings.plans.Starter.price} 
-          limit={localSettings.plans.Starter.limit} 
+          shortlinkLimit={localSettings.plans.Starter.shortlinkLimit} 
+          domainLimit={localSettings.plans.Starter.domainLimit} 
           accent="bg-white" 
           onUpdate={(f, v) => updatePlan("Starter", f, v)}
         />
         <PlanConfigCard 
           plan="Pro" 
           price={localSettings.plans.Pro.price} 
-          limit={localSettings.plans.Pro.limit} 
+          shortlinkLimit={localSettings.plans.Pro.shortlinkLimit} 
+          domainLimit={localSettings.plans.Pro.domainLimit} 
           accent="bg-[#06B6D4]" 
           isPopular
           onUpdate={(f, v) => updatePlan("Pro", f, v)}
@@ -133,7 +136,8 @@ export default function AdminSubscriptionManagementPage() {
         <PlanConfigCard 
           plan="Enterprise" 
           price={localSettings.plans.Enterprise.price} 
-          limit={localSettings.plans.Enterprise.limit} 
+          shortlinkLimit={localSettings.plans.Enterprise.shortlinkLimit} 
+          domainLimit={localSettings.plans.Enterprise.domainLimit} 
           accent="bg-[#10B981]" 
           onUpdate={(f, v) => updatePlan("Enterprise", f, v)}
         />
@@ -182,14 +186,16 @@ export default function AdminSubscriptionManagementPage() {
 function PlanConfigCard({ 
   plan, 
   price, 
-  limit, 
+  shortlinkLimit, 
+  domainLimit,
   accent, 
   isPopular = false,
   onUpdate
 }: { 
   plan: string, 
   price: string, 
-  limit: string, 
+  shortlinkLimit: string, 
+  domainLimit: string,
   accent: string, 
   isPopular?: boolean,
   onUpdate: (field: keyof PlanConfig, value: string) => void
@@ -212,10 +218,22 @@ function PlanConfigCard({
           />
         </div>
         <div className="space-y-2">
-          <Label className="text-[10px] font-bold uppercase">Shortlink Limit</Label>
+          <Label className="text-[10px] font-bold uppercase flex items-center gap-1">
+            <Link2 size={10} /> Shortlink Limit
+          </Label>
           <Input 
-            value={limit} 
-            onChange={(e) => onUpdate("limit", e.target.value)}
+            value={shortlinkLimit} 
+            onChange={(e) => onUpdate("shortlinkLimit", e.target.value)}
+            className="h-9 border-2 border-black bg-white shadow-[2px_2px_0px_0px_#000000] font-bold" 
+          />
+        </div>
+        <div className="space-y-2">
+          <Label className="text-[10px] font-bold uppercase flex items-center gap-1">
+            <Globe size={10} /> Domain Limit
+          </Label>
+          <Input 
+            value={domainLimit} 
+            onChange={(e) => onUpdate("domainLimit", e.target.value)}
             className="h-9 border-2 border-black bg-white shadow-[2px_2px_0px_0px_#000000] font-bold" 
           />
         </div>

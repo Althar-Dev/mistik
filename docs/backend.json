@@ -88,7 +88,10 @@
       "properties": {
         "currency": { "type": "string" },
         "taxRate": { "type": "string" },
-        "plans": { "type": "object" }
+        "plans": { 
+          "type": "object",
+          "description": "Configuration for Starter, Pro, and Enterprise plans including price, shortlinkLimit, and domainLimit."
+        }
       }
     }
   },
