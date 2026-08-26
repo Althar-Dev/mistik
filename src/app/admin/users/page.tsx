@@ -12,10 +12,11 @@ import {
   Mail,
   Calendar,
   ShieldAlert,
-  CreditCard
+  CreditCard,
+  Loader2
 } from "lucide-react";
-import { useCollection, useFirestore } from "@/firebase";
-import { collection, doc, deleteDoc } from "firebase/firestore";
+import { useCollection, useFirestore, errorEmitter, FirestorePermissionError } from "@/firebase";
+import { collection, doc, deleteDoc, updateDoc } from "firebase/firestore";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -35,6 +36,22 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
 import { format } from "date-fns";
@@ -43,9 +60,15 @@ export default function AdminUsersPage() {
   const db = useFirestore();
   const { toast } = useToast();
   const [searchTerm, setSearchTerm] = useState("");
+  
+  // Dialog States
+  const [selectedUser, setSelectedUser] = useState<any | null>(null);
+  const [isRoleDialogOpen, setIsRoleDialogOpen] = useState(false);
+  const [isPlanDialogOpen, setIsPlanDialogOpen] = useState(false);
+  const [loading, setLoading] = useState(false);
 
   const usersQuery = useMemo(() => (db ? collection(db, "users") : null), [db]);
-  const { data: allUsers, loading } = useCollection(usersQuery);
+  const { data: allUsers, loading: usersLoading } = useCollection(usersQuery);
 
   const filteredUsers = useMemo(() => {
     if (!allUsers) return [];
@@ -71,6 +94,54 @@ export default function AdminUsersPage() {
         description: "Terjadi kesalahan saat menghapus pengguna.",
       });
     }
+  };
+
+  const handleUpdateRole = async (isAdmin: boolean) => {
+    if (!db || !selectedUser) return;
+    setLoading(true);
+    const userRef = doc(db, "users", selectedUser.id);
+    
+    updateDoc(userRef, { admin: isAdmin })
+      .then(() => {
+        toast({
+          title: "Role Diperbarui",
+          description: `User ${selectedUser.displayName} sekarang adalah ${isAdmin ? 'Admin' : 'Member'}.`,
+        });
+        setIsRoleDialogOpen(false);
+      })
+      .catch(async (err) => {
+        const permissionError = new FirestorePermissionError({
+          path: userRef.path,
+          operation: 'update',
+          requestResourceData: { admin: isAdmin }
+        });
+        errorEmitter.emit('permission-error', permissionError);
+      })
+      .finally(() => setLoading(false));
+  };
+
+  const handleUpdatePlan = async (newPlan: string) => {
+    if (!db || !selectedUser) return;
+    setLoading(true);
+    const userRef = doc(db, "users", selectedUser.id);
+    
+    updateDoc(userRef, { plan: newPlan })
+      .then(() => {
+        toast({
+          title: "Plan Diperbarui",
+          description: `Paket berlangganan ${selectedUser.displayName} diubah ke ${newPlan}.`,
+        });
+        setIsPlanDialogOpen(false);
+      })
+      .catch(async (err) => {
+        const permissionError = new FirestorePermissionError({
+          path: userRef.path,
+          operation: 'update',
+          requestResourceData: { plan: newPlan }
+        });
+        errorEmitter.emit('permission-error', permissionError);
+      })
+      .finally(() => setLoading(false));
   };
 
   return (
@@ -105,7 +176,7 @@ export default function AdminUsersPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {loading ? (
+              {usersLoading ? (
                 Array.from({ length: 5 }).map((_, i) => (
                   <TableRow key={i}>
                     <TableCell colSpan={5} className="p-6">
@@ -175,10 +246,22 @@ export default function AdminUsersPage() {
                           </Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end" className="border-2 border-black shadow-[4px_4px_0px_0px_#000000]">
-                          <DropdownMenuItem className="text-[10px] font-bold gap-2 cursor-pointer">
+                          <DropdownMenuItem 
+                            className="text-[10px] font-bold gap-2 cursor-pointer"
+                            onClick={() => {
+                              setSelectedUser(user);
+                              setIsRoleDialogOpen(true);
+                            }}
+                          >
                             <ShieldAlert size={12} /> Ubah Role
                           </DropdownMenuItem>
-                          <DropdownMenuItem className="text-[10px] font-bold gap-2 cursor-pointer">
+                          <DropdownMenuItem 
+                            className="text-[10px] font-bold gap-2 cursor-pointer"
+                            onClick={() => {
+                              setSelectedUser(user);
+                              setIsPlanDialogOpen(true);
+                            }}
+                          >
                             <CreditCard size={12} /> Edit Plan
                           </DropdownMenuItem>
                           <DropdownMenuItem className="text-[10px] font-bold gap-2 text-destructive cursor-pointer" onClick={() => handleDelete(user.id)}>
@@ -200,6 +283,83 @@ export default function AdminUsersPage() {
           </Table>
         </CardContent>
       </Card>
+
+      {/* Role Dialog */}
+      <Dialog open={isRoleDialogOpen} onOpenChange={setIsRoleDialogOpen}>
+        <DialogContent className="border-2 border-black shadow-[8px_8px_0px_0px_#000000] rounded-2xl bg-white">
+          <DialogHeader>
+            <DialogTitle className="text-lg font-headline font-bold">Ubah Role Pengguna</DialogTitle>
+            <DialogDescription className="text-xs font-bold text-gray-500">
+              Pilih tingkat akses untuk {selectedUser?.displayName}.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="py-4 space-y-4">
+            <div className="space-y-2">
+              <Label className="text-[10px] font-bold uppercase tracking-wider">Akses Level</Label>
+              <Select 
+                defaultValue={selectedUser?.admin ? "admin" : "member"}
+                onValueChange={(val) => handleUpdateRole(val === "admin")}
+              >
+                <SelectTrigger className="border-2 border-black shadow-[3px_3px_0px_0px_#000000] font-bold">
+                  <SelectValue placeholder="Pilih Role" />
+                </SelectTrigger>
+                <SelectContent className="border-2 border-black">
+                  <SelectItem value="member" className="font-bold">Member</SelectItem>
+                  <SelectItem value="admin" className="font-bold">Administrator</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button 
+              variant="outline" 
+              onClick={() => setIsRoleDialogOpen(false)}
+              className="border-2 border-black shadow-[2px_2px_0px_0px_#000000] font-bold"
+            >
+              Batal
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Plan Dialog */}
+      <Dialog open={isPlanDialogOpen} onOpenChange={setIsPlanDialogOpen}>
+        <DialogContent className="border-2 border-black shadow-[8px_8px_0px_0px_#000000] rounded-2xl bg-white">
+          <DialogHeader>
+            <DialogTitle className="text-lg font-headline font-bold">Edit Paket Langganan</DialogTitle>
+            <DialogDescription className="text-xs font-bold text-gray-500">
+              Ganti kuota dan fitur untuk {selectedUser?.displayName}.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="py-4 space-y-4">
+            <div className="space-y-2">
+              <Label className="text-[10px] font-bold uppercase tracking-wider">Pilih Paket</Label>
+              <Select 
+                defaultValue={selectedUser?.plan || "Starter"}
+                onValueChange={(val) => handleUpdatePlan(val)}
+              >
+                <SelectTrigger className="border-2 border-black shadow-[3px_3px_0px_0px_#000000] font-bold">
+                  <SelectValue placeholder="Pilih Plan" />
+                </SelectTrigger>
+                <SelectContent className="border-2 border-black">
+                  <SelectItem value="Starter" className="font-bold">Starter (Free)</SelectItem>
+                  <SelectItem value="Pro" className="font-bold">Pro ($29/mo)</SelectItem>
+                  <SelectItem value="Enterprise" className="font-bold">Enterprise ($99/mo)</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button 
+              variant="outline" 
+              onClick={() => setIsPlanDialogOpen(false)}
+              className="border-2 border-black shadow-[2px_2px_0px_0px_#000000] font-bold"
+            >
+              Batal
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
