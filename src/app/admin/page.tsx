@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { useMemo } from "react";
+import React, { useMemo, useState, useEffect } from "react";
 import { 
   Users, 
   ArrowRightLeft, 
@@ -9,7 +9,8 @@ import {
   Activity,
   Server,
   Link2,
-  UserPlus
+  UserPlus,
+  ShieldAlert
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useCollection, useFirestore } from "@/firebase";
@@ -18,8 +19,22 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 export default function AdminDashboard() {
   const db = useFirestore();
+  const [blocklist, setBlocklist] = useState<string[]>([]);
 
-  // Memoize references to prevent infinite re-renders and skeleton loops
+  // Fetch blocklist platform
+  useEffect(() => {
+    fetch('/data/data.txt')
+      .then(res => res.ok ? res.text() : "")
+      .then(text => {
+        const domains = text.split('\n')
+          .map(d => d.trim().toLowerCase())
+          .filter(Boolean);
+        setBlocklist(domains);
+      })
+      .catch(() => {});
+  }, []);
+
+  // Memoize references to prevent infinite re-renders
   const usersQuery = useMemo(() => (db ? collection(db, "users") : null), [db]);
   const linksQuery = useMemo(() => (db ? collection(db, "shortlinks") : null), [db]);
   const domainsQuery = useMemo(() => (db ? collection(db, "domains") : null), [db]);
@@ -28,21 +43,34 @@ export default function AdminDashboard() {
   const { data: allLinks, loading: linksLoading } = useCollection(linksQuery);
   const { data: allDomains, loading: domainsLoading } = useCollection(domainsQuery);
 
-  // Stats calculation
+  // Stats calculation based on Real Target Data (Pelor)
   const stats = useMemo(() => {
     const totalClicks = allLinks?.reduce((acc, curr: any) => acc + (curr.clicks || 0), 0) || 0;
     const userCount = allUsers?.length || 0;
     
-    const healthyCount = allDomains?.filter((d: any) => d.status === "Active").length || 0;
-    const totalDomains = allDomains?.length || 0;
-    const healthScore = totalDomains > 0 ? Math.round((healthyCount / totalDomains) * 100) : 100;
+    // Calculate platform target health
+    const allTargets = allLinks?.flatMap((l: any) => l.targets || [l.target]).filter(Boolean) || [];
+    const uniqueTargetDomains = Array.from(new Set(allTargets.map((t: string) => {
+      try { return new URL(t).hostname.toLowerCase(); }
+      catch { return t.toLowerCase(); }
+    })));
+
+    const blockedTargetCount = uniqueTargetDomains.filter(d => blocklist.includes(d)).length;
+    const safeTargetCount = uniqueTargetDomains.length - blockedTargetCount;
+    
+    const platformHealth = uniqueTargetDomains.length > 0 
+      ? Math.round((safeTargetCount / uniqueTargetDomains.length) * 100) 
+      : 100;
 
     return {
       totalTraffic: totalClicks,
       platformUsers: userCount,
-      systemHealth: healthScore
+      systemHealth: platformHealth,
+      activeTargets: safeTargetCount,
+      blockedTargets: blockedTargetCount,
+      totalTargets: uniqueTargetDomains.length
     };
-  }, [allLinks, allUsers, allDomains]);
+  }, [allLinks, allUsers, blocklist]);
 
   // Activity logs based on real data
   const recentActivity = useMemo(() => {
@@ -52,8 +80,8 @@ export default function AdminDashboard() {
       allUsers.slice(0, 3).forEach((u: any) => {
         activities.push({
           type: 'user',
-          title: 'New User Registered',
-          desc: `${u.displayName || u.email} joined the platform.`,
+          title: 'User Baru Terdaftar',
+          desc: `${u.displayName || u.email} bergabung.`,
           date: u.createdAt?.toDate ? u.createdAt.toDate() : new Date(),
           icon: <UserPlus size={14} />
         });
@@ -64,8 +92,8 @@ export default function AdminDashboard() {
       allLinks.slice(0, 3).forEach((l: any) => {
         activities.push({
           type: 'link',
-          title: 'New Shortlink Created',
-          desc: `Alias "${l.alias}" created for path ${l.path}.`,
+          title: 'Shortlink Baru Dibuat',
+          desc: `Alias "${l.alias}" untuk path ${l.path}.`,
           date: l.createdAt?.toDate ? l.createdAt.toDate() : new Date(),
           icon: <Link2 size={14} />
         });
@@ -80,7 +108,7 @@ export default function AdminDashboard() {
       {/* Metrics Row */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <ResourceCard 
-          label="Global Network Traffic" 
+          label="Total Trafik Global" 
           value={stats.totalTraffic.toLocaleString()} 
           progress={75}
           icon={<ArrowRightLeft size={20} className="text-black" />}
@@ -88,7 +116,7 @@ export default function AdminDashboard() {
           loading={linksLoading}
         />
         <ResourceCard 
-          label="Total Registered Users" 
+          label="Pengguna Terdaftar" 
           value={stats.platformUsers.toLocaleString()} 
           progress={62}
           icon={<Users size={20} className="text-black" />}
@@ -96,25 +124,25 @@ export default function AdminDashboard() {
           loading={usersLoading}
         />
         <ResourceCard 
-          label="Node Cluster Health" 
+          label="Integritas Infrastruktur" 
           value={`${stats.systemHealth}%`} 
           progress={stats.systemHealth}
           icon={<ShieldCheck size={20} className="text-black" />}
           accentColor="mint"
-          loading={domainsLoading}
+          loading={linksLoading}
         />
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {/* Services Status */}
+        {/* Target Health Status */}
         <Card className="bg-white border-2 border-black rounded-2xl shadow-[5px_5px_0px_0px_#000000] overflow-hidden">
           <CardHeader className="py-4 px-6 border-b-2 border-black bg-[#F5F3FF]">
             <CardTitle className="text-xs font-bold text-black uppercase tracking-wider flex items-center gap-2">
-              <Server size={16} /> Cluster Nodes Status
+              <Server size={16} /> Status Kesehatan Target (Pelor)
             </CardTitle>
           </CardHeader>
           <CardContent className="p-6 space-y-4">
-            {domainsLoading ? (
+            {linksLoading ? (
               <div className="space-y-3">
                 <Skeleton className="h-12 w-full rounded-xl" />
                 <Skeleton className="h-12 w-full rounded-xl" />
@@ -123,17 +151,17 @@ export default function AdminDashboard() {
               <>
                 <HealthItem 
                   label="Active Domains" 
-                  status={allDomains?.filter((d: any) => d.status === "Active").length || 0} 
+                  status={stats.activeTargets} 
                   type="success" 
                 />
                 <HealthItem 
-                  label="Offline Domains" 
-                  status={allDomains?.filter((d: any) => d.status === "Offline").length || 0} 
+                  label="Blocked Domains" 
+                  status={stats.blockedTargets} 
                   type="warning" 
                 />
                 <HealthItem 
-                  label="Total Rotations" 
-                  status={allLinks?.length || 0} 
+                  label="Total Target Terdeteksi" 
+                  status={stats.totalTargets} 
                   type="info" 
                 />
               </>
@@ -145,7 +173,7 @@ export default function AdminDashboard() {
         <Card className="bg-white border-2 border-black rounded-2xl shadow-[5px_5px_0px_0px_#000000] overflow-hidden">
           <CardHeader className="py-4 px-6 border-b-2 border-black bg-[#F5F3FF]">
             <CardTitle className="text-xs font-bold text-black uppercase tracking-wider flex items-center gap-2">
-              <Activity size={16} /> Real-time System Activity
+              <Activity size={16} /> Aktivitas Sistem Real-time
             </CardTitle>
           </CardHeader>
           <CardContent className="p-6 space-y-3">
@@ -167,7 +195,7 @@ export default function AdminDashboard() {
               ))
             ) : (
               <div className="py-10 text-center text-xs font-bold text-gray-500 uppercase">
-                No recent activity detected.
+                Tidak ada aktivitas baru.
               </div>
             )}
           </CardContent>
