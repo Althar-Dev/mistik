@@ -77,6 +77,14 @@ export default function ShortlinksPage() {
     setIsEditOpen(true);
   };
 
+  const handleEditOpenChange = (open: boolean) => {
+    setIsEditOpen(open);
+    if (!open) {
+      // Tunggu animasi dialog selesai sebelum membersihkan state data
+      setTimeout(() => setEditLink(null), 300);
+    }
+  };
+
   if (!user) return null;
 
   const totalClicks = links?.reduce((acc, curr: any) => acc + (curr.clicks || 0), 0) || 0;
@@ -158,7 +166,7 @@ export default function ShortlinksPage() {
       {editLink && (
         <CreateShortlinkDialog 
           open={isEditOpen} 
-          onOpenChange={setIsEditOpen} 
+          onOpenChange={handleEditOpenChange} 
           initialData={editLink} 
         />
       )}

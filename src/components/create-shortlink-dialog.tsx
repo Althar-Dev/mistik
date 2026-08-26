@@ -37,6 +37,16 @@ export function CreateShortlinkDialog({ open, onOpenChange, initialData }: Creat
   const maxTargets = isPro ? 10 : 3;
   const isEdit = !!initialData;
 
+  // Fix for Radix Dialog pointer-events stuck issue
+  useEffect(() => {
+    if (!open) {
+      const timer = setTimeout(() => {
+        document.body.style.pointerEvents = 'auto';
+      }, 300);
+      return () => clearTimeout(timer);
+    }
+  }, [open]);
+
   useEffect(() => {
     if (open) {
       if (initialData) {
