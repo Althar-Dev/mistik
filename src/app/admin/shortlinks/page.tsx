@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useMemo, useState } from "react";
@@ -70,12 +71,7 @@ export default function AdminShortlinksPage() {
 
   return (
     <div className="space-y-6 animate-in fade-in duration-500">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <h2 className="text-2xl font-headline font-bold text-black tracking-tight uppercase">Manajemen Shortlink Global</h2>
-          <p className="text-xs text-gray-500 font-bold uppercase tracking-tighter">Monitoring seluruh aset link yang aktif di platform</p>
-        </div>
-        
+      <div className="flex flex-col md:flex-row md:items-center justify-end gap-4">
         <div className="flex items-center gap-2">
           <div className="relative w-full md:w-64">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-black/50" size={14} />
