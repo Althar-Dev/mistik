@@ -39,7 +39,7 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ ok: false, error: "Settings not found" }, { status: 404 });
       }
 
-      const { telegramToken } = settingsSnap.data();
+      const { telegramToken, adminId } = settingsSnap.data();
 
       if (!telegramToken) {
         console.error("Telegram Token is missing.");
@@ -47,12 +47,13 @@ export async function POST(req: NextRequest) {
       }
 
       // Kirim pesan balasan ke Telegram
+      // Kita membalas ke chatId pengirim, tapi kita bisa mengecek apakah pengirim adalah adminId jika diperlukan
       const response = await fetch(`https://api.telegram.org/bot${telegramToken}/sendMessage`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           chat_id: chatId,
-          text: "👋 *Selamat Datang di Mistik System Bot!*\n\nSaya adalah asisten notifikasi untuk infrastruktur rotasi domain Anda. Anda akan menerima pembaruan sistem dan peringatan keamanan di sini.\n\nGunakan panel admin untuk mengonfigurasi notifikasi spesifik.",
+          text: `👋 *Selamat Datang di Mistik System Bot!*\n\nSaya adalah asisten notifikasi untuk infrastruktur rotasi domain Anda. Anda akan menerima pembaruan sistem dan peringatan keamanan di sini.\n\n${adminId && String(chatId) === String(adminId) ? "🛡️ *Status: Administrator Terverifikasi*" : ""}\n\nGunakan panel admin untuk mengonfigurasi notifikasi spesifik.`,
           parse_mode: 'Markdown'
         })
       });

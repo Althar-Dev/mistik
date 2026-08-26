@@ -24,7 +24,7 @@ import { useToast } from "@/hooks/use-toast";
 
 interface BotSettings {
   telegramToken: string;
-  adminChatId: string;
+  adminId: string;
   notifyNewUser: boolean;
   notifyLinkBlocked: boolean;
   notifyTrafficSpike: boolean;
@@ -46,7 +46,7 @@ export default function AdminBotPage() {
     } else if (!fetchLoading) {
       setLocalSettings({
         telegramToken: "",
-        adminChatId: "",
+        adminId: "",
         notifyNewUser: true,
         notifyLinkBlocked: true,
         notifyTrafficSpike: false,
@@ -78,11 +78,11 @@ export default function AdminBotPage() {
   };
 
   const handleTestNotification = async () => {
-    if (!localSettings?.telegramToken || !localSettings?.adminChatId) {
+    if (!localSettings?.telegramToken || !localSettings?.adminId) {
       toast({
         variant: "destructive",
         title: "Konfigurasi Belum Lengkap",
-        description: "Harap masukkan Token Bot dan Chat ID terlebih dahulu.",
+        description: "Harap masukkan Token Bot dan Admin ID terlebih dahulu.",
       });
       return;
     }
@@ -93,7 +93,7 @@ export default function AdminBotPage() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          chat_id: localSettings.adminChatId,
+          chat_id: localSettings.adminId,
           text: "🔔 *Mistik System Test*\n\nIntegrasi Telegram Bot berhasil! Anda akan menerima notifikasi sistem di sini.",
           parse_mode: 'Markdown'
         })
@@ -113,7 +113,7 @@ export default function AdminBotPage() {
       toast({
         variant: "destructive",
         title: "Test Gagal",
-        description: err.message || "Pastikan Token dan Chat ID Anda valid.",
+        description: err.message || "Pastikan Token dan Admin ID Anda valid.",
       });
     } finally {
       setTestLoading(false);
@@ -165,16 +165,16 @@ export default function AdminBotPage() {
               />
             </div>
             <div className="space-y-2">
-              <Label className="text-[10px] font-bold uppercase tracking-wider">Admin Chat ID</Label>
+              <Label className="text-[10px] font-bold uppercase tracking-wider">Admin ID</Label>
               <Input 
                 placeholder="-100123456789"
-                value={localSettings.adminChatId}
-                onChange={(e) => setLocalSettings({...localSettings, adminChatId: e.target.value})}
+                value={localSettings.adminId}
+                onChange={(e) => setLocalSettings({...localSettings, adminId: e.target.value})}
                 className="border-2 border-black shadow-[3px_3px_0px_0px_#000000] font-mono text-xs" 
               />
             </div>
             <p className="text-[9px] font-bold text-gray-500 uppercase leading-relaxed">
-              * Dapatkan Token melalui @BotFather dan Chat ID melalui bot @userinfobot atau ID group Anda.
+              * Dapatkan Token melalui @BotFather dan Admin ID melalui bot @userinfobot atau ID group Anda.
             </p>
           </CardContent>
         </Card>
