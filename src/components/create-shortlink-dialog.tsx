@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState, useEffect } from 'react';
@@ -14,16 +13,17 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useFirestore, useUser, errorEmitter, FirestorePermissionError } from '@/firebase';
-import { collection, addDoc, serverTimestamp, query, where, getDocs, limit } from 'firebase/firestore';
+import { collection, addDoc, updateDoc, doc, serverTimestamp, query, where, getDocs, limit } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, Link2, Globe, Hash, ShieldAlert, AlertCircle, Plus, Trash2 } from 'lucide-react';
+import { Loader2, Link2, Globe, Hash, ShieldAlert, Plus, Trash2, Pencil } from 'lucide-react';
 
 interface CreateShortlinkDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  initialData?: any; // Jika ada, berarti mode Edit
 }
 
-export function CreateShortlinkDialog({ open, onOpenChange }: CreateShortlinkDialogProps) {
+export function CreateShortlinkDialog({ open, onOpenChange, initialData }: CreateShortlinkDialogProps) {
   const [alias, setAlias] = useState('');
   const [path, setPath] = useState('');
   const [targets, setTargets] = useState<string[]>(['']);
@@ -35,14 +35,21 @@ export function CreateShortlinkDialog({ open, onOpenChange }: CreateShortlinkDia
 
   const isPro = profile?.plan === 'Pro' || profile?.plan === 'Enterprise';
   const maxTargets = isPro ? 10 : 3;
+  const isEdit = !!initialData;
 
   useEffect(() => {
     if (open) {
-      if (!isPro) setPath('');
-      setTargets(['']);
-      setAlias('');
+      if (initialData) {
+        setAlias(initialData.alias || '');
+        setPath(initialData.path || '');
+        setTargets(initialData.targets || ['']);
+      } else {
+        setAlias('');
+        setPath('');
+        setTargets(['']);
+      }
     }
-  }, [open, isPro]);
+  }, [open, initialData]);
 
   const generateRandomSlug = (length = 6) => {
     const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
@@ -73,7 +80,7 @@ export function CreateShortlinkDialog({ open, onOpenChange }: CreateShortlinkDia
     }
   };
 
-  const updateTarget = (index: number, value: string) => {
+  const updateTargetValue = (index: number, value: string) => {
     const newTargets = [...targets];
     newTargets[index] = value;
     setTargets(newTargets);
@@ -83,7 +90,6 @@ export function CreateShortlinkDialog({ open, onOpenChange }: CreateShortlinkDia
     e.preventDefault();
     if (!db || !user) return;
 
-    // Filter empty targets
     const validTargets = targets.filter(t => t.trim() !== '');
     if (validTargets.length === 0) {
       toast({ variant: "destructive", title: "Error", description: "At least one target URL is required." });
@@ -93,54 +99,73 @@ export function CreateShortlinkDialog({ open, onOpenChange }: CreateShortlinkDia
     setLoading(true);
 
     try {
-      let finalPathValue = '';
-      if (isPro && path.trim()) {
-        const cleanPath = path.trim().replace(/^\/+/, '').toLowerCase();
-        finalPathValue = `/${cleanPath}`;
-      } else {
-        finalPathValue = `/${generateRandomSlug()}`;
+      let finalPathValue = path.trim().toLowerCase();
+      if (!finalPathValue.startsWith('/')) {
+        finalPathValue = `/${finalPathValue}`;
       }
 
-      const q = query(
-        collection(db, 'shortlinks'),
-        where('path', '==', finalPathValue),
-        limit(1)
-      );
-      
-      const querySnapshot = await getDocs(q);
-      
-      if (!querySnapshot.empty) {
-        toast({
-          variant: "destructive",
-          title: "Path Already Exists",
-          description: "This path is already taken. Try again.",
-        });
-        setLoading(false);
-        return;
+      // Check for path uniqueness if it changed or it's a new link
+      if (!isEdit || finalPathValue !== initialData.path) {
+        if (!isPro && !isEdit) {
+           finalPathValue = `/${generateRandomSlug()}`;
+        }
+
+        const q = query(
+          collection(db, 'shortlinks'),
+          where('path', '==', finalPathValue),
+          limit(1)
+        );
+        
+        const querySnapshot = await getDocs(q);
+        
+        if (!querySnapshot.empty) {
+          toast({
+            variant: "destructive",
+            title: "Path Already Exists",
+            description: "This path is already taken. Try again.",
+          });
+          setLoading(false);
+          return;
+        }
       }
 
-      const newLink = {
+      const linkData = {
         alias,
         path: finalPathValue,
         targets: validTargets,
         userId: user.uid,
-        clicks: 0,
-        status: 'Active',
-        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
       };
 
-      await addDoc(collection(db, 'shortlinks'), newLink);
-
-      toast({
-        title: "Shortlink Created",
-        description: `Successfully created path: ${finalPathValue}`,
-      });
+      if (isEdit) {
+        const docRef = doc(db, 'shortlinks', initialData.id);
+        updateDoc(docRef, linkData)
+          .catch(async (err) => {
+             const permissionError = new FirestorePermissionError({
+               path: docRef.path,
+               operation: 'update',
+               requestResourceData: linkData
+             });
+             errorEmitter.emit('permission-error', permissionError);
+          });
+        
+        toast({ title: "Link Updated", description: "Changes saved successfully." });
+      } else {
+        const newLink = {
+          ...linkData,
+          clicks: 0,
+          status: 'Active',
+          createdAt: serverTimestamp(),
+        };
+        await addDoc(collection(db, 'shortlinks'), newLink);
+        toast({ title: "Shortlink Created", description: `Successfully created path: ${finalPathValue}` });
+      }
       
       onOpenChange(false);
     } catch (error: any) {
       const permissionError = new FirestorePermissionError({
         path: 'shortlinks',
-        operation: 'create',
+        operation: isEdit ? 'update' : 'create',
       });
       errorEmitter.emit('permission-error', permissionError);
     } finally {
@@ -153,11 +178,11 @@ export function CreateShortlinkDialog({ open, onOpenChange }: CreateShortlinkDia
       <DialogContent className="w-[95vw] max-w-[500px] border-2 border-black shadow-[8px_8px_0px_0px_#000000] rounded-2xl bg-white p-5 md:p-6 max-h-[90vh] overflow-y-auto">
         <DialogHeader className="space-y-2">
           <DialogTitle className="text-xl md:text-2xl font-headline font-bold text-black flex items-center gap-2">
-            <Link2 className="text-[#7C3AED]" size={24} />
-            Create Shortlink
+            {isEdit ? <Pencil className="text-[#7C3AED]" size={24} /> : <Link2 className="text-[#7C3AED]" size={24} />}
+            {isEdit ? 'Edit Shortlink' : 'Create Shortlink'}
           </DialogTitle>
           <DialogDescription className="text-xs font-bold text-gray-600">
-            Configure rotation targets and path settings.
+            {isEdit ? 'Update your rotation targets and alias.' : 'Configure rotation targets and path settings.'}
           </DialogDescription>
         </DialogHeader>
         
@@ -193,7 +218,7 @@ export function CreateShortlinkDialog({ open, onOpenChange }: CreateShortlinkDia
               <Input 
                 id="path" 
                 placeholder={isPro ? "custom-slug" : "Generated automatically..."}
-                value={isPro ? path.replace(/^\/+/, '') : ''}
+                value={path.replace(/^\/+/, '')}
                 onChange={(e) => setPath(e.target.value.toLowerCase())}
                 disabled={!isPro}
                 className="pl-6 h-11 bg-white border-2 border-black text-xs font-bold"
@@ -224,7 +249,7 @@ export function CreateShortlinkDialog({ open, onOpenChange }: CreateShortlinkDia
                     type="url"
                     placeholder="https://destination.com" 
                     value={url}
-                    onChange={(e) => updateTarget(index, e.target.value)}
+                    onChange={(e) => updateTargetValue(index, e.target.value)}
                     required
                     className="h-10 bg-white border-2 border-black text-xs font-bold flex-1"
                   />
@@ -253,7 +278,7 @@ export function CreateShortlinkDialog({ open, onOpenChange }: CreateShortlinkDia
               {loading ? (
                 <Loader2 className="animate-spin mr-2" size={20} />
               ) : (
-                "Save & Active Rotation"
+                isEdit ? "Update Rotation" : "Save & Active Rotation"
               )}
             </Button>
           </DialogFooter>

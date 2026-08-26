@@ -1,13 +1,14 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import {
   Search,
   MoreVertical,
   ExternalLink,
   Copy,
   Trash2,
-  Filter
+  Filter,
+  Pencil
 } from "lucide-react";
 import { useUser, useCollection, useFirestore, errorEmitter, FirestorePermissionError } from "@/firebase";
 import { collection, query, where, deleteDoc, doc } from "firebase/firestore";
@@ -31,11 +32,14 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
+import { CreateShortlinkDialog } from "@/components/create-shortlink-dialog";
 
 export default function ShortlinksPage() {
   const { user } = useUser();
   const db = useFirestore();
   const { toast } = useToast();
+  const [editLink, setEditLink] = useState<any>(null);
+  const [isEditOpen, setIsEditOpen] = useState(false);
 
   const linksQuery = useMemo(() => {
     if (!db || !user) return null;
@@ -66,6 +70,11 @@ export default function ShortlinksPage() {
   const copyToClipboard = (text: string) => {
     navigator.clipboard.writeText(text);
     toast({ title: "Copied!", description: "Link copied to clipboard." });
+  };
+
+  const handleEdit = (link: any) => {
+    setEditLink(link);
+    setIsEditOpen(true);
   };
 
   if (!user) return null;
@@ -110,7 +119,7 @@ export default function ShortlinksPage() {
             <TableHeader>
               <TableRow className="hover:bg-transparent border-b-2 border-black bg-[#F5F3FF]">
                 <TableHead className="text-xs font-bold text-black py-3 pl-5">Alias / Path</TableHead>
-                <TableHead className="text-xs font-bold text-black py-3">Target URL</TableHead>
+                <TableHead className="text-xs font-bold text-black py-3">Targets</TableHead>
                 <TableHead className="text-xs font-bold text-black py-3 hidden sm:table-cell">Status</TableHead>
                 <TableHead className="text-xs font-bold text-black py-3">Clicks</TableHead>
                 <TableHead className="w-12 pr-4"></TableHead>
@@ -127,13 +136,8 @@ export default function ShortlinksPage() {
                 links.map((link: any) => (
                   <LinkRow
                     key={link.id}
-                    id={link.id}
-                    alias={link.alias}
-                    path={link.path}
-                    target={link.target}
-                    clicks={link.clicks?.toString() || "0"}
-                    status={link.status || "Active"}
-                    error={link.status === "Error"}
+                    link={link}
+                    onEdit={() => handleEdit(link)}
                     onDelete={() => handleDelete(link.id)}
                     onCopy={() => copyToClipboard(`${typeof window !== 'undefined' ? window.location.origin : ''}${link.path}`)}
                   />
@@ -149,6 +153,15 @@ export default function ShortlinksPage() {
           </Table>
         </CardContent>
       </Card>
+
+      {/* Edit Dialog */}
+      {editLink && (
+        <CreateShortlinkDialog 
+          open={isEditOpen} 
+          onOpenChange={setIsEditOpen} 
+          initialData={editLink} 
+        />
+      )}
     </div>
   );
 }
@@ -177,36 +190,40 @@ function QuickStat({
   );
 }
 
-function LinkRow({ id, alias, path, target, clicks, status, error = false, onDelete, onCopy }: {
-  id: string,
-  alias: string,
-  path: string,
-  target: string,
-  clicks: string,
-  status: string,
-  error?: boolean,
+function LinkRow({ link, onEdit, onDelete, onCopy }: {
+  link: any,
+  onEdit: () => void,
   onDelete: () => void,
   onCopy: () => void
 }) {
+  const targets = link.targets || [link.target];
+  const firstTarget = targets[0] || "No target";
+  const error = link.status === "Error";
+
   return (
     <TableRow className="hover:bg-[#F5F3FF] border-b border-black last:border-none bg-white">
       <TableCell className="py-3.5 pl-5">
         <div className="flex flex-col">
-          <span className="font-bold text-xs text-black">{alias}</span>
-          <span className="text-[10px] text-gray-700 font-bold">{path}</span>
+          <span className="font-bold text-xs text-black">{link.alias}</span>
+          <span className="text-[10px] text-gray-700 font-bold">{link.path}</span>
         </div>
       </TableCell>
       <TableCell className="py-3.5">
-        <span className="text-xs font-semibold text-gray-700 truncate block max-w-[150px] sm:max-w-[250px]">
-          {target}
-        </span>
+        <div className="flex flex-col max-w-[150px] sm:max-w-[250px]">
+          <span className="text-xs font-semibold text-gray-700 truncate block">
+            {firstTarget}
+          </span>
+          {targets.length > 1 && (
+            <span className="text-[9px] font-bold text-[#7C3AED]">+{targets.length - 1} more targets</span>
+          )}
+        </div>
       </TableCell>
       <TableCell className="hidden sm:table-cell py-3.5">
         <Badge variant={error ? "destructive" : "mint"} className="text-xs font-bold px-3 py-0.5">
-          {status}
+          {link.status || "Active"}
         </Badge>
       </TableCell>
-      <TableCell className="font-bold text-xs text-black py-3.5">{clicks}</TableCell>
+      <TableCell className="font-bold text-xs text-black py-3.5">{link.clicks?.toString() || "0"}</TableCell>
       <TableCell className="text-right py-3.5 pr-4">
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
@@ -218,8 +235,11 @@ function LinkRow({ id, alias, path, target, clicks, status, error = false, onDel
             <DropdownMenuItem onClick={onCopy} className="text-xs font-bold gap-2">
               <Copy size={13} /> Copy Link
             </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => window.open(target, '_blank')} className="text-xs font-bold gap-2">
+            <DropdownMenuItem onClick={() => window.open(firstTarget, '_blank')} className="text-xs font-bold gap-2">
               <ExternalLink size={13} /> Open Target
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={onEdit} className="text-xs font-bold gap-2">
+              <Pencil size={13} /> Edit
             </DropdownMenuItem>
             <DropdownMenuItem onClick={onDelete} className="text-xs font-bold gap-2 text-destructive">
               <Trash2 size={13} /> Delete
