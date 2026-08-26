@@ -47,6 +47,7 @@ export default function AdminDashboard() {
   const stats = useMemo(() => {
     const totalClicks = allLinks?.reduce((acc, curr: any) => acc + (curr.clicks || 0), 0) || 0;
     const userCount = allUsers?.length || 0;
+    const linkCount = allLinks?.length || 0;
     
     // Calculate platform target health
     const allTargets = allLinks?.flatMap((l: any) => l.targets || [l.target]).filter(Boolean) || [];
@@ -55,20 +56,20 @@ export default function AdminDashboard() {
       catch { return t.toLowerCase(); }
     })));
 
-    const blockedTargetCount = uniqueTargetDomains.filter(d => blocklist.includes(d)).length;
-    const safeTargetCount = uniqueTargetDomains.length - blockedTargetCount;
+    const activeTargetCount = uniqueTargetDomains.filter(d => !blocklist.includes(d)).length;
+    const blockedCountInFile = blocklist.length;
     
     const platformHealth = uniqueTargetDomains.length > 0 
-      ? Math.round((safeTargetCount / uniqueTargetDomains.length) * 100) 
+      ? Math.round((activeTargetCount / uniqueTargetDomains.length) * 100) 
       : 100;
 
     return {
       totalTraffic: totalClicks,
       platformUsers: userCount,
       systemHealth: platformHealth,
-      activeTargets: safeTargetCount,
-      blockedTargets: blockedTargetCount,
-      totalTargets: uniqueTargetDomains.length
+      activeTargets: activeTargetCount,
+      blockedTargets: blockedCountInFile,
+      totalShortlinks: linkCount
     };
   }, [allLinks, allUsers, blocklist]);
 
@@ -146,6 +147,7 @@ export default function AdminDashboard() {
               <div className="space-y-3">
                 <Skeleton className="h-12 w-full rounded-xl" />
                 <Skeleton className="h-12 w-full rounded-xl" />
+                <Skeleton className="h-12 w-full rounded-xl" />
               </div>
             ) : (
               <>
@@ -160,8 +162,8 @@ export default function AdminDashboard() {
                   type="warning" 
                 />
                 <HealthItem 
-                  label="Total Target Terdeteksi" 
-                  status={stats.totalTargets} 
+                  label="Total Shortlink" 
+                  status={stats.totalShortlinks} 
                   type="info" 
                 />
               </>
