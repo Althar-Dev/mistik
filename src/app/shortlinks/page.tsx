@@ -77,11 +77,9 @@ export default function ShortlinksPage() {
     setIsEditOpen(true);
   };
 
-  // Penting: Jangan hapus editLink segera agar Radix bisa membersihkan state UI
   const handleEditOpenChange = (open: boolean) => {
     setIsEditOpen(open);
     if (!open) {
-      // Hanya bersihkan data setelah dialog benar-benar tertutup (setelah animasi)
       setTimeout(() => {
         setEditLink(null);
       }, 500);
@@ -94,11 +92,7 @@ export default function ShortlinksPage() {
 
   return (
     <div className="space-y-4 md:space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h2 className="text-2xl font-headline font-bold text-black tracking-tight">Shortlinks</h2>
-          <p className="text-xs text-black font-bold">Manage and monitor your logic rotation paths.</p>
-        </div>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-end gap-4">
         <div className="flex items-center gap-2">
           <div className="relative w-full sm:w-64">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-black" size={14} />
@@ -165,7 +159,6 @@ export default function ShortlinksPage() {
         </CardContent>
       </Card>
 
-      {/* Tetap render dialog meskipun editLink null agar state internal Radix tetap bersih */}
       <CreateShortlinkDialog 
         open={isEditOpen} 
         onOpenChange={handleEditOpenChange} 
