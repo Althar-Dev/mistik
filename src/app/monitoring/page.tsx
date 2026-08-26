@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect, useMemo, useRef } from "react";
@@ -53,7 +52,6 @@ export default function MonitoringPage() {
   const { data: domains, loading: domainsLoading } = useCollection(domainsQuery);
   const { data: shortlinks, loading: linksLoading } = useCollection(linksQuery);
 
-  // Inisialisasi log awal
   useEffect(() => {
     setLogs([
       { id: '1', message: 'Mistik Logic Engine v2.4.0 active', time: new Date().toLocaleTimeString(), type: 'info' },
@@ -61,14 +59,12 @@ export default function MonitoringPage() {
     ]);
   }, []);
 
-  // Monitoring aktivitas klik & domain check secara real-time
   useEffect(() => {
     if (shortlinks && shortlinks.length > 0) {
       if (prevShortlinksRef.current.length > 0) {
         shortlinks.forEach(link => {
           const prevLink = prevShortlinksRef.current.find(p => p.id === link.id);
           if (prevLink && link.clicks > prevLink.clicks) {
-            // Deteksi target URL (mengambil target pertama untuk simulasi log audit)
             const targets = link.targets || [link.target];
             const primaryTarget = targets[0] || "unknown-target";
             let domainName = "unknown";
@@ -81,13 +77,11 @@ export default function MonitoringPage() {
 
             const newLog: ActivityLog = {
               id: Math.random().toString(36).substr(2, 9),
-              message: `Audit: Path /${link.path.replace(/^\/+/, '')} -> Domain ${domainName} (STATUS: OK)`,
+              message: `Audit: Path ${link.path} accessed. Redirecting to ${domainName} (STATUS: VALIDATED)`,
               time: new Date().toLocaleTimeString(),
               type: 'success'
             };
             setLogs(prev => [newLog, ...prev].slice(0, 15));
-            
-            // Update metrik throughput sesaat
             setMetrics(prev => ({ ...prev, throughput: prev.throughput + 1 }));
           }
         });
@@ -96,7 +90,6 @@ export default function MonitoringPage() {
     }
   }, [shortlinks]);
 
-  // Metrik simulasi untuk nuansa pusat kontrol
   useEffect(() => {
     const interval = setInterval(() => {
       setMetrics(prev => ({
@@ -131,11 +124,11 @@ export default function MonitoringPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h2 className="text-2xl font-headline font-bold text-black tracking-tight uppercase">Audit & Monitoring</h2>
-          <p className="text-xs text-black font-bold">Pengawasan real-time infrastruktur rotasi dan distribusi traffic.</p>
+          <p className="text-xs text-black font-bold">Pengawasan real-time infrastruktur pengalihan dan distribusi domain.</p>
         </div>
         <div className="flex items-center gap-2 bg-white border-2 border-black px-3 py-1.5 rounded-xl shadow-[2px_2px_0px_0px_#000000]">
           <RefreshCw size={14} className="animate-spin-slow text-[#7C3AED]" />
-          <span className="text-[10px] font-bold uppercase tracking-wider">Live Audit Active</span>
+          <span className="text-[10px] font-bold uppercase tracking-wider">Live Monitoring Active</span>
         </div>
       </div>
 
@@ -150,7 +143,7 @@ export default function MonitoringPage() {
         <MonitorCard 
           label="Redirect Success" 
           value={`${metrics.successRate.toFixed(2)}%`} 
-          status={metrics.successRate > 99.9 ? "Perfect" : "Monitoring"}
+          status={metrics.successRate > 99.9 ? "Perfect" : "Stable"}
           icon={<ShieldCheck size={20} />}
           color="mint"
         />
@@ -167,7 +160,7 @@ export default function MonitoringPage() {
         <Card className="lg:col-span-2 rounded-2xl border-2 border-black bg-white shadow-[5px_5px_0px_0px_#000000] overflow-hidden flex flex-col min-h-[500px]">
           <CardHeader className="py-4 px-6 border-b-2 border-black bg-[#F5F3FF] flex flex-row items-center justify-between">
             <CardTitle className="text-xs font-headline font-bold text-black uppercase tracking-wider flex items-center gap-2">
-              <Terminal size={16} /> Live Traffic & Domain Audit
+              <Terminal size={16} /> Live Traffic Audit Feed
             </CardTitle>
             <Badge variant="outline" className="bg-black text-white text-[9px] border-black">Real-time Feed</Badge>
           </CardHeader>
@@ -193,7 +186,7 @@ export default function MonitoringPage() {
         <div className="space-y-6">
           <Card className="rounded-2xl border-2 border-black bg-white shadow-[5px_5px_0px_0px_#000000] p-6 space-y-6">
             <h3 className="text-sm font-bold uppercase tracking-tight flex items-center gap-2">
-              <Activity size={16} /> Health Overview
+              <Activity size={16} /> Infrastructure Integrity
             </h3>
             
             <div className="space-y-4">
@@ -207,14 +200,14 @@ export default function MonitoringPage() {
               <HealthStatusItem 
                 label="Domain Integrity" 
                 value={totalDomains} 
-                subLabel="Nodes in Cluster"
+                subLabel="Connected Domains"
                 errorCount={offlineDomains}
                 icon={<Globe size={18} />}
               />
             </div>
 
             <div className="pt-4 border-t-2 border-black">
-              <h4 className="text-[10px] font-bold text-gray-500 uppercase mb-3">System Uptime Analytics</h4>
+              <h4 className="text-[10px] font-bold text-gray-500 uppercase mb-3">System Stability Analytics</h4>
               <div className="grid grid-cols-7 gap-1">
                 {Array.from({ length: 21 }).map((_, i) => (
                   <div 
@@ -223,7 +216,7 @@ export default function MonitoringPage() {
                   />
                 ))}
               </div>
-              <p className="text-[9px] font-bold text-gray-500 mt-2">Stability index: {offlineDomains > 0 ? 'Caution' : 'Excellent'}</p>
+              <p className="text-[9px] font-bold text-gray-500 mt-2">Current Uptime Status: {offlineDomains > 0 ? 'Caution' : 'Operational'}</p>
             </div>
           </Card>
 
@@ -231,8 +224,8 @@ export default function MonitoringPage() {
             <div className="flex items-center gap-3">
               <History size={20} />
               <div>
-                <p className="text-xs font-bold">Auto-Diagnostic Engine</p>
-                <p className="text-[10px] opacity-80">Mistik memverifikasi ketersediaan domain setiap terjadi permintaan pengalihan.</p>
+                <p className="text-xs font-bold">Auto-Validation Engine</p>
+                <p className="text-[10px] opacity-80">Mistik memverifikasi ketersediaan domain setiap terjadi permintaan pengalihan untuk menjamin keberlangsungan trafik.</p>
               </div>
             </div>
           </Card>
@@ -279,7 +272,7 @@ function HealthStatusItem({ label, value, subLabel, errorCount, icon }: { label:
       </div>
       <div className="text-right">
         <p className={`text-[10px] font-bold ${isHealthy ? 'text-[#10B981]' : 'text-[#7C3AED]'}`}>
-          {isHealthy ? 'NORMAL' : `${errorCount} ALERT`}
+          {isHealthy ? 'HEALTHY' : `${errorCount} ALERT`}
         </p>
       </div>
     </div>

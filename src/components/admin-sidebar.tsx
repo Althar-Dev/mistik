@@ -10,7 +10,8 @@ import {
   Users, 
   Settings,
   Activity,
-  Database
+  Database,
+  Globe
 } from "lucide-react";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 import { cn } from "@/lib/utils";
@@ -30,42 +31,42 @@ export function AdminSidebar() {
           className="w-7 h-7 object-contain"
         />
         <div className="flex flex-col">
-          <span className="text-sm font-headline font-bold tracking-tight text-black">Mistik admin</span>
-          <span className="text-[10px] font-bold text-[#7C3AED] tracking-tight">Root access</span>
+          <span className="text-sm font-headline font-bold tracking-tight text-black">Mistik Admin</span>
+          <span className="text-[10px] font-bold text-[#7C3AED] tracking-tight">Root Access Control</span>
         </div>
       </div>
       
       <nav className="flex-1 px-4 py-6 space-y-2 overflow-y-auto">
-        <div className="text-xs font-bold text-black tracking-wider uppercase mb-3 px-2">Core infrastructure</div>
+        <div className="text-xs font-bold text-black tracking-wider uppercase mb-3 px-2">Core Infrastructure</div>
         <AdminNavItem 
           icon={<Activity size={16} />} 
-          label="System health" 
+          label="System Health" 
           href="/admin" 
           active={pathname === "/admin"} 
         />
         <AdminNavItem 
-          icon={<Server size={16} />} 
-          label="Node clusters" 
+          icon={<Globe size={16} />} 
+          label="Domain Clusters" 
           href="/admin/clusters" 
           active={pathname === "/admin/clusters"} 
         />
         <AdminNavItem 
           icon={<Database size={16} />} 
-          label="Database" 
+          label="Master Database" 
           href="/admin/database" 
           active={pathname === "/admin/database"} 
         />
         
-        <div className="pt-4 text-xs font-bold text-black tracking-wider uppercase mb-3 px-2">Management</div>
+        <div className="pt-4 text-xs font-bold text-black tracking-wider uppercase mb-3 px-2">Access Management</div>
         <AdminNavItem 
           icon={<Users size={16} />} 
-          label="User access" 
+          label="User Accounts" 
           href="/admin/users" 
           active={pathname === "/admin/users"} 
         />
         <AdminNavItem 
           icon={<ShieldAlert size={16} />} 
-          label="Security audits" 
+          label="Security Audits" 
           href="/admin/security" 
           active={pathname === "/admin/security"} 
         />
@@ -80,8 +81,8 @@ export function AdminSidebar() {
             <Settings size={14} />
           </div>
           <div className="flex-1">
-            <p className="text-xs font-bold text-black">Global config</p>
-            <p className="text-[10px] text-black font-bold">v2.4.0-root</p>
+            <p className="text-xs font-bold text-black">Global Config</p>
+            <p className="text-[10px] text-black font-bold">Version 2.4.0-STABLE</p>
           </div>
         </Link>
       </div>

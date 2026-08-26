@@ -27,7 +27,6 @@ export default function MistikDashboard() {
   const { user } = useUser();
   const db = useFirestore();
 
-  // Simplified queries (removed orderBy to avoid needing composite indexes immediately)
   const domainsQuery = useMemo(() => {
     if (!db || !user) return null;
     return query(
@@ -68,7 +67,7 @@ export default function MistikDashboard() {
         <StatCard 
           label="Shortlinks" 
           value={shortlinks?.length.toString() || "0"} 
-          sub="Total" 
+          sub="Total Active" 
           icon={<Link2 size={18} />} 
           accentColor="yellow" 
         />
@@ -80,16 +79,16 @@ export default function MistikDashboard() {
           accentColor="coral" 
         />
         <StatCard 
-          label="Traffic" 
+          label="Total Traffic" 
           value={totalClicks > 1000 ? `${(totalClicks / 1000).toFixed(1)}k` : totalClicks.toString()} 
-          sub="All time" 
+          sub="All time clicks" 
           icon={<BarChart3 size={18} />} 
           accentColor="mint" 
         />
         <StatCard 
           label="Rotations" 
-          value="Active" 
-          sub="System status" 
+          value="Online" 
+          sub="Engine Status" 
           icon={<ArrowRightLeft size={18} />} 
           accentColor="purple" 
         />
@@ -98,16 +97,16 @@ export default function MistikDashboard() {
       <div className="grid grid-cols-1 gap-4 md:gap-6">
         <Card className="rounded-2xl border-2 border-black bg-white shadow-[5px_5px_0px_0px_#000000] overflow-hidden">
           <CardHeader className="flex flex-row items-center justify-between py-3 px-5 border-b-2 border-black bg-[#F5F3FF] space-y-0">
-            <CardTitle className="text-xs font-headline font-bold text-black uppercase tracking-wider">Domain cluster pool</CardTitle>
-            <Button variant="outline" size="sm" className="rounded-xl px-3 text-xs font-bold h-7 border-2 border-black bg-white shadow-[2px_2px_0px_0px_#000000]">Manage</Button>
+            <CardTitle className="text-xs font-headline font-bold text-black uppercase tracking-wider">Domain Cluster Management</CardTitle>
+            <Button variant="outline" size="sm" className="rounded-xl px-3 text-xs font-bold h-7 border-2 border-black bg-white shadow-[2px_2px_0px_0px_#000000]">View Cluster</Button>
           </CardHeader>
           <CardContent className="p-0">
             <Table>
               <TableHeader>
                 <TableRow className="hover:bg-transparent border-b-2 border-black bg-gray-50">
-                  <TableHead className="text-xs font-bold text-black py-3 pl-5">Node domain</TableHead>
+                  <TableHead className="text-xs font-bold text-black py-3 pl-5">Domain Name</TableHead>
                   <TableHead className="text-xs font-bold text-black py-3 hidden sm:table-cell">Status</TableHead>
-                  <TableHead className="text-xs font-bold text-black py-3">Health</TableHead>
+                  <TableHead className="text-xs font-bold text-black py-3">Health Score</TableHead>
                   <TableHead className="w-12 py-3"></TableHead>
                 </TableRow>
               </TableHeader>
@@ -125,7 +124,7 @@ export default function MistikDashboard() {
                 ) : (
                   <TableRow>
                     <TableCell colSpan={4} className="text-center py-10 text-xs font-bold text-gray-500">
-                      No domains found in your cluster.
+                      No domains found in your infrastructure.
                     </TableCell>
                   </TableRow>
                 )}
