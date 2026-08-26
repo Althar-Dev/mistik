@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { Menu, Bell, Plus, User, Settings, LogOut } from "lucide-react";
@@ -25,8 +25,10 @@ import { SidebarContent } from "@/components/dash-sidebar";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 import { useAuth, useUser } from "@/firebase";
 import { signOut } from "firebase/auth";
+import { CreateShortlinkDialog } from "./create-shortlink-dialog";
 
 export function DashHeader() {
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
   const logo = PlaceHolderImages.find(img => img.id === 'mistik-logo');
   const { user, profile } = useUser();
   const auth = useAuth();
@@ -72,11 +74,16 @@ export function DashHeader() {
       </div>
       
       <div className="flex items-center gap-2 md:gap-3">
-        <Button className="h-9 px-4 text-xs font-bold rounded-xl gap-1.5 bg-[#06B6D4] text-black border-2 border-black shadow-[2px_2px_0px_0px_#000000] hover:bg-[#22d3ee]">
+        <Button 
+          onClick={() => setIsDialogOpen(true)}
+          className="h-9 px-4 text-xs font-bold rounded-xl gap-1.5 bg-[#06B6D4] text-black border-2 border-black shadow-[2px_2px_0px_0px_#000000] hover:bg-[#22d3ee]"
+        >
           <Plus size={14} strokeWidth={3} />
           <span className="hidden sm:inline">New Shortlink</span>
         </Button>
         
+        <CreateShortlinkDialog open={isDialogOpen} onOpenChange={setIsDialogOpen} />
+
         <Button variant="outline" size="icon" className="rounded-xl w-9 h-9 border-2 border-black bg-white shadow-[2px_2px_0px_0px_#000000] hover:bg-[#F5F3FF]">
           <Bell size={16} />
         </Button>
