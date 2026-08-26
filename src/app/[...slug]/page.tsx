@@ -45,7 +45,7 @@ export default function RedirectPage() {
 
         const linkDoc = querySnapshot.docs[0];
         const linkData = linkDoc.data();
-        const targets: string[] = linkData.targets || [linkData.target]; // Support legacy single target
+        const targets: string[] = linkData.targets || [linkData.target];
 
         if (!targets || targets.length === 0) {
           setError('No target URLs defined for this link.');
@@ -76,7 +76,6 @@ export default function RedirectPage() {
               break;
             }
           } catch (e) {
-            // Invalid URL format, skip
             continue;
           }
         }
@@ -86,11 +85,16 @@ export default function RedirectPage() {
           return;
         }
 
-        // 3. Increment clicks
+        // 3. Increment clicks - AWAIT is critical here before navigation
         const docRef = doc(db, 'shortlinks', linkDoc.id);
-        updateDoc(docRef, {
-          clicks: increment(1)
-        }).catch(err => console.error("Failed to update clicks:", err));
+        try {
+          await updateDoc(docRef, {
+            clicks: increment(1)
+          });
+        } catch (err) {
+          // Log but don't stop redirect if increment fails (e.g. temporary network issue)
+          console.error("Failed to update clicks:", err);
+        }
 
         // 4. Perform redirect
         window.location.replace(finalUrl);
@@ -105,36 +109,36 @@ export default function RedirectPage() {
 
   if (error) {
     return (
-      <div className="min-h-screen bg-[#F5F3FF] flex flex-col items-center justify-center p-6 text-center">
+      <div className="min-h-screen bg-[#F5F3FF] flex flex-col items-center justify-center p-6 text-center text-black font-body">
         <div className="w-16 h-16 bg-[#7C3AED] rounded-2xl border-2 border-black shadow-[4px_4px_0px_0px_#000000] flex items-center justify-center text-white mb-6">
           <AlertCircle size={32} />
         </div>
-        <h1 className="text-2xl font-headline font-bold text-black mb-2">Oops!</h1>
-        <p className="text-sm font-bold text-gray-600 max-w-md">{error}</p>
+        <h1 className="text-2xl font-headline font-bold text-black mb-2 uppercase">Akses Ditolak</h1>
+        <p className="text-sm font-bold text-gray-700 max-w-md">{error}</p>
         <button 
           onClick={() => router.push('/')}
-          className="mt-8 px-6 py-3 bg-[#06B6D4] text-black font-bold border-2 border-black shadow-[4px_4px_0px_0px_#000000] rounded-xl hover:-translate-y-1 transition-all"
+          className="mt-8 px-6 py-3 bg-[#06B6D4] text-black font-bold border-2 border-black shadow-[4px_4px_0px_0px_#000000] rounded-xl hover:-translate-y-1 transition-all active:translate-y-0.5 active:shadow-none"
         >
-          Back to Home
+          Kembali ke Beranda
         </button>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[#F5F3FF] flex flex-col items-center justify-center p-6">
+    <div className="min-h-screen bg-[#F5F3FF] flex flex-col items-center justify-center p-6 text-black font-body">
       <div className="space-y-8 text-center animate-in fade-in duration-700">
         <div className="relative">
-          <div className="w-24 h-24 bg-[#10B981] rounded-[2.5rem] border-2 border-black shadow-[8px_8px_0px_0px_#000000] flex items-center justify-center mx-auto transition-transform">
-            <Loader2 className="text-white animate-spin-slow" size={48} />
+          <div className="w-24 h-24 bg-[#10B981] rounded-[2.5rem] border-2 border-black shadow-[8px_8px_0px_0px_#000000] flex items-center justify-center mx-auto">
+            <Loader2 className="text-white animate-spin" size={48} />
           </div>
         </div>
         
         <div className="space-y-3">
-          <h2 className="text-2xl font-headline font-bold text-black uppercase tracking-tight">Processing...</h2>
+          <h2 className="text-2xl font-headline font-bold uppercase tracking-tight">Memproses Link...</h2>
           <div className="flex flex-col items-center gap-1">
-            <p className="text-xs font-bold text-gray-600">Checking rotation logic and safety.</p>
-            <div className="w-48 h-1.5 bg-gray-200 border border-black rounded-full overflow-hidden mt-2">
+            <p className="text-xs font-bold text-gray-600">Mengecek keamanan dan validitas domain.</p>
+            <div className="w-48 h-2 bg-white border-2 border-black rounded-full overflow-hidden mt-2">
               <div className="h-full bg-black animate-progress-indefinite w-1/3" />
             </div>
           </div>
