@@ -1,28 +1,81 @@
 
 "use client";
 
-import {
-  Check,
-  ArrowRight
-} from "lucide-react";
-import { useUser } from "@/firebase";
+import React, { useState } from "react";
+import { Check, ArrowRight, Loader2, Star } from "lucide-react";
+import { useUser, useFirestore, errorEmitter, FirestorePermissionError } from "@/firebase";
+import { doc, updateDoc, serverTimestamp, Timestamp } from "firebase/firestore";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle, CardContent, CardFooter } from "@/components/ui/card";
+import { useToast } from "@/hooks/use-toast";
+import { addMonths } from "date-fns";
 
 export default function SubscriptionPage() {
-  const { user } = useUser();
+  const { user, profile, loading: userLoading } = useUser();
+  const db = useFirestore();
+  const { toast } = useToast();
+  const [processingPlan, setProcessingPlan] = useState<string | null>(null);
 
-  if (!user) return null;
+  const handleUpgrade = async (planName: string) => {
+    if (!db || !user) return;
+    
+    setProcessingPlan(planName);
+    const userRef = doc(db, "users", user.uid);
+    
+    // Simulating 1 month expiry for paid plans
+    const expiryDate = planName === "Starter" ? null : addMonths(new Date(), 1);
+    
+    const updateData = {
+      plan: planName,
+      planExpiresAt: expiryDate ? Timestamp.fromDate(expiryDate) : null,
+      updatedAt: serverTimestamp()
+    };
+
+    updateDoc(userRef, updateData)
+      .then(() => {
+        toast({
+          title: "Subscription Updated!",
+          description: `You are now on the ${planName} plan. Access granted.`,
+        });
+      })
+      .catch(async (err) => {
+        const permissionError = new FirestorePermissionError({
+          path: userRef.path,
+          operation: "update",
+          requestResourceData: updateData
+        });
+        errorEmitter.emit("permission-error", permissionError);
+      })
+      .finally(() => setProcessingPlan(null));
+  };
+
+  if (userLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-[400px]">
+        <Loader2 className="animate-spin text-[#7C3AED]" size={32} />
+      </div>
+    );
+  }
+
+  const currentPlan = profile?.plan || "Starter";
 
   return (
-    <div className="space-y-6">
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+    <div className="space-y-8 animate-in fade-in duration-500">
+      <div className="max-w-2xl">
+        <h2 className="text-2xl font-headline font-bold text-black tracking-tight uppercase">Billing & Plans</h2>
+        <p className="text-xs text-black font-bold">Kelola langganan Anda dan tingkatkan kapasitas infrastruktur link Anda.</p>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
         <PricingCard 
           name="Starter" 
           price="$0" 
           desc="Perfect for small projects"
           features={["10 Shortlinks", "2 Domains", "Basic Analytics"]}
           color="white"
+          isCurrent={currentPlan === "Starter"}
+          onUpgrade={() => handleUpgrade("Starter")}
+          loading={processingPlan === "Starter"}
         />
         <PricingCard 
           name="Pro" 
@@ -31,26 +84,68 @@ export default function SubscriptionPage() {
           features={["Unlimited Shortlinks", "10 Domains", "Advanced Analytics", "Priority Support"]}
           color="yellow"
           recommended
+          isCurrent={currentPlan === "Pro"}
+          onUpgrade={() => handleUpgrade("Pro")}
+          loading={processingPlan === "Pro"}
         />
         <PricingCard 
           name="Enterprise" 
           price="$99" 
           desc="For heavy traffic scale"
-          features={["White Label API", "Unlimited Domains", "Custom Nodes", "24/7 Dedicated Support"]}
+          features={["White Label API", "Unlimited Domains", "Custom Nodes", "24/7 Support"]}
           color="mint"
+          isCurrent={currentPlan === "Enterprise"}
+          onUpgrade={() => handleUpgrade("Enterprise")}
+          loading={processingPlan === "Enterprise"}
         />
       </div>
+
+      {currentPlan !== "Starter" && profile?.planExpiresAt && (
+        <Card className="border-2 border-black shadow-[4px_4px_0px_0px_#000000] p-6 bg-white flex items-center justify-between">
+          <div className="flex items-center gap-4">
+            <div className="w-12 h-12 bg-[#F5F3FF] border-2 border-black rounded-xl flex items-center justify-center text-[#7C3AED] shadow-[2px_2px_0px_0px_#000000]">
+              <Star size={24} />
+            </div>
+            <div>
+              <p className="text-xs font-bold uppercase text-gray-500">Next Billing Cycle</p>
+              <p className="text-lg font-headline font-bold">
+                {new Date(profile.planExpiresAt.seconds * 1000).toLocaleDateString("id-ID", { 
+                  day: 'numeric', 
+                  month: 'long', 
+                  year: 'numeric' 
+                })}
+              </p>
+            </div>
+          </div>
+          <Button variant="outline" className="border-2 border-black shadow-[2px_2px_0px_0px_#000000] font-bold">
+            Manage Billing
+          </Button>
+        </Card>
+      )}
     </div>
   );
 }
 
-function PricingCard({ name, price, desc, features, color, recommended = false }: { 
+function PricingCard({ 
+  name, 
+  price, 
+  desc, 
+  features, 
+  color, 
+  recommended = false, 
+  isCurrent = false,
+  onUpgrade,
+  loading = false
+}: { 
   name: string, 
   price: string, 
   desc: string, 
   features: string[], 
   color: 'white' | 'yellow' | 'mint',
-  recommended?: boolean
+  recommended?: boolean,
+  isCurrent?: boolean,
+  onUpgrade: () => void,
+  loading?: boolean
 }) {
   const bgClasses = {
     white: "bg-white",
@@ -61,7 +156,7 @@ function PricingCard({ name, price, desc, features, color, recommended = false }
   const textColor = color === 'white' ? 'text-black' : 'text-white';
 
   return (
-    <Card className={`${bgClasses} rounded-2xl border-2 border-black shadow-[6px_6px_0px_0px_#000000] flex flex-col relative ${recommended ? 'scale-105 z-10' : ''}`}>
+    <Card className={`${bgClasses} rounded-2xl border-2 border-black shadow-[6px_6px_0px_0px_#000000] flex flex-col relative ${recommended ? 'scale-105 z-10' : ''} transition-transform`}>
       {recommended && (
         <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-[#7C3AED] text-white text-[10px] font-bold px-3 py-1 border-2 border-black rounded-full shadow-[2px_2px_0px_0px_#000000] uppercase tracking-wider">
           Recommended
@@ -87,8 +182,18 @@ function PricingCard({ name, price, desc, features, color, recommended = false }
         </ul>
       </CardContent>
       <CardFooter className="p-6">
-        <Button className={`w-full font-bold border-2 border-black shadow-[4px_4px_0px_0px_#000000] ${color === 'white' ? 'bg-[#7C3AED] text-white' : 'bg-white text-black'}`}>
-          {recommended ? 'Current Plan' : 'Upgrade Plan'} <ArrowRight className="ml-2" size={16} />
+        <Button 
+          onClick={onUpgrade}
+          disabled={isCurrent || loading}
+          className={`w-full font-bold border-2 border-black shadow-[4px_4px_0px_0px_#000000] ${color === 'white' ? 'bg-[#7C3AED] text-white' : 'bg-white text-black'}`}
+        >
+          {loading ? (
+            <Loader2 className="animate-spin" size={18} />
+          ) : isCurrent ? (
+            'Current Plan'
+          ) : (
+            <>Upgrade Plan <ArrowRight className="ml-2" size={16} /></>
+          )}
         </Button>
       </CardFooter>
     </Card>
