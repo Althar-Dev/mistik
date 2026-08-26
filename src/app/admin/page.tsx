@@ -2,87 +2,89 @@
 
 import React, { useState, useEffect } from "react";
 import { 
-  Cpu, 
-  HardDrive, 
-  Wifi, 
-  AlertCircle
+  Users, 
+  ArrowRightLeft, 
+  ShieldCheck, 
+  AlertCircle,
+  Database,
+  Activity
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Progress } from "@/components/ui/progress";
 
 export default function AdminDashboard() {
-  const [cpuUsage, setCpuUsage] = useState(32);
-  const [ramUsage, setRamUsage] = useState(58);
+  const [totalTraffic, setTotalTraffic] = useState(15420);
+  const [activeUsers, setActiveUsers] = useState(842);
 
   useEffect(() => {
     const interval = setInterval(() => {
-      setCpuUsage(Math.floor(Math.random() * 20) + 20);
-      setRamUsage(Math.floor(Math.random() * 10) + 55);
-    }, 2000);
+      setTotalTraffic(prev => prev + Math.floor(Math.random() * 5));
+      setActiveUsers(prev => prev + Math.floor(Math.random() * 3 - 1));
+    }, 3000);
     return () => clearInterval(interval);
   }, []);
 
   return (
     <div className="space-y-8 animate-in fade-in duration-500">
-      {/* Real-time Hardware Metrics */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <ResourceCard 
-          label="CPU load" 
-          value={`${cpuUsage}%`} 
-          progress={cpuUsage}
-          icon={<Cpu size={20} className="text-black" />}
+          label="Total Global Traffic" 
+          value={totalTraffic.toLocaleString()} 
+          progress={75}
+          icon={<ArrowRightLeft size={20} className="text-black" />}
           accentColor="yellow"
         />
         <ResourceCard 
-          label="RAM usage" 
-          value={`${ramUsage}%`} 
-          progress={ramUsage}
-          icon={<HardDrive size={20} className="text-black" />}
+          label="Active Workspace Users" 
+          value={activeUsers.toLocaleString()} 
+          progress={62}
+          icon={<Users size={20} className="text-black" />}
           accentColor="purple"
         />
         <ResourceCard 
-          label="Network throughput" 
-          value="892 Mb/s" 
-          progress={78}
-          icon={<Wifi size={20} className="text-black" />}
+          label="System Success Rate" 
+          value="99.98%" 
+          progress={99}
+          icon={<ShieldCheck size={20} className="text-black" />}
           accentColor="mint"
         />
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {/* System Health Status */}
         <Card className="bg-white border-2 border-black rounded-2xl shadow-[5px_5px_0px_0px_#000000] overflow-hidden">
           <CardHeader className="py-4 px-6 border-b-2 border-black bg-[#F5F3FF]">
-            <CardTitle className="text-xs font-bold text-black uppercase tracking-wider">Node health status</CardTitle>
+            <CardTitle className="text-xs font-bold text-black uppercase tracking-wider flex items-center gap-2">
+              <Activity size={16} /> Service Integrity
+            </CardTitle>
           </CardHeader>
           <CardContent className="p-6 space-y-4">
-            <HealthItem label="API Gateway" status="operational" latency="12ms" />
-            <HealthItem label="Database Cluster" status="operational" latency="45ms" />
-            <HealthItem label="Link Rotator Engine" status="operational" latency="8ms" />
-            <HealthItem label="Auth Service" status="operational" latency="15ms" />
+            <HealthItem label="Redirection Engine" status="operational" latency="8ms" />
+            <HealthItem label="Blocklist API" status="operational" latency="12ms" />
+            <HealthItem label="Analytics Workers" status="operational" latency="45ms" />
+            <HealthItem label="Auth Cluster" status="operational" latency="15ms" />
           </CardContent>
         </Card>
 
-        {/* System Alerts */}
         <Card className="bg-white border-2 border-black rounded-2xl shadow-[5px_5px_0px_0px_#000000] overflow-hidden">
           <CardHeader className="py-4 px-6 border-b-2 border-black bg-[#F5F3FF]">
-            <CardTitle className="text-xs font-bold text-black uppercase tracking-wider">Active alerts</CardTitle>
+            <CardTitle className="text-xs font-bold text-black uppercase tracking-wider flex items-center gap-2">
+              <AlertCircle size={16} /> Keamanan & Audit
+            </CardTitle>
           </CardHeader>
           <CardContent className="p-6 space-y-3">
             <AlertItem 
-              type="error"
-              title="SSL expiration"
-              desc="Node proxy-03 certificate expires in 48h."
+              type="info"
+              title="Sync Blocklist"
+              desc="4,200 domain baru ditambahkan ke database filter."
             />
             <AlertItem 
               type="warning"
-              title="Database load"
-              desc="Read operations peaking at 85% capacity."
+              title="Database I/O"
+              desc="Operasi tulis meningkat 15% pada jam sibuk."
             />
             <AlertItem 
-              type="info"
-              title="New admin session"
-              desc="User root logged in from Jakarta, ID."
+              type="error"
+              title="SSL Certificate"
+              desc="Domain gateway-02 memerlukan pembaruan SSL."
             />
           </CardContent>
         </Card>
