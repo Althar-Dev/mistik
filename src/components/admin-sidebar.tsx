@@ -8,10 +8,7 @@ import { usePathname } from "next/navigation";
 import { 
   Users, 
   Settings,
-  Activity,
-  Database,
   Link2,
-  Shield,
   Layout,
   Bot,
   CreditCard
@@ -61,24 +58,6 @@ export function AdminSidebar() {
         />
         
         <div className="pt-4 text-[10px] font-bold text-gray-500 tracking-widest uppercase mb-2 px-2">System</div>
-        <AdminNavItem 
-          icon={<Database size={16} />} 
-          label="Database" 
-          href="/admin/database" 
-          active={pathname === "/admin/database"} 
-        />
-        <AdminNavItem 
-          icon={<Shield size={16} />} 
-          label="Security" 
-          href="/admin/security" 
-          active={pathname === "/admin/security"} 
-        />
-        <AdminNavItem 
-          icon={<Activity size={16} />} 
-          label="Health Logs" 
-          href="/admin/logs" 
-          active={pathname === "/admin/logs"} 
-        />
         <AdminNavItem 
           icon={<Bot size={16} />} 
           label="Bot" 
