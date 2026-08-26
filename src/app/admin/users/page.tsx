@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useState, useEffect } from "react";
 import { 
   Users, 
   Search, 
@@ -66,6 +66,17 @@ export default function AdminUsersPage() {
   const [isRoleDialogOpen, setIsRoleDialogOpen] = useState(false);
   const [isPlanDialogOpen, setIsPlanDialogOpen] = useState(false);
   const [loading, setLoading] = useState(false);
+
+  // Fix for freezing issue when closing dialogs
+  useEffect(() => {
+    if (!isRoleDialogOpen && !isPlanDialogOpen) {
+      const timer = setTimeout(() => {
+        document.body.style.pointerEvents = 'auto';
+        document.body.style.overflow = 'auto';
+      }, 300);
+      return () => clearTimeout(timer);
+    }
+  }, [isRoleDialogOpen, isPlanDialogOpen]);
 
   const usersQuery = useMemo(() => (db ? collection(db, "users") : null), [db]);
   const { data: allUsers, loading: usersLoading } = useCollection(usersQuery);
