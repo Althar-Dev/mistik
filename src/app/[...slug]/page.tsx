@@ -26,7 +26,8 @@ export default function RedirectPage() {
       if (!db || !params.slug) return;
 
       const slugArray = Array.isArray(params.slug) ? params.slug : [params.slug];
-      const targetPath = `/${slugArray.join('/')}`;
+      // Force the path to lowercase for lookup
+      const targetPath = `/${slugArray.join('/').toLowerCase()}`;
 
       try {
         const q = query(
@@ -84,12 +85,9 @@ export default function RedirectPage() {
     <div className="min-h-screen bg-[#F5F3FF] flex flex-col items-center justify-center p-6">
       <div className="space-y-8 text-center animate-in fade-in duration-700">
         <div className="relative">
-          {/* Box is now static and solid, only the icon inside spins */}
           <div className="w-24 h-24 bg-[#10B981] rounded-[2.5rem] border-2 border-black shadow-[8px_8px_0px_0px_#000000] flex items-center justify-center mx-auto transition-transform">
             <Loader2 className="text-white animate-spin-slow" size={48} />
           </div>
-          
-          {/* Subtle pulse ring behind the box */}
           <div className="absolute inset-0 w-24 h-24 bg-[#10B981]/20 rounded-[2.5rem] mx-auto animate-ping -z-10" />
         </div>
         

@@ -42,7 +42,7 @@ export function CreateShortlinkDialog({ open, onOpenChange }: CreateShortlinkDia
 
   // Helper to generate a random alphanumeric slug
   const generateRandomSlug = (length = 6) => {
-    const chars = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+    const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
     let result = '';
     for (let i = 0; i < length; i++) {
       result += chars.charAt(Math.floor(Math.random() * chars.length));
@@ -57,10 +57,10 @@ export function CreateShortlinkDialog({ open, onOpenChange }: CreateShortlinkDia
     setLoading(true);
 
     try {
-      // Determine final path
+      // Determine final path and force to lowercase
       let finalPathValue = '';
       if (isPro) {
-        const cleanPath = path.trim().replace(/^\/+/, '');
+        const cleanPath = path.trim().replace(/^\/+/, '').toLowerCase();
         if (!cleanPath) {
           toast({ variant: "destructive", title: "Invalid Path", description: "Path cannot be empty for Pro users." });
           setLoading(false);
@@ -120,7 +120,6 @@ export function CreateShortlinkDialog({ open, onOpenChange }: CreateShortlinkDia
     } catch (error: any) {
       console.error("Error creating shortlink:", error);
       
-      // Handle permission errors through the standard emitter
       const permissionError = new FirestorePermissionError({
         path: 'shortlinks',
         operation: 'create',
@@ -180,6 +179,9 @@ export function CreateShortlinkDialog({ open, onOpenChange }: CreateShortlinkDia
                 onChange={(e) => setPath(e.target.value)}
                 disabled={!isPro}
                 required={isPro}
+                autoCapitalize="none"
+                autoCorrect="off"
+                spellCheck="false"
                 className={`pl-6 h-11 md:h-12 bg-white border-2 border-black text-xs md:text-sm font-bold ${!isPro ? 'cursor-not-allowed' : ''}`}
               />
             </div>
@@ -201,6 +203,9 @@ export function CreateShortlinkDialog({ open, onOpenChange }: CreateShortlinkDia
               value={target}
               onChange={(e) => setTarget(e.target.value)}
               required
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck="false"
               className="h-11 md:h-12 bg-white border-2 border-black text-xs md:text-sm font-bold"
             />
           </div>
