@@ -81,17 +81,26 @@
       },
       "required": ["name", "status", "userId"]
     },
-    "Settings": {
-      "title": "System Settings",
-      "description": "Global application configuration documents",
+    "BotSettings": {
+      "title": "Bot Settings",
+      "description": "Telegram Bot integration credentials",
+      "type": "object",
+      "properties": {
+        "telegramToken": { "type": "string" },
+        "adminId": { "type": "string" },
+        "notifyNewUser": { "type": "boolean" },
+        "notifyLinkBlocked": { "type": "boolean" },
+        "notifyTrafficSpike": { "type": "boolean" }
+      }
+    },
+    "SubscriptionSettings": {
+      "title": "Subscription Settings",
+      "description": "Global pricing and plan limits",
       "type": "object",
       "properties": {
         "currency": { "type": "string" },
         "taxRate": { "type": "string" },
-        "plans": { 
-          "type": "object",
-          "description": "Configuration for Starter, Pro, and Enterprise plans including price, shortlinkLimit, and domainLimit."
-        }
+        "plans": { "type": "object" }
       }
     }
   },
@@ -114,9 +123,13 @@
       "schema": "Domain",
       "description": "Global collection of domains filtered by userId."
     },
-    "/settings/{settingId}": {
-      "schema": "Settings",
-      "description": "Global system settings (e.g., subscription, bot config)."
+    "/settings/bot": {
+      "schema": "BotSettings",
+      "description": "Telegram Bot configuration."
+    },
+    "/settings/subscription": {
+      "schema": "SubscriptionSettings",
+      "description": "Global pricing and limits configuration."
     }
   }
 }

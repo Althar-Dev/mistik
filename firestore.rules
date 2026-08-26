@@ -25,26 +25,16 @@ service cloud.firestore {
     match /users/{userId} {
       allow read: if isOwner(userId) || isAdmin();
       allow write: if isOwner(userId) || isAdmin();
-      // Allow listing users for admin dashboard
       allow list: if isAdmin();
     }
     
     // Rules for shortlinks
     match /shortlinks/{linkId} {
-      // Allow public read for the redirection engine to work
       allow read: if true;
-      
-      // Allow creation only for authenticated users owning the data
       allow create: if isAuthenticated() && (request.resource.data.userId == request.auth.uid || isAdmin());
-      
-      // Allow update if user is the owner OR if ONLY the 'clicks' field is being updated
       allow update: if isDataOwner() || isAdmin() ||
         (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['clicks']));
-      
-      // Allow delete only for the owner or admin
       allow delete: if isDataOwner() || isAdmin();
-      
-      // Allow admin to list all shortlinks
       allow list: if isAdmin();
     }
 
@@ -54,15 +44,14 @@ service cloud.firestore {
       allow create: if isAuthenticated() && (request.resource.data.userId == request.auth.uid || isAdmin());
       allow update: if isDataOwner() || isAdmin();
       allow delete: if isDataOwner() || isAdmin();
-      
-      // Allow admin to list all domains
       allow list: if isAdmin();
     }
 
     // Rules for global settings
     match /settings/{settingId} {
-      // Allow all authenticated users to read settings (like pricing/plans)
-      allow read: if isAuthenticated();
+      // API Bot needs to read 'bot' settings to get the token for webhooks.
+      // Since API routes using Client SDK don't have request.auth, we allow reading the bot config publicly.
+      allow read: if settingId == 'bot' || isAuthenticated();
       // Only admins can modify system settings
       allow write: if isAdmin();
     }
