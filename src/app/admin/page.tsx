@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useMemo } from "react";
@@ -18,16 +19,14 @@ import { Skeleton } from "@/components/ui/skeleton";
 export default function AdminDashboard() {
   const db = useFirestore();
 
-  // Fetch real global data
-  const { data: allUsers, loading: usersLoading } = useCollection(
-    db ? collection(db, "users") : null
-  );
-  const { data: allLinks, loading: linksLoading } = useCollection(
-    db ? collection(db, "shortlinks") : null
-  );
-  const { data: allDomains, loading: domainsLoading } = useCollection(
-    db ? collection(db, "domains") : null
-  );
+  // Memoize references to prevent infinite re-renders and skeleton loops
+  const usersQuery = useMemo(() => (db ? collection(db, "users") : null), [db]);
+  const linksQuery = useMemo(() => (db ? collection(db, "shortlinks") : null), [db]);
+  const domainsQuery = useMemo(() => (db ? collection(db, "domains") : null), [db]);
+
+  const { data: allUsers, loading: usersLoading } = useCollection(usersQuery);
+  const { data: allLinks, loading: linksLoading } = useCollection(linksQuery);
+  const { data: allDomains, loading: domainsLoading } = useCollection(domainsQuery);
 
   // Stats calculation
   const stats = useMemo(() => {
@@ -45,7 +44,7 @@ export default function AdminDashboard() {
     };
   }, [allLinks, allUsers, allDomains]);
 
-  // Activity logs
+  // Activity logs based on real data
   const recentActivity = useMemo(() => {
     const activities: any[] = [];
     
