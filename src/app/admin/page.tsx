@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useMemo } from "react";
@@ -9,12 +8,11 @@ import {
   Activity,
   Server,
   Link2,
-  Clock,
   UserPlus
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useCollection, useFirestore } from "@/firebase";
-import { collection, query, orderBy, limit } from "firebase/firestore";
+import { collection } from "firebase/firestore";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export default function AdminDashboard() {
@@ -47,7 +45,7 @@ export default function AdminDashboard() {
     };
   }, [allLinks, allUsers, allDomains]);
 
-  // Activity logs (real-time recent items)
+  // Activity logs
   const recentActivity = useMemo(() => {
     const activities: any[] = [];
     
@@ -78,22 +76,6 @@ export default function AdminDashboard() {
     return activities.sort((a, b) => b.date - a.date).slice(0, 5);
   }, [allUsers, allLinks]);
 
-  if (usersLoading || linksLoading || domainsLoading) {
-    return (
-      <div className="space-y-8 p-6">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <Skeleton className="h-32 rounded-2xl" />
-          <Skeleton className="h-32 rounded-2xl" />
-          <Skeleton className="h-32 rounded-2xl" />
-        </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <Skeleton className="h-64 rounded-2xl" />
-          <Skeleton className="h-64 rounded-2xl" />
-        </div>
-      </div>
-    );
-  }
-
   return (
     <div className="space-y-8 animate-in fade-in duration-500">
       {/* Metrics Row */}
@@ -104,6 +86,7 @@ export default function AdminDashboard() {
           progress={75}
           icon={<ArrowRightLeft size={20} className="text-black" />}
           accentColor="cyan"
+          loading={linksLoading}
         />
         <ResourceCard 
           label="Total Registered Users" 
@@ -111,6 +94,7 @@ export default function AdminDashboard() {
           progress={62}
           icon={<Users size={20} className="text-black" />}
           accentColor="purple"
+          loading={usersLoading}
         />
         <ResourceCard 
           label="Node Cluster Health" 
@@ -118,6 +102,7 @@ export default function AdminDashboard() {
           progress={stats.systemHealth}
           icon={<ShieldCheck size={20} className="text-black" />}
           accentColor="mint"
+          loading={domainsLoading}
         />
       </div>
 
@@ -130,21 +115,30 @@ export default function AdminDashboard() {
             </CardTitle>
           </CardHeader>
           <CardContent className="p-6 space-y-4">
-            <HealthItem 
-              label="Active Domains" 
-              status={allDomains?.filter((d: any) => d.status === "Active").length || 0} 
-              type="success" 
-            />
-            <HealthItem 
-              label="Offline Domains" 
-              status={allDomains?.filter((d: any) => d.status === "Offline").length || 0} 
-              type="warning" 
-            />
-            <HealthItem 
-              label="Total Rotations" 
-              status={allLinks?.length || 0} 
-              type="info" 
-            />
+            {domainsLoading ? (
+              <div className="space-y-3">
+                <Skeleton className="h-12 w-full rounded-xl" />
+                <Skeleton className="h-12 w-full rounded-xl" />
+              </div>
+            ) : (
+              <>
+                <HealthItem 
+                  label="Active Domains" 
+                  status={allDomains?.filter((d: any) => d.status === "Active").length || 0} 
+                  type="success" 
+                />
+                <HealthItem 
+                  label="Offline Domains" 
+                  status={allDomains?.filter((d: any) => d.status === "Offline").length || 0} 
+                  type="warning" 
+                />
+                <HealthItem 
+                  label="Total Rotations" 
+                  status={allLinks?.length || 0} 
+                  type="info" 
+                />
+              </>
+            )}
           </CardContent>
         </Card>
 
@@ -156,7 +150,13 @@ export default function AdminDashboard() {
             </CardTitle>
           </CardHeader>
           <CardContent className="p-6 space-y-3">
-            {recentActivity.length > 0 ? (
+            {usersLoading || linksLoading ? (
+              <div className="space-y-3">
+                <Skeleton className="h-10 w-full rounded-xl" />
+                <Skeleton className="h-10 w-full rounded-xl" />
+                <Skeleton className="h-10 w-full rounded-xl" />
+              </div>
+            ) : recentActivity.length > 0 ? (
               recentActivity.map((log, idx) => (
                 <LogItem 
                   key={idx}
@@ -183,13 +183,15 @@ function ResourceCard({
   value, 
   progress, 
   icon,
-  accentColor = "cyan"
+  accentColor = "cyan",
+  loading = false
 }: { 
   label: string, 
   value: string, 
   progress: number, 
   icon: React.ReactNode,
-  accentColor?: "cyan" | "purple" | "mint"
+  accentColor?: "cyan" | "purple" | "mint",
+  loading?: boolean
 }) {
   const bgClasses = {
     cyan: "bg-[#06B6D4] text-black",
@@ -203,11 +205,15 @@ function ResourceCard({
         <div className="w-10 h-10 rounded-xl bg-white border-2 border-black flex items-center justify-center shadow-[2px_2px_0px_0px_#000000]">
           {icon}
         </div>
-        <span className="text-2xl font-headline font-bold leading-none">{value}</span>
+        {loading ? (
+          <Skeleton className="h-8 w-20 bg-white/20" />
+        ) : (
+          <span className="text-2xl font-headline font-bold leading-none">{value}</span>
+        )}
       </div>
       <p className="text-xs font-bold tracking-tight mb-2.5 uppercase">{label}</p>
       <div className="w-full bg-white border-2 border-black rounded-full h-3 p-0.5 shadow-[2px_2px_0px_0px_#000000] overflow-hidden">
-        <div className="bg-black h-full rounded-full transition-all duration-500" style={{ width: `${progress}%` }} />
+        <div className="bg-black h-full rounded-full transition-all duration-500" style={{ width: `${loading ? 0 : progress}%` }} />
       </div>
     </div>
   );
