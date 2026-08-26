@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { 
   collection, 
@@ -21,10 +21,13 @@ export default function RedirectPage() {
   const router = useRouter();
   const db = useFirestore();
   const [error, setError] = useState<string | null>(null);
+  const hasExecuted = useRef(false);
 
   useEffect(() => {
     async function performRedirect() {
-      if (!db || !params.slug) return;
+      // Pastikan hanya jalan satu kali dan db sudah siap
+      if (!db || !params.slug || hasExecuted.current) return;
+      hasExecuted.current = true;
 
       const slugArray = Array.isArray(params.slug) ? params.slug : [params.slug];
       const targetPath = `/${slugArray.join('/').toLowerCase()}`;
