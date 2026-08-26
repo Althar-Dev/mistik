@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useMemo } from "react";
@@ -11,7 +10,7 @@ import {
   Filter
 } from "lucide-react";
 import { useUser, useCollection, useFirestore, errorEmitter, FirestorePermissionError } from "@/firebase";
-import { collection, query, where, orderBy, deleteDoc, doc } from "firebase/firestore";
+import { collection, query, where, deleteDoc, doc } from "firebase/firestore";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
@@ -42,8 +41,7 @@ export default function ShortlinksPage() {
     if (!db || !user) return null;
     return query(
       collection(db, "shortlinks"),
-      where("userId", "==", user.uid),
-      orderBy("createdAt", "desc")
+      where("userId", "==", user.uid)
     );
   }, [db, user]);
 
@@ -137,7 +135,7 @@ export default function ShortlinksPage() {
                     status={link.status || "Active"}
                     error={link.status === "Error"}
                     onDelete={() => handleDelete(link.id)}
-                    onCopy={() => copyToClipboard(`${window.location.origin}${link.path}`)}
+                    onCopy={() => copyToClipboard(`${typeof window !== 'undefined' ? window.location.origin : ''}${link.path}`)}
                   />
                 ))
               ) : (

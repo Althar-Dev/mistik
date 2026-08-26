@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useMemo } from "react";
@@ -7,8 +6,7 @@ import {
   Globe,
   BarChart3,
   ArrowRightLeft,
-  Activity,
-  Plus
+  Activity
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
@@ -22,19 +20,19 @@ import {
   TableRow
 } from "@/components/ui/table";
 import { useCollection, useUser, useFirestore } from "@/firebase";
-import { collection, query, where, orderBy } from "firebase/firestore";
+import { collection, query, where } from "firebase/firestore";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export default function MistikDashboard() {
   const { user } = useUser();
   const db = useFirestore();
 
+  // Simplified queries (removed orderBy to avoid needing composite indexes immediately)
   const domainsQuery = useMemo(() => {
     if (!db || !user) return null;
     return query(
       collection(db, "domains"),
-      where("userId", "==", user.uid),
-      orderBy("createdAt", "desc")
+      where("userId", "==", user.uid)
     );
   }, [db, user]);
 
@@ -77,7 +75,7 @@ export default function MistikDashboard() {
         <StatCard 
           label="Domains" 
           value={domains?.length.toString() || "0"} 
-          sub={domains?.filter((d: any) => d.status === "Offline").length + " offline" || "0 offline"} 
+          sub={domains ? `${domains.filter((d: any) => d.status === "Offline").length} offline` : "0 offline"} 
           icon={<Globe size={18} />} 
           accentColor="coral" 
         />
