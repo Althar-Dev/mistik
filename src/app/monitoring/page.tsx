@@ -10,7 +10,7 @@ import {
   Globe,
   ArrowRightLeft
 } from "lucide-react";
-import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useCollection, useUser, useFirestore } from "@/firebase";
 import { collection, query, where } from "firebase/firestore";
@@ -87,7 +87,6 @@ export default function MonitoringPage() {
   if (linksLoading) {
     return (
       <div className="space-y-6">
-        <Skeleton className="h-10 w-48" />
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <Skeleton className="h-32 rounded-2xl" />
           <Skeleton className="h-32 rounded-2xl" />
@@ -134,7 +133,7 @@ export default function MonitoringPage() {
             <Activity size={16} /> Kesehatan Infrastruktur
           </h3>
           
-          <div className="space-y-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <HealthStatusItem 
               label="Jalur Rotasi" 
               value={shortlinks?.length || 0} 
