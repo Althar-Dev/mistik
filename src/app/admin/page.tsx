@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useMemo, useState, useEffect } from "react";
@@ -21,6 +22,7 @@ import { useCollection, useFirestore } from "@/firebase";
 import { collection } from "firebase/firestore";
 import { Skeleton } from "@/components/ui/skeleton";
 import { subDays, format, startOfDay, isSameDay } from "date-fns";
+import { cn } from "@/lib/utils";
 
 const activityChartConfig = {
   shortlinks: {
