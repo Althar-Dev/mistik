@@ -8,20 +8,32 @@ import {
   ShieldCheck, 
   Activity,
   Server,
-  Link2,
-  UserPlus,
-  ShieldAlert
+  BarChart3
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { 
+  ChartContainer, 
+  ChartTooltip, 
+  ChartTooltipContent,
+  type ChartConfig 
+} from "@/components/ui/chart";
+import { Bar, BarChart, XAxis, YAxis, CartesianGrid, ResponsiveContainer } from "recharts";
 import { useCollection, useFirestore } from "@/firebase";
 import { collection } from "firebase/firestore";
 import { Skeleton } from "@/components/ui/skeleton";
+
+const activityChartConfig = {
+  clicks: {
+    label: "Total Klik",
+    color: "#7C3AED",
+  },
+} satisfies ChartConfig;
 
 export default function AdminDashboard() {
   const db = useFirestore();
   const [blocklist, setBlocklist] = useState<string[]>([]);
 
-  // Fetch blocklist platform
+  // Fetch blocklist platform dari data.txt
   useEffect(() => {
     fetch('/data/data.txt')
       .then(res => res.ok ? res.text() : "")
@@ -34,22 +46,18 @@ export default function AdminDashboard() {
       .catch(() => {});
   }, []);
 
-  // Memoize references to prevent infinite re-renders
+  // Memoize queries
   const usersQuery = useMemo(() => (db ? collection(db, "users") : null), [db]);
   const linksQuery = useMemo(() => (db ? collection(db, "shortlinks") : null), [db]);
-  const domainsQuery = useMemo(() => (db ? collection(db, "domains") : null), [db]);
 
   const { data: allUsers, loading: usersLoading } = useCollection(usersQuery);
   const { data: allLinks, loading: linksLoading } = useCollection(linksQuery);
-  const { data: allDomains, loading: domainsLoading } = useCollection(domainsQuery);
 
-  // Stats calculation based on Real Target Data (Pelor)
+  // Stats calculation
   const stats = useMemo(() => {
     const totalClicks = allLinks?.reduce((acc, curr: any) => acc + (curr.clicks || 0), 0) || 0;
     const userCount = allUsers?.length || 0;
-    const linkCount = allLinks?.length || 0;
     
-    // Calculate platform target health
     const allTargets = allLinks?.flatMap((l: any) => l.targets || [l.target]).filter(Boolean) || [];
     const uniqueTargetDomains = Array.from(new Set(allTargets.map((t: string) => {
       try { return new URL(t).hostname.toLowerCase(); }
@@ -57,7 +65,7 @@ export default function AdminDashboard() {
     })));
 
     const activeTargetCount = uniqueTargetDomains.filter(d => !blocklist.includes(d)).length;
-    const blockedCountInFile = blocklist.length;
+    const blockedCountInFile = blocklist.length; // Sesuai permintaan: Total baris di data.txt
     
     const platformHealth = uniqueTargetDomains.length > 0 
       ? Math.round((activeTargetCount / uniqueTargetDomains.length) * 100) 
@@ -69,40 +77,21 @@ export default function AdminDashboard() {
       systemHealth: platformHealth,
       activeTargets: activeTargetCount,
       blockedTargets: blockedCountInFile,
-      totalShortlinks: linkCount
+      totalShortlinks: allLinks?.length || 0
     };
   }, [allLinks, allUsers, blocklist]);
 
-  // Activity logs based on real data
-  const recentActivity = useMemo(() => {
-    const activities: any[] = [];
-    
-    if (allUsers) {
-      allUsers.slice(0, 3).forEach((u: any) => {
-        activities.push({
-          type: 'user',
-          title: 'User Baru Terdaftar',
-          desc: `${u.displayName || u.email} bergabung.`,
-          date: u.createdAt?.toDate ? u.createdAt.toDate() : new Date(),
-          icon: <UserPlus size={14} />
-        });
-      });
-    }
-
-    if (allLinks) {
-      allLinks.slice(0, 3).forEach((l: any) => {
-        activities.push({
-          type: 'link',
-          title: 'Shortlink Baru Dibuat',
-          desc: `Alias "${l.alias}" untuk path ${l.path}.`,
-          date: l.createdAt?.toDate ? l.createdAt.toDate() : new Date(),
-          icon: <Link2 size={14} />
-        });
-      });
-    }
-
-    return activities.sort((a, b) => b.date - a.date).slice(0, 5);
-  }, [allUsers, allLinks]);
+  // Chart data: Menampilkan top performing aliases
+  const chartData = useMemo(() => {
+    if (!allLinks) return [];
+    return allLinks
+      .map((link: any) => ({
+        name: link.alias.length > 8 ? link.alias.substring(0, 6) + '..' : link.alias,
+        clicks: link.clicks || 0
+      }))
+      .sort((a, b) => b.clicks - a.clicks)
+      .slice(0, 6);
+  }, [allLinks]);
 
   return (
     <div className="space-y-8 animate-in fade-in duration-500">
@@ -171,33 +160,46 @@ export default function AdminDashboard() {
           </CardContent>
         </Card>
 
-        {/* System Activity Logs */}
+        {/* System Activity Chart */}
         <Card className="bg-white border-2 border-black rounded-2xl shadow-[5px_5px_0px_0px_#000000] overflow-hidden">
           <CardHeader className="py-4 px-6 border-b-2 border-black bg-[#F5F3FF]">
             <CardTitle className="text-xs font-bold text-black uppercase tracking-wider flex items-center gap-2">
-              <Activity size={16} /> Aktivitas Sistem Real-time
+              <BarChart3 size={16} /> Chart Aktivitas Trafik
             </CardTitle>
           </CardHeader>
-          <CardContent className="p-6 space-y-3">
-            {usersLoading || linksLoading ? (
-              <div className="space-y-3">
-                <Skeleton className="h-10 w-full rounded-xl" />
-                <Skeleton className="h-10 w-full rounded-xl" />
-                <Skeleton className="h-10 w-full rounded-xl" />
-              </div>
-            ) : recentActivity.length > 0 ? (
-              recentActivity.map((log, idx) => (
-                <LogItem 
-                  key={idx}
-                  type={log.type === 'user' ? 'info' : 'warning'}
-                  title={log.title}
-                  desc={log.desc}
-                  icon={log.icon}
-                />
-              ))
+          <CardContent className="p-6">
+            {linksLoading ? (
+              <Skeleton className="h-[250px] w-full rounded-xl" />
+            ) : chartData.length > 0 ? (
+              <ChartContainer config={activityChartConfig} className="h-[250px] w-full">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={chartData}>
+                    <CartesianGrid vertical={false} strokeDasharray="3 3" strokeOpacity={0.2} stroke="#000" />
+                    <XAxis
+                      dataKey="name"
+                      axisLine={{ stroke: '#000', strokeWidth: 2 }}
+                      tickLine={false}
+                      tick={{ fontSize: 10, fontWeight: 700, fill: '#000' }}
+                    />
+                    <YAxis
+                      axisLine={{ stroke: '#000', strokeWidth: 2 }}
+                      tickLine={false}
+                      tick={{ fontSize: 10, fontWeight: 700, fill: '#000' }}
+                    />
+                    <ChartTooltip content={<ChartTooltipContent />} />
+                    <Bar
+                      dataKey="clicks"
+                      fill="#7C3AED"
+                      stroke="#000"
+                      strokeWidth={2}
+                      radius={[4, 4, 0, 0]}
+                    />
+                  </BarChart>
+                </ResponsiveContainer>
+              </ChartContainer>
             ) : (
-              <div className="py-10 text-center text-xs font-bold text-gray-500 uppercase">
-                Tidak ada aktivitas baru.
+              <div className="h-[250px] flex items-center justify-center text-xs font-bold text-gray-500 uppercase">
+                Data aktivitas tidak tersedia.
               </div>
             )}
           </CardContent>
@@ -265,25 +267,6 @@ function HealthItem({ label, status, type }: { label: string, status: number, ty
         <span className="text-sm font-bold bg-white border-2 border-black px-3 py-0.5 rounded shadow-[1px_1px_0px_0px_#000000] text-black">
           {status}
         </span>
-      </div>
-    </div>
-  );
-}
-
-function LogItem({ title, desc, type, icon }: { title: string, desc: string, type: 'warning' | 'info', icon: React.ReactNode }) {
-  const colors = {
-    warning: 'bg-[#7C3AED] text-white',
-    info: 'bg-[#06B6D4] text-black',
-  };
-  
-  return (
-    <div className={`p-3 rounded-xl border-2 border-black ${colors[type]} flex gap-3 shadow-[3px_3px_0px_0px_#000000]`}>
-      <div className="shrink-0 mt-0.5 w-6 h-6 rounded-lg bg-white/20 flex items-center justify-center">
-        {icon}
-      </div>
-      <div>
-        <h5 className="text-[11px] font-bold leading-none mb-1 uppercase tracking-tight">{title}</h5>
-        <p className="text-[10px] font-bold opacity-90 leading-tight">{desc}</p>
       </div>
     </div>
   );

@@ -2,3 +2,4 @@ bad-domain.com
 spam-link.net
 phishing-site.org
 example-blocked.com
+tento.co
