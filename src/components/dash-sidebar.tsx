@@ -10,7 +10,10 @@ import {
   BarChart3, 
   LayoutDashboard, 
   ChevronRight,
-  Settings 
+  Settings,
+  Activity,
+  Globe,
+  CreditCard
 } from "lucide-react";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 
@@ -42,6 +45,20 @@ export function SidebarContent() {
           accentColor="yellow"
         />
         <NavItem 
+          icon={<Activity size={16} />} 
+          label="Monitoring" 
+          href="/monitoring" 
+          active={pathname === "/monitoring"} 
+          accentColor="purple"
+        />
+        <NavItem 
+          icon={<Globe size={16} />} 
+          label="Check Domain" 
+          href="/check-domain" 
+          active={pathname === "/check-domain"} 
+          accentColor="yellow"
+        />
+        <NavItem 
           icon={<Link2 size={16} />} 
           label="Shortlinks" 
           href="/shortlinks" 
@@ -54,6 +71,13 @@ export function SidebarContent() {
           href="/analytics" 
           active={pathname === "/analytics"} 
           accentColor="purple"
+        />
+        <NavItem 
+          icon={<CreditCard size={16} />} 
+          label="Subscription" 
+          href="/subscription" 
+          active={pathname === "/subscription"} 
+          accentColor="mint"
         />
       </nav>
 
