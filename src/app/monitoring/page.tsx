@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect, useMemo, useRef } from "react";
@@ -12,7 +11,8 @@ import {
   RefreshCw,
   Link2,
   History,
-  Terminal
+  Terminal,
+  Globe
 } from "lucide-react";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
