@@ -3,9 +3,7 @@
 import {
   User,
   Key,
-  Bell,
   Shield,
-  Cpu,
   Save
 } from "lucide-react";
 import { useUser } from "@/firebase";
@@ -13,7 +11,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from "@/components/ui/card";
-import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 export default function SettingsPage() {
@@ -60,25 +57,6 @@ export default function SettingsPage() {
                   <Label className="text-xs font-bold text-black">Email Address</Label>
                   <Input value={user.email || ""} readOnly className="h-10 text-xs bg-gray-100 border-2 border-black shadow-[2px_2px_0px_0px_#000000]" />
                 </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card className="rounded-2xl border-2 border-black bg-white shadow-[5px_5px_0px_0px_#000000] overflow-hidden">
-            <CardHeader className="py-4 px-6 border-b-2 border-black bg-[#F5F3FF]">
-              <div className="flex items-center gap-2">
-                <Cpu size={16} className="text-black" />
-                <CardTitle className="text-xs font-headline font-bold text-black uppercase tracking-wider">System Preferences</CardTitle>
-              </div>
-              <CardDescription className="text-xs font-bold text-gray-700">Configure default logic and rotation behavior</CardDescription>
-            </CardHeader>
-            <CardContent className="p-6 space-y-4">
-              <div className="flex items-center justify-between p-4 bg-[#F5F3FF] rounded-xl border-2 border-black shadow-[2px_2px_0px_0px_#000000]">
-                <div className="space-y-0.5">
-                  <p className="text-xs font-bold text-black">Auto-failover</p>
-                  <p className="text-[10px] text-gray-700 font-bold">Automatically reroute traffic if a node is detected as offline.</p>
-                </div>
-                <Switch />
               </div>
             </CardContent>
           </Card>
