@@ -11,7 +11,8 @@ import {
   User as UserIcon,
   Mail,
   Calendar,
-  ShieldAlert
+  ShieldAlert,
+  CreditCard
 } from "lucide-react";
 import { useCollection, useFirestore } from "@/firebase";
 import { collection, doc, deleteDoc } from "firebase/firestore";
@@ -176,6 +177,9 @@ export default function AdminUsersPage() {
                         <DropdownMenuContent align="end" className="border-2 border-black shadow-[4px_4px_0px_0px_#000000]">
                           <DropdownMenuItem className="text-[10px] font-bold gap-2 cursor-pointer">
                             <ShieldAlert size={12} /> Ubah Role
+                          </DropdownMenuItem>
+                          <DropdownMenuItem className="text-[10px] font-bold gap-2 cursor-pointer">
+                            <CreditCard size={12} /> Edit Plan
                           </DropdownMenuItem>
                           <DropdownMenuItem className="text-[10px] font-bold gap-2 text-destructive cursor-pointer" onClick={() => handleDelete(user.id)}>
                             <Trash2 size={12} /> Hapus Permanen
