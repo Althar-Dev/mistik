@@ -1,3 +1,4 @@
+
 "use client";
 
 import React from "react";
@@ -11,7 +12,9 @@ import {
   Database,
   Link2,
   Shield,
-  Layout
+  Layout,
+  Bot,
+  CreditCard
 } from "lucide-react";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 import { cn } from "@/lib/utils";
@@ -75,6 +78,18 @@ export function AdminSidebar() {
           label="Health Logs" 
           href="/admin/logs" 
           active={pathname === "/admin/logs"} 
+        />
+        <AdminNavItem 
+          icon={<Bot size={16} />} 
+          label="Bot" 
+          href="/admin/bot" 
+          active={pathname === "/admin/bot"} 
+        />
+        <AdminNavItem 
+          icon={<CreditCard size={16} />} 
+          label="Subscription" 
+          href="/admin/subscription" 
+          active={pathname === "/admin/subscription"} 
         />
       </nav>
 
