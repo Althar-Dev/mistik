@@ -25,9 +25,15 @@ service cloud.firestore {
     match /shortlinks/{linkId} {
       // Allow public read for the redirection engine to work
       allow read: if true;
-      allow delete: if isDataOwner();
+      
+      // Allow creation only for authenticated users owning the data
       allow create: if isAuthenticated() && request.resource.data.userId == request.auth.uid;
-      allow update: if isDataOwner() && request.resource.data.userId == request.auth.uid;
+      
+      // Allow update if user is the owner OR if ONLY the 'clicks' field is being updated (public increment)
+      allow update: if isDataOwner() || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['clicks']));
+      
+      // Allow delete only for the owner
+      allow delete: if isDataOwner();
     }
 
     // Rules for domains

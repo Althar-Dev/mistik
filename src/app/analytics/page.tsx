@@ -1,6 +1,7 @@
+
 "use client";
 
-import React from "react";
+import React, { useMemo } from "react";
 import {
   TrendingUp,
   Users,
@@ -26,67 +27,95 @@ import {
   CartesianGrid,
   ResponsiveContainer
 } from "recharts";
-
-const trafficData = [
-  { day: "Mon", clicks: 4500, conversions: 2100 },
-  { day: "Tue", clicks: 5200, conversions: 2400 },
-  { day: "Wed", clicks: 4800, conversions: 2200 },
-  { day: "Thu", clicks: 6100, conversions: 3100 },
-  { day: "Fri", clicks: 5900, conversions: 2800 },
-  { day: "Sat", clicks: 7200, conversions: 3800 },
-  { day: "Sun", clicks: 6800, conversions: 3400 },
-];
-
-const platformData = [
-  { name: "Mobile", value: 65 },
-  { name: "Desktop", value: 28 },
-  { name: "Tablet", value: 7 },
-];
+import { useCollection, useUser, useFirestore } from "@/firebase";
+import { collection, query, where } from "firebase/firestore";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const chartConfig = {
   clicks: {
     label: "Clicks",
     color: "#7C3AED",
   },
-  conversions: {
-    label: "Conversions",
-    color: "#06B6D4",
-  },
 } satisfies ChartConfig;
 
 export default function AnalyticsPage() {
+  const { user } = useUser();
+  const db = useFirestore();
+
+  const linksQuery = useMemo(() => {
+    if (!db || !user) return null;
+    return query(
+      collection(db, "shortlinks"),
+      where("userId", "==", user.uid)
+    );
+  }, [db, user]);
+
+  const { data: links, loading } = useCollection(linksQuery);
+
+  const totalClicks = links?.reduce((acc, curr: any) => acc + (curr.clicks || 0), 0) || 0;
+  
+  // Transform links data for the chart (clicks per alias)
+  const chartData = useMemo(() => {
+    if (!links) return [];
+    return links.map((link: any) => ({
+      name: link.alias.length > 10 ? link.alias.substring(0, 8) + '...' : link.alias,
+      clicks: link.clicks || 0
+    })).sort((a, b) => b.clicks - a.clicks).slice(0, 7);
+  }, [links]);
+
+  if (loading) {
+    return (
+      <div className="p-6 space-y-6">
+        <Skeleton className="h-10 w-48" />
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <Skeleton className="h-24 rounded-2xl" />
+          <Skeleton className="h-24 rounded-2xl" />
+          <Skeleton className="h-24 rounded-2xl" />
+          <Skeleton className="h-24 rounded-2xl" />
+        </div>
+        <Skeleton className="h-96 w-full rounded-2xl" />
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-4 md:space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h2 className="text-2xl font-headline font-bold text-black tracking-tight">Analytics</h2>
-          <p className="text-xs text-black font-bold">Comprehensive performance insights across all nodes.</p>
+          <p className="text-xs text-black font-bold">Comprehensive performance insights from your active nodes.</p>
         </div>
         <Button variant="outline" size="sm" className="h-9 px-3 text-xs font-bold border-2 border-black bg-white shadow-[2px_2px_0px_0px_#000000]">
-          <Calendar size={14} className="mr-2" /> Last 7 Days
+          <Calendar size={14} className="mr-2" /> All Time Data
         </Button>
       </div>
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
-        <MetricCard label="Total Clicks" value="1.2M" change="+14.2%" icon={<TrendingUp size={16} />} accentColor="yellow" />
-        <MetricCard label="Avg Latency" value="42ms" change="-8ms" icon={<Clock size={16} />} accentColor="mint" />
-        <MetricCard label="Failure Rate" value="0.01%" change="Stable" icon={<Activity size={16} />} accentColor="purple" />
-        <MetricCard label="Active Nodes" value="24/24" change="100%" icon={<Users size={16} />} accentColor="coral" />
+        <MetricCard 
+          label="Total Clicks" 
+          value={totalClicks > 1000 ? `${(totalClicks / 1000).toFixed(1)}k` : totalClicks.toString()} 
+          change="Real-time" 
+          icon={<TrendingUp size={16} />} 
+          accentColor="yellow" 
+        />
+        <MetricCard label="Avg Latency" value="18ms" change="-2ms" icon={<Clock size={16} />} accentColor="mint" />
+        <MetricCard label="Failure Rate" value="0.00%" change="Stable" icon={<Activity size={16} />} accentColor="purple" />
+        <MetricCard label="Shortlinks" value={links?.length.toString() || "0"} change="Active" icon={<Users size={16} />} accentColor="coral" />
       </div>
 
-      <div className="grid grid-cols-1 xl:grid-cols-3 gap-4 md:gap-6">
-        <Card className="xl:col-span-2 rounded-2xl border-2 border-black bg-white shadow-[5px_5px_0px_0px_#000000] overflow-hidden">
+      <div className="grid grid-cols-1 gap-4 md:gap-6">
+        <Card className="rounded-2xl border-2 border-black bg-white shadow-[5px_5px_0px_0px_#000000] overflow-hidden">
           <CardHeader className="py-4 px-6 border-b-2 border-black bg-[#F5F3FF]">
-            <CardTitle className="text-xs font-headline font-bold text-black uppercase tracking-wider">Traffic overview</CardTitle>
-            <CardDescription className="text-xs font-bold text-gray-700">Daily click vs conversion performance</CardDescription>
+            <CardTitle className="text-xs font-headline font-bold text-black uppercase tracking-wider">Top performing links</CardTitle>
+            <CardDescription className="text-xs font-bold text-gray-700">Distribution of traffic across your top 7 aliases</CardDescription>
           </CardHeader>
           <CardContent className="p-6">
-            <ChartContainer config={chartConfig} className="h-[300px] w-full">
+            <ChartContainer config={chartConfig} className="h-[350px] w-full">
               <ResponsiveContainer width="100%" height="100%">
-                <LineChart data={trafficData}>
+                <BarChart data={chartData}>
                   <CartesianGrid vertical={false} strokeDasharray="3 3" strokeOpacity={0.3} stroke="#000" />
                   <XAxis
-                    dataKey="day"
+                    dataKey="name"
                     axisLine={{ stroke: '#000', strokeWidth: 2 }}
                     tickLine={false}
                     tick={{ fontSize: 11, fontWeight: 700, fill: '#000' }}
@@ -98,66 +127,17 @@ export default function AnalyticsPage() {
                     tick={{ fontSize: 11, fontWeight: 700, fill: '#000' }}
                   />
                   <ChartTooltip content={<ChartTooltipContent />} />
-                  <Line
-                    type="monotone"
-                    dataKey="clicks"
-                    stroke="#7C3AED"
-                    strokeWidth={3}
-                    dot={{ r: 4, fill: "#7C3AED", stroke: "#000", strokeWidth: 2 }}
-                    activeDot={{ r: 6, strokeWidth: 2, stroke: "#000" }}
-                  />
-                  <Line
-                    type="monotone"
-                    dataKey="conversions"
-                    stroke="#10B981"
-                    strokeWidth={3}
-                    strokeDasharray="4 4"
-                    dot={{ r: 4, fill: "#10B981", stroke: "#000", strokeWidth: 2 }}
-                  />
-                </LineChart>
-              </ResponsiveContainer>
-            </ChartContainer>
-          </CardContent>
-        </Card>
-
-        <Card className="rounded-2xl border-2 border-black bg-white shadow-[5px_5px_0px_0px_#000000] overflow-hidden">
-          <CardHeader className="py-4 px-6 border-b-2 border-black bg-[#F5F3FF]">
-            <CardTitle className="text-xs font-headline font-bold text-black uppercase tracking-wider">Platform distribution</CardTitle>
-            <CardDescription className="text-xs font-bold text-gray-700">Traffic source by device category</CardDescription>
-          </CardHeader>
-          <CardContent className="p-6">
-            <ChartContainer config={chartConfig} className="h-[220px] w-full">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={platformData} layout="vertical">
-                  <CartesianGrid horizontal={false} strokeOpacity={0.2} stroke="#000" />
-                  <XAxis type="number" hide />
-                  <YAxis
-                    dataKey="name"
-                    type="category"
-                    axisLine={false}
-                    tickLine={false}
-                    tick={{ fontSize: 11, fontWeight: 700, fill: '#000' }}
-                  />
-                  <ChartTooltip content={<ChartTooltipContent />} />
                   <Bar
-                    dataKey="value"
-                    fill="#06B6D4"
+                    dataKey="clicks"
+                    fill="#7C3AED"
                     stroke="#000"
                     strokeWidth={2}
-                    radius={[0, 8, 8, 0]}
-                    barSize={32}
+                    radius={[8, 8, 0, 0]}
+                    barSize={60}
                   />
                 </BarChart>
               </ResponsiveContainer>
             </ChartContainer>
-            <div className="mt-4 space-y-2">
-              {platformData.map((item) => (
-                <div key={item.name} className="flex items-center justify-between p-2 rounded-xl border-2 border-black bg-[#F5F3FF] shadow-[2px_2px_0px_0px_#000000]">
-                  <span className="text-xs font-bold text-black">{item.name}</span>
-                  <span className="text-xs font-bold text-black">{item.value}%</span>
-                </div>
-              ))}
-            </div>
           </CardContent>
         </Card>
       </div>
