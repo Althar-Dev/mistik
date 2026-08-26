@@ -6,8 +6,8 @@ import {
   Users, 
   ArrowRightLeft, 
   ShieldCheck, 
-  Activity,
   Server,
+  Activity,
   BarChart3
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -17,15 +17,20 @@ import {
   ChartTooltipContent,
   type ChartConfig 
 } from "@/components/ui/chart";
-import { Bar, BarChart, XAxis, YAxis, CartesianGrid, ResponsiveContainer } from "recharts";
+import { Area, AreaChart, XAxis, YAxis, CartesianGrid, ResponsiveContainer } from "recharts";
 import { useCollection, useFirestore } from "@/firebase";
 import { collection } from "firebase/firestore";
 import { Skeleton } from "@/components/ui/skeleton";
+import { subDays, format, startOfDay, isSameDay } from "date-fns";
 
 const activityChartConfig = {
-  clicks: {
-    label: "Traffic",
+  shortlinks: {
+    label: "Shortlinks",
     color: "#7C3AED",
+  },
+  domains: {
+    label: "Domains",
+    color: "#06B6D4",
   },
 } satisfies ChartConfig;
 
@@ -41,36 +46,28 @@ export default function AdminDashboard() {
         const domains = text.split('\n')
           .map(d => d.trim().toLowerCase())
           .filter(Boolean);
-        // Hapus duplikasi untuk hitungan yang akurat
-        const uniqueBlocked = Array.from(new Set(domains));
-        setBlocklist(uniqueBlocked);
+        setBlocklist(domains);
       })
       .catch(() => {});
   }, []);
 
-  // Memoize queries untuk mencegah loop render
   const usersQuery = useMemo(() => (db ? collection(db, "users") : null), [db]);
   const linksQuery = useMemo(() => (db ? collection(db, "shortlinks") : null), [db]);
 
   const { data: allUsers, loading: usersLoading } = useCollection(usersQuery);
   const { data: allLinks, loading: linksLoading } = useCollection(linksQuery);
 
-  // Stats calculation
   const stats = useMemo(() => {
     const totalClicks = allLinks?.reduce((acc, curr: any) => acc + (curr.clicks || 0), 0) || 0;
     const userCount = allUsers?.length || 0;
     
-    // Ambil semua target domain yang digunakan pengguna
     const allTargets = allLinks?.flatMap((l: any) => l.targets || [l.target]).filter(Boolean) || [];
     const uniqueTargetDomains = Array.from(new Set(allTargets.map((t: string) => {
       try { return new URL(t).hostname.toLowerCase(); }
       catch { return t.toLowerCase(); }
     })));
 
-    // Perhitungan berdasarkan instruksi:
-    // Active: Domain yang sedang dipakai dan TIDAK ada di blocklist
     const activeTargetCount = uniqueTargetDomains.filter(d => !blocklist.includes(d)).length;
-    // Blocked: TOTAL semua yang ada di data.txt
     const blockedCountInFile = blocklist.length;
     
     const platformHealth = uniqueTargetDomains.length > 0 
@@ -87,16 +84,38 @@ export default function AdminDashboard() {
     };
   }, [allLinks, allUsers, blocklist]);
 
-  // Chart data: Top links by clicks
+  // Chart data: 7-day trend for Domains and Shortlinks
   const chartData = useMemo(() => {
     if (!allLinks) return [];
-    return allLinks
-      .map((link: any) => ({
-        name: link.alias.length > 10 ? link.alias.substring(0, 8) + '..' : link.alias,
-        clicks: link.clicks || 0
-      }))
-      .sort((a, b) => b.clicks - a.clicks)
-      .slice(0, 7);
+
+    const days = Array.from({ length: 7 }, (_, i) => startOfDay(subDays(new Date(), 6 - i)));
+    
+    return days.map(day => {
+      const linksOnDay = allLinks.filter((l: any) => {
+        const createDate = l.createdAt?.seconds ? new Date(l.createdAt.seconds * 1000) : new Date(l.createdAt);
+        return isSameDay(startOfDay(createDate), day);
+      }).length;
+
+      // Domains are counted based on unique domains in targets created on that day
+      const targetsOnDay = allLinks
+        .filter((l: any) => {
+          const createDate = l.createdAt?.seconds ? new Date(l.createdAt.seconds * 1000) : new Date(l.createdAt);
+          return isSameDay(startOfDay(createDate), day);
+        })
+        .flatMap((l: any) => l.targets || [l.target])
+        .filter(Boolean);
+
+      const uniqueDomainsOnDay = new Set(targetsOnDay.map((t: string) => {
+        try { return new URL(t).hostname.toLowerCase(); }
+        catch { return t.toLowerCase(); }
+      })).size;
+
+      return {
+        date: format(day, "MMM dd"),
+        shortlinks: linksOnDay,
+        domains: uniqueDomainsOnDay
+      };
+    });
   }, [allLinks]);
 
   return (
@@ -171,23 +190,33 @@ export default function AdminDashboard() {
           </CardContent>
         </Card>
 
-        {/* Traffic Activity Chart */}
+        {/* Growth Activity Wave Chart */}
         <Card className="lg:col-span-3 bg-white border-2 border-black rounded-2xl shadow-[5px_5px_0px_0px_#000000] overflow-hidden">
           <CardHeader className="py-4 px-6 border-b-2 border-black bg-[#F5F3FF]">
             <CardTitle className="text-xs font-bold text-black uppercase tracking-wider flex items-center gap-2">
-              <BarChart3 size={16} /> Performa Aset Top
+              <Activity size={16} /> Tren Aktivitas Aset (7 Hari)
             </CardTitle>
           </CardHeader>
           <CardContent className="p-6">
             {linksLoading ? (
               <Skeleton className="h-[250px] w-full rounded-xl" />
-            ) : chartData.length > 0 ? (
+            ) : (
               <ChartContainer config={activityChartConfig} className="h-[250px] w-full">
                 <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={chartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-                    <CartesianGrid vertical={false} strokeDasharray="0" stroke="#E2E8F0" />
+                  <AreaChart data={chartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+                    <defs>
+                      <linearGradient id="colorShortlinks" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="5%" stopColor="#7C3AED" stopOpacity={0.3}/>
+                        <stop offset="95%" stopColor="#7C3AED" stopOpacity={0}/>
+                      </linearGradient>
+                      <linearGradient id="colorDomains" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="5%" stopColor="#06B6D4" stopOpacity={0.3}/>
+                        <stop offset="95%" stopColor="#06B6D4" stopOpacity={0}/>
+                      </linearGradient>
+                    </defs>
+                    <CartesianGrid vertical={false} strokeDasharray="3 3" stroke="#E2E8F0" />
                     <XAxis
-                      dataKey="name"
+                      dataKey="date"
                       axisLine={{ stroke: '#000', strokeWidth: 2 }}
                       tickLine={false}
                       tick={{ fontSize: 10, fontWeight: 700, fill: '#000' }}
@@ -198,23 +227,31 @@ export default function AdminDashboard() {
                       tick={{ fontSize: 10, fontWeight: 700, fill: '#000' }}
                     />
                     <ChartTooltip 
-                      cursor={{ fill: '#F5F3FF', opacity: 0.4 }}
-                      content={<ChartTooltipContent hideIndicator />} 
+                      content={<ChartTooltipContent indicator="dot" />} 
                     />
-                    <Bar
-                      dataKey="clicks"
-                      fill="#7C3AED"
-                      stroke="#000"
-                      strokeWidth={2}
-                      radius={[4, 4, 0, 0]}
-                      barSize={40}
+                    <Area
+                      type="monotone"
+                      dataKey="shortlinks"
+                      stroke="#7C3AED"
+                      strokeWidth={3}
+                      fillOpacity={1}
+                      fill="url(#colorShortlinks)"
                     />
-                  </BarChart>
+                    <Area
+                      type="monotone"
+                      dataKey="domains"
+                      stroke="#06B6D4"
+                      strokeWidth={3}
+                      fillOpacity={1}
+                      fill="url(#colorDomains)"
+                    />
+                  </AreaChart>
                 </ResponsiveContainer>
               </ChartContainer>
-            ) : (
-              <div className="h-[250px] flex items-center justify-center text-xs font-bold text-gray-500 uppercase italic">
-                Data aktivitas belum tersedia.
+            )}
+            {!linksLoading && chartData.every(d => d.shortlinks === 0 && d.domains === 0) && (
+              <div className="absolute inset-0 flex items-center justify-center bg-white/50 text-[10px] font-bold text-gray-500 uppercase italic">
+                Data pertumbuhan belum tercatat.
               </div>
             )}
           </CardContent>
