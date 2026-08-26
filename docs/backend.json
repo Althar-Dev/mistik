@@ -32,6 +32,10 @@
           "enum": ["Starter", "Pro", "Enterprise"],
           "description": "The user's current subscription plan."
         },
+        "apiKey": {
+          "type": "string",
+          "description": "The secret API key for external integrations."
+        },
         "createdAt": {
           "type": "string",
           "format": "date-time",

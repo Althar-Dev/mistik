@@ -1,22 +1,75 @@
+
 "use client";
 
+import { useState } from "react";
 import {
   User,
   Key,
   Shield,
-  Save
+  Save,
+  RefreshCw,
+  Copy
 } from "lucide-react";
-import { useUser } from "@/firebase";
+import { useUser, useFirestore, errorEmitter, FirestorePermissionError } from "@/firebase";
+import { doc, updateDoc } from "firebase/firestore";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useToast } from "@/hooks/use-toast";
 
 export default function SettingsPage() {
-  const { user } = useUser();
+  const { user, profile } = useUser();
+  const db = useFirestore();
+  const { toast } = useToast();
+  const [isRegenerating, setIsRegenerating] = useState(false);
 
   if (!user) return null;
+
+  const generateApiKey = () => {
+    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+    let result = 'msk_live_';
+    for (let i = 0; i < 24; i++) {
+      result += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+    return result;
+  };
+
+  const handleRegenerateKey = async () => {
+    if (!db || !user) return;
+    
+    setIsRegenerating(true);
+    const newKey = generateApiKey();
+    const userRef = doc(db, 'users', user.uid);
+
+    updateDoc(userRef, { apiKey: newKey })
+      .then(() => {
+        toast({
+          title: "API Key Regenerated",
+          description: "Your secret key has been updated successfully.",
+        });
+      })
+      .catch(async (err) => {
+        const permissionError = new FirestorePermissionError({
+          path: userRef.path,
+          operation: 'update',
+          requestResourceData: { apiKey: newKey }
+        });
+        errorEmitter.emit('permission-error', permissionError);
+      })
+      .finally(() => {
+        setIsRegenerating(false);
+      });
+  };
+
+  const copyToClipboard = (text: string) => {
+    navigator.clipboard.writeText(text);
+    toast({
+      title: "Copied",
+      description: "API Key copied to clipboard.",
+    });
+  };
 
   return (
     <div className="space-y-4 md:space-y-6">
@@ -75,9 +128,32 @@ export default function SettingsPage() {
               <div className="space-y-2">
                 <Label className="text-xs font-bold text-black">Production Key</Label>
                 <div className="flex gap-2">
-                  <Input value="msk_live_892348dhjshd92384" readOnly className="h-10 text-xs bg-gray-100 font-mono border-2 border-black shadow-[2px_2px_0px_0px_#000000]" />
-                  <Button variant="outline" size="sm" className="h-10 text-xs font-bold border-2 border-black shadow-[2px_2px_0px_0px_#000000] bg-[#7C3AED] text-white hover:bg-[#6d28d9]">Revoke</Button>
+                  <Input 
+                    value={profile?.apiKey || "Click regenerate to create a key..."} 
+                    readOnly 
+                    className="h-10 text-xs bg-gray-100 font-mono border-2 border-black shadow-[2px_2px_0px_0px_#000000]" 
+                  />
+                  <Button 
+                    variant="outline" 
+                    size="icon" 
+                    onClick={() => profile?.apiKey && copyToClipboard(profile.apiKey)}
+                    className="h-10 w-10 border-2 border-black shadow-[2px_2px_0px_0px_#000000] bg-white"
+                  >
+                    <Copy size={14} />
+                  </Button>
+                  <Button 
+                    variant="outline" 
+                    size="sm" 
+                    onClick={handleRegenerateKey}
+                    disabled={isRegenerating}
+                    className="h-10 text-xs font-bold border-2 border-black shadow-[2px_2px_0px_0px_#000000] bg-[#7C3AED] text-white hover:bg-[#6d28d9]"
+                  >
+                    {isRegenerating ? <RefreshCw size={14} className="animate-spin" /> : "Regenerate"}
+                  </Button>
                 </div>
+                <p className="text-[10px] font-bold text-gray-500 mt-2">
+                  Warning: Regenerating your API Key will break any current integrations using the old key.
+                </p>
               </div>
             </CardContent>
           </Card>

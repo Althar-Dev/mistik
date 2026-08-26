@@ -30,6 +30,15 @@ export default function RegisterPage() {
   const router = useRouter();
   const { toast } = useToast();
 
+  const generateApiKey = () => {
+    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+    let result = 'msk_live_';
+    for (let i = 0; i < 24; i++) {
+      result += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+    return result;
+  };
+
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!auth || !db) return;
@@ -47,6 +56,7 @@ export default function RegisterPage() {
         email: user.email,
         displayName: name,
         plan: 'Starter',
+        apiKey: generateApiKey(),
         createdAt: serverTimestamp(),
       };
 
@@ -91,6 +101,7 @@ export default function RegisterPage() {
         displayName: user.displayName,
         photoURL: user.photoURL,
         plan: 'Starter',
+        apiKey: generateApiKey(),
         createdAt: serverTimestamp(),
       };
 
