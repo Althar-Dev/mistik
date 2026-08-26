@@ -6,7 +6,6 @@ import {
   ShieldCheck,
   Zap,
   Activity,
-  RefreshCw,
   Link2,
   Globe,
   ArrowRightLeft
@@ -105,17 +104,6 @@ export default function MonitoringPage() {
 
   return (
     <div className="space-y-6 animate-in fade-in duration-500">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h2 className="text-2xl font-headline font-bold text-black tracking-tight uppercase">Audit Infrastruktur</h2>
-          <p className="text-xs text-black font-bold">Pemantauan real-time terhadap kesehatan target URL dan pengalihan trafik.</p>
-        </div>
-        <div className="flex items-center gap-2 bg-white border-2 border-black px-3 py-1.5 rounded-xl shadow-[2px_2px_0px_0px_#000000]">
-          <RefreshCw size={14} className="animate-spin-slow text-[#7C3AED]" />
-          <span className="text-[10px] font-bold uppercase tracking-wider">Audit Aktif</span>
-        </div>
-      </div>
-
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <MonitorCard 
           label="Traffic Load" 
@@ -167,7 +155,7 @@ export default function MonitoringPage() {
             <h4 className="text-[10px] font-bold text-gray-500 uppercase mb-3">Target Reliability Map</h4>
             <div className="grid grid-cols-7 sm:grid-cols-14 md:grid-cols-21 gap-1">
               {Array.from({ length: 21 }).map((_, i) => {
-                const isBlocked = i < (targetStats.blocked / targetStats.total) * 21;
+                const isBlocked = i < (targetStats.blocked / (targetStats.total || 1)) * 21;
                 return (
                   <div 
                     key={i} 
