@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useEffect } from 'react';
@@ -15,7 +16,7 @@ import { Label } from '@/components/ui/label';
 import { useFirestore, useUser, errorEmitter, FirestorePermissionError } from '@/firebase';
 import { collection, addDoc, serverTimestamp, query, where, getDocs, limit } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, Link2, Globe, Hash, ShieldAlert, AlertCircle } from 'lucide-react';
+import { Loader2, Link2, Globe, Hash, ShieldAlert, AlertCircle, Plus, Trash2 } from 'lucide-react';
 
 interface CreateShortlinkDialogProps {
   open: boolean;
@@ -25,7 +26,7 @@ interface CreateShortlinkDialogProps {
 export function CreateShortlinkDialog({ open, onOpenChange }: CreateShortlinkDialogProps) {
   const [alias, setAlias] = useState('');
   const [path, setPath] = useState('');
-  const [target, setTarget] = useState('');
+  const [targets, setTargets] = useState<string[]>(['']);
   const [loading, setLoading] = useState(false);
   
   const { user, profile } = useUser();
@@ -33,14 +34,16 @@ export function CreateShortlinkDialog({ open, onOpenChange }: CreateShortlinkDia
   const { toast } = useToast();
 
   const isPro = profile?.plan === 'Pro' || profile?.plan === 'Enterprise';
+  const maxTargets = isPro ? 10 : 3;
 
   useEffect(() => {
-    if (open && !isPro) {
-      setPath('');
+    if (open) {
+      if (!isPro) setPath('');
+      setTargets(['']);
+      setAlias('');
     }
   }, [open, isPro]);
 
-  // Helper to generate a random alphanumeric slug
   const generateRandomSlug = (length = 6) => {
     const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
     let result = '';
@@ -50,28 +53,54 @@ export function CreateShortlinkDialog({ open, onOpenChange }: CreateShortlinkDia
     return result;
   };
 
+  const addTarget = () => {
+    if (targets.length < maxTargets) {
+      setTargets([...targets, '']);
+    } else {
+      toast({
+        variant: "destructive",
+        title: "Limit Reached",
+        description: `Your ${profile?.plan || 'Starter'} plan allows max ${maxTargets} targets.`
+      });
+    }
+  };
+
+  const removeTarget = (index: number) => {
+    if (targets.length > 1) {
+      const newTargets = [...targets];
+      newTargets.splice(index, 1);
+      setTargets(newTargets);
+    }
+  };
+
+  const updateTarget = (index: number, value: string) => {
+    const newTargets = [...targets];
+    newTargets[index] = value;
+    setTargets(newTargets);
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!db || !user) return;
 
+    // Filter empty targets
+    const validTargets = targets.filter(t => t.trim() !== '');
+    if (validTargets.length === 0) {
+      toast({ variant: "destructive", title: "Error", description: "At least one target URL is required." });
+      return;
+    }
+
     setLoading(true);
 
     try {
-      // Determine final path and force to lowercase
       let finalPathValue = '';
-      if (isPro) {
+      if (isPro && path.trim()) {
         const cleanPath = path.trim().replace(/^\/+/, '').toLowerCase();
-        if (!cleanPath) {
-          toast({ variant: "destructive", title: "Invalid Path", description: "Path cannot be empty for Pro users." });
-          setLoading(false);
-          return;
-        }
         finalPathValue = `/${cleanPath}`;
       } else {
         finalPathValue = `/${generateRandomSlug()}`;
       }
 
-      // 1. Check for uniqueness
       const q = query(
         collection(db, 'shortlinks'),
         where('path', '==', finalPathValue),
@@ -84,42 +113,31 @@ export function CreateShortlinkDialog({ open, onOpenChange }: CreateShortlinkDia
         toast({
           variant: "destructive",
           title: "Path Already Exists",
-          description: isPro 
-            ? "This path is already taken. Please choose another one." 
-            : "System collision detected. Please try again.",
+          description: "This path is already taken. Try again.",
         });
         setLoading(false);
         return;
       }
 
-      // 2. Create the link
       const newLink = {
         alias,
         path: finalPathValue,
-        target,
+        targets: validTargets,
         userId: user.uid,
         clicks: 0,
         status: 'Active',
         createdAt: serverTimestamp(),
       };
 
-      const collectionRef = collection(db, 'shortlinks');
-
-      await addDoc(collectionRef, newLink);
+      await addDoc(collection(db, 'shortlinks'), newLink);
 
       toast({
         title: "Shortlink Created",
         description: `Successfully created path: ${finalPathValue}`,
       });
       
-      // Reset form
-      setAlias('');
-      setPath('');
-      setTarget('');
       onOpenChange(false);
     } catch (error: any) {
-      console.error("Error creating shortlink:", error);
-      
       const permissionError = new FirestorePermissionError({
         path: 'shortlinks',
         operation: 'create',
@@ -132,35 +150,35 @@ export function CreateShortlinkDialog({ open, onOpenChange }: CreateShortlinkDia
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="w-[92vw] max-w-[425px] border-2 border-black shadow-[8px_8px_0px_0px_#000000] rounded-2xl bg-white p-5 md:p-6 overflow-hidden">
+      <DialogContent className="w-[95vw] max-w-[500px] border-2 border-black shadow-[8px_8px_0px_0px_#000000] rounded-2xl bg-white p-5 md:p-6 max-h-[90vh] overflow-y-auto">
         <DialogHeader className="space-y-2">
           <DialogTitle className="text-xl md:text-2xl font-headline font-bold text-black flex items-center gap-2">
             <Link2 className="text-[#7C3AED]" size={24} />
             Create Shortlink
           </DialogTitle>
-          <DialogDescription className="text-xs font-bold text-gray-600 leading-relaxed">
-            Configure your logic rotation path and target destination.
+          <DialogDescription className="text-xs font-bold text-gray-600">
+            Configure rotation targets and path settings.
           </DialogDescription>
         </DialogHeader>
         
         <form onSubmit={handleSubmit} className="space-y-5 py-4">
           <div className="space-y-2">
-            <Label htmlFor="alias" className="text-[10px] md:text-xs font-bold uppercase tracking-wider text-black flex items-center gap-1.5">
+            <Label htmlFor="alias" className="text-[10px] md:text-xs font-bold uppercase tracking-wider flex items-center gap-1.5">
               <Hash size={12} className="text-[#06B6D4]" /> Friendly Alias
             </Label>
             <Input 
               id="alias" 
-              placeholder="e.g. Summer Promo" 
+              placeholder="e.g. Summer Campaign" 
               value={alias}
               onChange={(e) => setAlias(e.target.value)}
               required
-              className="h-11 md:h-12 bg-white border-2 border-black text-xs md:text-sm font-bold"
+              className="h-11 bg-white border-2 border-black text-xs font-bold"
             />
           </div>
           
           <div className="space-y-2">
             <div className="flex justify-between items-center">
-              <Label htmlFor="path" className="text-[10px] md:text-xs font-bold uppercase tracking-wider text-black flex items-center gap-1.5">
+              <Label htmlFor="path" className="text-[10px] md:text-xs font-bold uppercase tracking-wider flex items-center gap-1.5">
                 <Globe size={12} className="text-[#10B981]" /> Short Path
               </Label>
               {!isPro && (
@@ -170,56 +188,72 @@ export function CreateShortlinkDialog({ open, onOpenChange }: CreateShortlinkDia
                 </div>
               )}
             </div>
-            <div className={`relative group ${!isPro ? 'opacity-60' : ''}`}>
-              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 font-bold text-xs md:text-sm">/</span>
+            <div className={`relative ${!isPro ? 'opacity-60' : ''}`}>
+              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 font-bold text-xs">/</span>
               <Input 
                 id="path" 
-                placeholder={isPro ? "summer-24" : "Generated automatically..."}
+                placeholder={isPro ? "custom-slug" : "Generated automatically..."}
                 value={isPro ? path.replace(/^\/+/, '') : ''}
-                onChange={(e) => setPath(e.target.value)}
+                onChange={(e) => setPath(e.target.value.toLowerCase())}
                 disabled={!isPro}
-                required={isPro}
-                autoCapitalize="none"
-                autoCorrect="off"
-                spellCheck="false"
-                className={`pl-6 h-11 md:h-12 bg-white border-2 border-black text-xs md:text-sm font-bold ${!isPro ? 'cursor-not-allowed' : ''}`}
+                className="pl-6 h-11 bg-white border-2 border-black text-xs font-bold"
               />
             </div>
-            {!isPro && (
-              <p className="text-[9px] font-bold text-[#7C3AED] mt-1 flex items-center gap-1">
-                <AlertCircle size={10} /> Upgrade to Pro to use custom short paths.
-              </p>
-            )}
           </div>
           
-          <div className="space-y-2">
-            <Label htmlFor="target" className="text-[10px] md:text-xs font-bold uppercase tracking-wider text-black flex items-center gap-1.5">
-              <Link2 size={12} className="text-[#8B5CF6]" /> Target URL
-            </Label>
-            <Input 
-              id="target" 
-              type="url"
-              placeholder="https://your-destination.com" 
-              value={target}
-              onChange={(e) => setTarget(e.target.value)}
-              required
-              autoCapitalize="none"
-              autoCorrect="off"
-              spellCheck="false"
-              className="h-11 md:h-12 bg-white border-2 border-black text-xs md:text-sm font-bold"
-            />
+          <div className="space-y-3">
+            <div className="flex justify-between items-center">
+              <Label className="text-[10px] md:text-xs font-bold uppercase tracking-wider flex items-center gap-1.5">
+                <Link2 size={12} className="text-[#8B5CF6]" /> Target URLs ({targets.length}/{maxTargets})
+              </Label>
+              <Button 
+                type="button" 
+                variant="outline" 
+                size="sm" 
+                onClick={addTarget}
+                className="h-7 text-[10px] font-bold border-2 border-black shadow-[2px_2px_0px_0px_#000000]"
+              >
+                <Plus size={10} className="mr-1" /> Add URL
+              </Button>
+            </div>
+            
+            <div className="space-y-2 max-h-[200px] overflow-y-auto pr-1">
+              {targets.map((url, index) => (
+                <div key={index} className="flex gap-2">
+                  <Input 
+                    type="url"
+                    placeholder="https://destination.com" 
+                    value={url}
+                    onChange={(e) => updateTarget(index, e.target.value)}
+                    required
+                    className="h-10 bg-white border-2 border-black text-xs font-bold flex-1"
+                  />
+                  {targets.length > 1 && (
+                    <Button 
+                      type="button" 
+                      variant="destructive" 
+                      size="icon" 
+                      onClick={() => removeTarget(index)}
+                      className="h-10 w-10 shrink-0 border-2 border-black shadow-[2px_2px_0px_0px_#000000]"
+                    >
+                      <Trash2 size={14} />
+                    </Button>
+                  )}
+                </div>
+              ))}
+            </div>
           </div>
           
-          <DialogFooter className="pt-2 sm:pt-4">
+          <DialogFooter className="pt-4">
             <Button 
               type="submit" 
               disabled={loading}
-              className="w-full h-12 md:h-14 bg-[#06B6D4] text-black font-bold border-2 border-black shadow-[4px_4px_0px_0px_#000000] hover:bg-[#22d3ee] active:shadow-[1px_1px_0px_0px_#000000] active:translate-x-1 active:translate-y-1 transition-all text-sm md:text-base"
+              className="w-full h-12 bg-[#06B6D4] text-black font-bold border-2 border-black shadow-[4px_4px_0px_0px_#000000] hover:bg-[#22d3ee] active:shadow-[1px_1px_0px_0px_#000000] active:translate-x-1 active:translate-y-1 transition-all"
             >
               {loading ? (
                 <Loader2 className="animate-spin mr-2" size={20} />
               ) : (
-                "Create Logic Path"
+                "Save & Active Rotation"
               )}
             </Button>
           </DialogFooter>

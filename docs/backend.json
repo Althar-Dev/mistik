@@ -47,13 +47,17 @@
       "properties": {
         "alias": { "type": "string" },
         "path": { "type": "string" },
-        "target": { "type": "string" },
+        "targets": { 
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "List of target URLs for rotation"
+        },
         "clicks": { "type": "number" },
         "status": { "type": "string", "enum": ["Active", "Paused", "Error"] },
         "userId": { "type": "string" },
         "createdAt": { "type": "string", "format": "date-time" }
       },
-      "required": ["alias", "path", "target", "userId"]
+      "required": ["alias", "path", "targets", "userId"]
     },
     "Domain": {
       "title": "Domain",
