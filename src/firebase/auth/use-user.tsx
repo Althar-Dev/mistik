@@ -1,21 +1,11 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { User, onAuthStateChanged } from 'firebase/auth';
-import { useAuth } from '../provider';
+import { useUser as useUserFromProvider } from '../provider';
 
+/**
+ * Hook to get the current authenticated user and loading state.
+ * Now consumes from a persistent context to prevent re-fetching on every page mount.
+ */
 export function useUser() {
-  const auth = useAuth();
-  const [user, setUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    if (!auth) return;
-    return onAuthStateChanged(auth, (user) => {
-      setUser(user);
-      setLoading(false);
-    });
-  }, [auth]);
-
-  return { user, loading };
+  return useUserFromProvider();
 }

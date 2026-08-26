@@ -1,95 +1,59 @@
-
 "use client";
 
-import { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
+import React from "react";
 import {
-  Activity,
   Server,
   Cpu,
   Zap,
-  Loader2,
   CheckCircle2,
   AlertTriangle
 } from "lucide-react";
-import { useUser } from "@/firebase";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
-import { SidebarContent } from "@/components/dash-sidebar";
-import { DashHeader } from "@/components/dash-header";
 import { Badge } from "@/components/ui/badge";
 
 export default function MonitoringPage() {
-  const { user, loading } = useUser();
-  const router = useRouter();
-
-  useEffect(() => {
-    if (!loading && !user) {
-      router.push("/login");
-    }
-  }, [user, loading, router]);
-
-  if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-[#F5F3FF]">
-        <Loader2 className="animate-spin text-[#7C3AED]" size={40} />
-      </div>
-    );
-  }
-
-  if (!user) return null;
-
   return (
-    <div className="flex min-h-screen bg-[#F5F3FF] text-black font-body">
-      <aside className="hidden lg:flex w-64 flex-col border-r-2 border-black bg-[#F5F3FF] z-20">
-        <SidebarContent />
-      </aside>
+    <div className="space-y-6">
+      <div>
+        <h2 className="text-2xl font-headline font-bold text-black tracking-tight">System Monitoring</h2>
+        <p className="text-xs text-black font-bold">Real-time infrastructure health and performance metrics.</p>
+      </div>
 
-      <main className="flex-1 flex flex-col h-screen overflow-hidden">
-        <DashHeader />
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <MonitorCard 
+          label="CPU Load" 
+          value="24%" 
+          status="Normal"
+          icon={<Cpu size={20} />}
+          color="yellow"
+        />
+        <MonitorCard 
+          label="Memory" 
+          value="4.2GB / 8GB" 
+          status="Optimized"
+          icon={<Server size={20} />}
+          color="mint"
+        />
+        <MonitorCard 
+          label="Latency" 
+          value="12ms" 
+          status="Fast"
+          icon={<Zap size={20} />}
+          color="purple"
+        />
+      </div>
 
-        <div className="flex-1 p-4 md:p-6 space-y-6 overflow-auto bg-[#F5F3FF]">
-          <div>
-            <h2 className="text-2xl font-headline font-bold text-black tracking-tight">System Monitoring</h2>
-            <p className="text-xs text-black font-bold">Real-time infrastructure health and performance metrics.</p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <MonitorCard 
-              label="CPU Load" 
-              value="24%" 
-              status="Normal"
-              icon={<Cpu size={20} />}
-              color="yellow"
-            />
-            <MonitorCard 
-              label="Memory" 
-              value="4.2GB / 8GB" 
-              status="Optimized"
-              icon={<Server size={20} />}
-              color="mint"
-            />
-            <MonitorCard 
-              label="Latency" 
-              value="12ms" 
-              status="Fast"
-              icon={<Zap size={20} />}
-              color="purple"
-            />
-          </div>
-
-          <Card className="rounded-2xl border-2 border-black bg-white shadow-[5px_5px_0px_0px_#000000] overflow-hidden">
-            <CardHeader className="py-4 px-6 border-b-2 border-black bg-[#F5F3FF]">
-              <CardTitle className="text-xs font-headline font-bold text-black uppercase tracking-wider">Node Status Logs</CardTitle>
-            </CardHeader>
-            <CardContent className="p-6 space-y-4">
-              <StatusLog node="Node-Asia-01" status="Operational" time="Just now" />
-              <StatusLog node="Node-US-East" status="Operational" time="2 mins ago" />
-              <StatusLog node="Node-EU-West" status="Maintenance" time="15 mins ago" warning />
-              <StatusLog node="Node-Global-Edge" status="Operational" time="45 mins ago" />
-            </CardContent>
-          </Card>
-        </div>
-      </main>
+      <Card className="rounded-2xl border-2 border-black bg-white shadow-[5px_5px_0px_0px_#000000] overflow-hidden">
+        <CardHeader className="py-4 px-6 border-b-2 border-black bg-[#F5F3FF]">
+          <CardTitle className="text-xs font-headline font-bold text-black uppercase tracking-wider">Node Status Logs</CardTitle>
+        </CardHeader>
+        <CardContent className="p-6 space-y-4">
+          <StatusLog node="Node-Asia-01" status="Operational" time="Just now" />
+          <StatusLog node="Node-US-East" status="Operational" time="2 mins ago" />
+          <StatusLog node="Node-EU-West" status="Maintenance" time="15 mins ago" warning />
+          <StatusLog node="Node-Global-Edge" status="Operational" time="45 mins ago" />
+        </CardContent>
+      </Card>
     </div>
   );
 }

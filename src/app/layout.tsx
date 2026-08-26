@@ -1,8 +1,8 @@
-
 import type { Metadata } from 'next';
 import './globals.css';
 import { FirebaseClientProvider } from '@/firebase';
 import { Toaster } from '@/components/ui/toaster';
+import { DashboardShell } from '@/components/dashboard-shell';
 
 export const metadata: Metadata = {
   title: 'Mistik | Smart Logic Rotator',
@@ -23,7 +23,9 @@ export default function RootLayout({
       </head>
       <body className="font-body antialiased selection:bg-black selection:text-white">
         <FirebaseClientProvider>
-          {children}
+          <DashboardShell>
+            {children}
+          </DashboardShell>
           <Toaster />
         </FirebaseClientProvider>
       </body>
