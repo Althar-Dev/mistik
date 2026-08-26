@@ -1,12 +1,14 @@
+
 "use client";
 
-import { useState, useEffect } from "react";
+import { useMemo } from "react";
 import {
   Link2,
   Globe,
   BarChart3,
   ArrowRightLeft,
-  Activity
+  Activity,
+  Plus
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
@@ -19,34 +21,87 @@ import {
   TableHeader,
   TableRow
 } from "@/components/ui/table";
+import { useCollection, useUser, useFirestore } from "@/firebase";
+import { collection, query, where, orderBy } from "firebase/firestore";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export default function MistikDashboard() {
-  const [time, setTime] = useState<string | null>(null);
+  const { user } = useUser();
+  const db = useFirestore();
 
-  useEffect(() => {
-    const update = () => {
-      const now = new Date();
-      setTime(now.toLocaleTimeString('en-US', { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' }));
-    };
-    update();
-    const timer = setInterval(update, 1000);
-    return () => clearInterval(timer);
-  }, []);
+  const domainsQuery = useMemo(() => {
+    if (!db || !user) return null;
+    return query(
+      collection(db, "domains"),
+      where("userId", "==", user.uid),
+      orderBy("createdAt", "desc")
+    );
+  }, [db, user]);
+
+  const shortlinksQuery = useMemo(() => {
+    if (!db || !user) return null;
+    return query(
+      collection(db, "shortlinks"),
+      where("userId", "==", user.uid)
+    );
+  }, [db, user]);
+
+  const { data: domains, loading: domainsLoading } = useCollection(domainsQuery);
+  const { data: shortlinks, loading: linksLoading } = useCollection(shortlinksQuery);
+
+  if (domainsLoading || linksLoading) {
+    return (
+      <div className="space-y-6">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          {[1, 2, 3, 4].map((i) => (
+            <Skeleton key={i} className="h-32 rounded-2xl border-2 border-black/10" />
+          ))}
+        </div>
+        <Skeleton className="h-64 rounded-2xl border-2 border-black/10" />
+      </div>
+    );
+  }
+
+  const totalClicks = shortlinks?.reduce((acc, curr: any) => acc + (curr.clicks || 0), 0) || 0;
 
   return (
     <div className="space-y-4 md:space-y-6">
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-5">
-        <StatCard label="Shortlinks" value="1,284" sub="+12 today" icon={<Link2 size={18} />} accentColor="yellow" />
-        <StatCard label="Domains" value="42" sub="3 offline" icon={<Globe size={18} />} accentColor="coral" />
-        <StatCard label="Traffic" value="892k" sub="+4.2% week" icon={<BarChart3 size={18} />} accentColor="mint" />
-        <StatCard label="Rotations" value="12,042" sub="Active" icon={<ArrowRightLeft size={18} />} accentColor="purple" />
+        <StatCard 
+          label="Shortlinks" 
+          value={shortlinks?.length.toString() || "0"} 
+          sub="Total" 
+          icon={<Link2 size={18} />} 
+          accentColor="yellow" 
+        />
+        <StatCard 
+          label="Domains" 
+          value={domains?.length.toString() || "0"} 
+          sub={domains?.filter((d: any) => d.status === "Offline").length + " offline" || "0 offline"} 
+          icon={<Globe size={18} />} 
+          accentColor="coral" 
+        />
+        <StatCard 
+          label="Traffic" 
+          value={totalClicks > 1000 ? `${(totalClicks / 1000).toFixed(1)}k` : totalClicks.toString()} 
+          sub="All time" 
+          icon={<BarChart3 size={18} />} 
+          accentColor="mint" 
+        />
+        <StatCard 
+          label="Rotations" 
+          value="Active" 
+          sub="System status" 
+          icon={<ArrowRightLeft size={18} />} 
+          accentColor="purple" 
+        />
       </div>
 
       <div className="grid grid-cols-1 gap-4 md:gap-6">
         <Card className="rounded-2xl border-2 border-black bg-white shadow-[5px_5px_0px_0px_#000000] overflow-hidden">
           <CardHeader className="flex flex-row items-center justify-between py-3 px-5 border-b-2 border-black bg-[#F5F3FF] space-y-0">
             <CardTitle className="text-xs font-headline font-bold text-black uppercase tracking-wider">Domain cluster pool</CardTitle>
-            <Button variant="outline" size="sm" className="rounded-xl px-3 text-xs font-bold h-7 border-2 border-black bg-white shadow-[2px_2px_0px_0px_#000000]">Configure</Button>
+            <Button variant="outline" size="sm" className="rounded-xl px-3 text-xs font-bold h-7 border-2 border-black bg-white shadow-[2px_2px_0px_0px_#000000]">Manage</Button>
           </CardHeader>
           <CardContent className="p-0">
             <Table>
@@ -59,10 +114,23 @@ export default function MistikDashboard() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                <DomainRow name="link-x.studio" status="Active" health="99.2%" />
-                <DomainRow name="fast-rotator.io" status="Active" health="98.5%" />
-                <DomainRow name="proxy-node.net" status="Error" health="0%" error />
-                <DomainRow name="secure-path.org" status="Active" health="99.9%" />
+                {domains && domains.length > 0 ? (
+                  domains.map((domain: any) => (
+                    <DomainRow 
+                      key={domain.id}
+                      name={domain.name} 
+                      status={domain.status} 
+                      health={`${domain.health || 0}%`} 
+                      error={domain.status === "Offline"} 
+                    />
+                  ))
+                ) : (
+                  <TableRow>
+                    <TableCell colSpan={4} className="text-center py-10 text-xs font-bold text-gray-500">
+                      No domains found in your cluster.
+                    </TableCell>
+                  </TableRow>
+                )}
               </TableBody>
             </Table>
           </CardContent>

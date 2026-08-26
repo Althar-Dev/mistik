@@ -1,5 +1,7 @@
+
 "use client";
 
+import { useMemo } from "react";
 import {
   Search,
   MoreVertical,
@@ -8,7 +10,8 @@ import {
   Trash2,
   Filter
 } from "lucide-react";
-import { useUser } from "@/firebase";
+import { useUser, useCollection, useFirestore, errorEmitter, FirestorePermissionError } from "@/firebase";
+import { collection, query, where, orderBy, deleteDoc, doc } from "firebase/firestore";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
@@ -27,11 +30,49 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useToast } from "@/hooks/use-toast";
 
 export default function ShortlinksPage() {
   const { user } = useUser();
+  const db = useFirestore();
+  const { toast } = useToast();
+
+  const linksQuery = useMemo(() => {
+    if (!db || !user) return null;
+    return query(
+      collection(db, "shortlinks"),
+      where("userId", "==", user.uid),
+      orderBy("createdAt", "desc")
+    );
+  }, [db, user]);
+
+  const { data: links, loading } = useCollection(linksQuery);
+
+  const handleDelete = (linkId: string) => {
+    if (!db) return;
+    const docRef = doc(db, "shortlinks", linkId);
+    deleteDoc(docRef)
+      .then(() => {
+        toast({ title: "Link Deleted", description: "Shortlink has been removed successfully." });
+      })
+      .catch(async (err) => {
+        const permissionError = new FirestorePermissionError({
+          path: docRef.path,
+          operation: 'delete',
+        });
+        errorEmitter.emit('permission-error', permissionError);
+      });
+  };
+
+  const copyToClipboard = (text: string) => {
+    navigator.clipboard.writeText(text);
+    toast({ title: "Copied!", description: "Link copied to clipboard." });
+  };
 
   if (!user) return null;
+
+  const totalClicks = links?.reduce((acc, curr: any) => acc + (curr.clicks || 0), 0) || 0;
 
   return (
     <div className="space-y-4 md:space-y-6">
@@ -55,10 +96,14 @@ export default function ShortlinksPage() {
       </div>
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
-        <QuickStat label="Total Links" value="1,284" accentColor="yellow" />
-        <QuickStat label="Active Clicks" value="892.4k" accentColor="mint" />
-        <QuickStat label="Broken Paths" value="2" accentColor="coral" />
-        <QuickStat label="Today's Growth" value="+12" accentColor="purple" />
+        <QuickStat label="Total Links" value={links?.length.toString() || "0"} accentColor="yellow" />
+        <QuickStat 
+          label="Active Clicks" 
+          value={totalClicks > 1000 ? `${(totalClicks / 1000).toFixed(1)}k` : totalClicks.toString()} 
+          accentColor="mint" 
+        />
+        <QuickStat label="Broken Paths" value={links?.filter((l: any) => l.status === "Error").length.toString() || "0"} accentColor="coral" />
+        <QuickStat label="Active Status" value="Online" accentColor="purple" />
       </div>
 
       <Card className="rounded-2xl border-2 border-black bg-white shadow-[5px_5px_0px_0px_#000000] overflow-hidden">
@@ -74,20 +119,34 @@ export default function ShortlinksPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              <LinkRow
-                alias="promo-summer"
-                path="/s/summer24"
-                target="https://campaign.brand.com/v2/landing"
-                clicks="142.8k"
-                status="Active"
-              />
-              <LinkRow
-                alias="doc-latest"
-                path="/s/docs"
-                target="https://docs.mistic.dev/v2/api"
-                clicks="12.4k"
-                status="Active"
-              />
+              {loading ? (
+                [1, 2, 3].map((i) => (
+                  <TableRow key={i}>
+                    <TableCell colSpan={5} className="p-4"><Skeleton className="h-10 w-full" /></TableCell>
+                  </TableRow>
+                ))
+              ) : links && links.length > 0 ? (
+                links.map((link: any) => (
+                  <LinkRow
+                    key={link.id}
+                    id={link.id}
+                    alias={link.alias}
+                    path={link.path}
+                    target={link.target}
+                    clicks={link.clicks?.toString() || "0"}
+                    status={link.status || "Active"}
+                    error={link.status === "Error"}
+                    onDelete={() => handleDelete(link.id)}
+                    onCopy={() => copyToClipboard(`${window.location.origin}${link.path}`)}
+                  />
+                ))
+              ) : (
+                <TableRow>
+                  <TableCell colSpan={5} className="text-center py-10 text-xs font-bold text-gray-500">
+                    No shortlinks created yet.
+                  </TableCell>
+                </TableRow>
+              )}
             </TableBody>
           </Table>
         </CardContent>
@@ -120,13 +179,16 @@ function QuickStat({
   );
 }
 
-function LinkRow({ alias, path, target, clicks, status, error = false }: {
+function LinkRow({ id, alias, path, target, clicks, status, error = false, onDelete, onCopy }: {
+  id: string,
   alias: string,
   path: string,
   target: string,
   clicks: string,
   status: string,
-  error?: boolean
+  error?: boolean,
+  onDelete: () => void,
+  onCopy: () => void
 }) {
   return (
     <TableRow className="hover:bg-[#F5F3FF] border-b border-black last:border-none bg-white">
@@ -155,13 +217,13 @@ function LinkRow({ alias, path, target, clicks, status, error = false }: {
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-36 border-2 border-black shadow-[4px_4px_0px_0px_#000000]">
-            <DropdownMenuItem className="text-xs font-bold gap-2">
+            <DropdownMenuItem onClick={onCopy} className="text-xs font-bold gap-2">
               <Copy size={13} /> Copy Link
             </DropdownMenuItem>
-            <DropdownMenuItem className="text-xs font-bold gap-2">
+            <DropdownMenuItem onClick={() => window.open(target, '_blank')} className="text-xs font-bold gap-2">
               <ExternalLink size={13} /> Open Target
             </DropdownMenuItem>
-            <DropdownMenuItem className="text-xs font-bold gap-2 text-destructive">
+            <DropdownMenuItem onClick={onDelete} className="text-xs font-bold gap-2 text-destructive">
               <Trash2 size={13} /> Delete
             </DropdownMenuItem>
           </DropdownMenuContent>

@@ -1,3 +1,4 @@
+
 {
   "entities": {
     "UserProfile": {
@@ -33,6 +34,34 @@
         }
       },
       "required": ["uid", "email"]
+    },
+    "Shortlink": {
+      "title": "Shortlink",
+      "description": "Shortlink data for rotation logic",
+      "type": "object",
+      "properties": {
+        "alias": { "type": "string" },
+        "path": { "type": "string" },
+        "target": { "type": "string" },
+        "clicks": { "type": "number" },
+        "status": { "type": "string", "enum": ["Active", "Paused", "Error"] },
+        "userId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["alias", "path", "target", "userId"]
+    },
+    "Domain": {
+      "title": "Domain",
+      "description": "Domain node in the rotation cluster",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "status": { "type": "string", "enum": ["Active", "Offline", "Maintenance"] },
+        "health": { "type": "number" },
+        "userId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "status", "userId"]
     }
   },
   "auth": {
@@ -44,7 +73,15 @@
   "firestore": {
     "/users/{userId}": {
       "schema": "UserProfile",
-      "description": "A collection of user profiles where each user can only access their own document."
+      "description": "User profile document."
+    },
+    "/shortlinks/{linkId}": {
+      "schema": "Shortlink",
+      "description": "Global collection of shortlinks filtered by userId."
+    },
+    "/domains/{domainId}": {
+      "schema": "Domain",
+      "description": "Global collection of domains filtered by userId."
     }
   }
 }
