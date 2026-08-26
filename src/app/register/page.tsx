@@ -46,6 +46,7 @@ export default function RegisterPage() {
         uid: user.uid,
         email: user.email,
         displayName: name,
+        plan: 'Starter',
         createdAt: serverTimestamp(),
       };
 
@@ -89,6 +90,7 @@ export default function RegisterPage() {
         email: user.email,
         displayName: user.displayName,
         photoURL: user.photoURL,
+        plan: 'Starter',
         createdAt: serverTimestamp(),
       };
 

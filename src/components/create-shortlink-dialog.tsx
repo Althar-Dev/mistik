@@ -1,6 +1,7 @@
+
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   Dialog, 
   DialogContent, 
@@ -15,7 +16,7 @@ import { Label } from '@/components/ui/label';
 import { useFirestore, useUser, errorEmitter, FirestorePermissionError } from '@/firebase';
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, Link2, Globe, Hash } from 'lucide-react';
+import { Loader2, Link2, Globe, Hash, ShieldAlert } from 'lucide-react';
 
 interface CreateShortlinkDialogProps {
   open: boolean;
@@ -28,9 +29,18 @@ export function CreateShortlinkDialog({ open, onOpenChange }: CreateShortlinkDia
   const [target, setTarget] = useState('');
   const [loading, setLoading] = useState(false);
   
-  const { user } = useUser();
+  const { user, profile } = useUser();
   const db = useFirestore();
   const { toast } = useToast();
+
+  const isPro = profile?.plan === 'Pro' || profile?.plan === 'Enterprise';
+
+  // Clear path if not Pro to avoid manual entries if they somehow bypass UI
+  useEffect(() => {
+    if (open && !isPro) {
+      setPath('');
+    }
+  }, [open, isPro]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -38,9 +48,15 @@ export function CreateShortlinkDialog({ open, onOpenChange }: CreateShortlinkDia
 
     setLoading(true);
 
+    // If not Pro, generate a random 6-character slug
+    const randomSlug = Math.random().toString(36).substring(2, 8);
+    const finalPathValue = isPro 
+      ? (path.startsWith('/') ? path : `/${path}`)
+      : `/${randomSlug}`;
+
     const newLink = {
       alias,
-      path: path.startsWith('/') ? path : `/${path}`,
+      path: finalPathValue,
       target,
       userId: user.uid,
       clicks: 0,
@@ -54,7 +70,7 @@ export function CreateShortlinkDialog({ open, onOpenChange }: CreateShortlinkDia
       .then(() => {
         toast({
           title: "Shortlink Created",
-          description: `Alias "${alias}" has been created successfully.`,
+          description: `Alias "${alias}" has been created successfully with path ${finalPathValue}.`,
         });
         setAlias('');
         setPath('');
@@ -102,20 +118,34 @@ export function CreateShortlinkDialog({ open, onOpenChange }: CreateShortlinkDia
           </div>
           
           <div className="space-y-2">
-            <Label htmlFor="path" className="text-[10px] md:text-xs font-bold uppercase tracking-wider text-black flex items-center gap-1.5">
-              <Globe size={12} className="text-[#10B981]" /> Short Path
-            </Label>
-            <div className="relative group">
+            <div className="flex justify-between items-center">
+              <Label htmlFor="path" className="text-[10px] md:text-xs font-bold uppercase tracking-wider text-black flex items-center gap-1.5">
+                <Globe size={12} className="text-[#10B981]" /> Short Path
+              </Label>
+              {!isPro && (
+                <div className="flex items-center gap-1 bg-[#F5F3FF] border border-black px-2 py-0.5 rounded-full">
+                  <ShieldAlert size={10} className="text-[#7C3AED]" />
+                  <span className="text-[8px] font-bold text-[#7C3AED] uppercase">Pro Feature</span>
+                </div>
+              )}
+            </div>
+            <div className={`relative group ${!isPro ? 'opacity-60' : ''}`}>
               <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 font-bold text-xs md:text-sm">/</span>
               <Input 
                 id="path" 
-                placeholder="summer-24" 
-                value={path.startsWith('/') ? path.substring(1) : path}
+                placeholder={isPro ? "summer-24" : "Generated randomly..."}
+                value={isPro ? (path.startsWith('/') ? path.substring(1) : path) : ''}
                 onChange={(e) => setPath(e.target.value)}
-                required
-                className="pl-6 h-11 md:h-12 bg-white border-2 border-black text-xs md:text-sm font-bold"
+                disabled={!isPro}
+                required={isPro}
+                className={`pl-6 h-11 md:h-12 bg-white border-2 border-black text-xs md:text-sm font-bold ${!isPro ? 'cursor-not-allowed' : ''}`}
               />
             </div>
+            {!isPro && (
+              <p className="text-[9px] font-bold text-[#7C3AED] mt-1">
+                Upgrade to Pro to use custom short paths.
+              </p>
+            )}
           </div>
           
           <div className="space-y-2">
