@@ -59,6 +59,14 @@ service cloud.firestore {
       allow list: if isAdmin();
     }
 
+    // Rules for global settings
+    match /settings/{settingId} {
+      // Allow all authenticated users to read settings (like pricing/plans)
+      allow read: if isAuthenticated();
+      // Only admins can modify system settings
+      allow write: if isAdmin();
+    }
+
     // Default deny
     match /{document=**} {
       allow read, write: if false;

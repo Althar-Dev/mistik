@@ -80,6 +80,16 @@
         "createdAt": { "type": "string", "format": "date-time" }
       },
       "required": ["name", "status", "userId"]
+    },
+    "Settings": {
+      "title": "System Settings",
+      "description": "Global application configuration documents",
+      "type": "object",
+      "properties": {
+        "currency": { "type": "string" },
+        "taxRate": { "type": "string" },
+        "plans": { "type": "object" }
+      }
     }
   },
   "auth": {
@@ -100,6 +110,10 @@
     "/domains/{domainId}": {
       "schema": "Domain",
       "description": "Global collection of domains filtered by userId."
+    },
+    "/settings/{settingId}": {
+      "schema": "Settings",
+      "description": "Global system settings (e.g., subscription, bot config)."
     }
   }
 }
