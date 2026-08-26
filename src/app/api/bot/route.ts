@@ -1,27 +1,77 @@
 
 import { NextRequest, NextResponse } from 'next/server';
+import { initializeApp, getApps, getApp } from 'firebase/app';
+import { getFirestore, doc, getDoc } from 'firebase/firestore';
+import { firebaseConfig } from '@/firebase/config';
+
+/**
+ * Inisialisasi Firebase untuk lingkungan Server (Route Handler)
+ */
+function getDb() {
+  const app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApp();
+  return getFirestore(app);
+}
 
 /**
  * Endpoint API untuk Webhook Telegram.
- * Digunakan untuk menerima pesan dari Telegram ke sistem Mistik.
+ * Menangani perintah bot seperti /start.
  */
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
     
-    // Logika penanganan pesan masuk dari Telegram (Webhook)
-    // Contoh: Menangani perintah /start atau /status
-    console.log("Telegram Webhook Received:", body);
+    // Pastikan ini adalah pesan teks
+    if (!body.message || !body.message.text) {
+      return NextResponse.json({ ok: true });
+    }
+
+    const chatId = body.message.chat.id;
+    const text = body.message.text.toLowerCase();
+
+    // Logika perintah /start
+    if (text === '/start') {
+      const db = getDb();
+      const settingsRef = doc(db, 'settings', 'bot');
+      const settingsSnap = await getDoc(settingsRef);
+      
+      if (!settingsSnap.exists()) {
+        console.error("Bot settings not found in Firestore.");
+        return NextResponse.json({ ok: false, error: "Settings not found" }, { status: 404 });
+      }
+
+      const { telegramToken } = settingsSnap.data();
+
+      if (!telegramToken) {
+        console.error("Telegram Token is missing.");
+        return NextResponse.json({ ok: false, error: "Token missing" }, { status: 400 });
+      }
+
+      // Kirim pesan balasan ke Telegram
+      const response = await fetch(`https://api.telegram.org/bot${telegramToken}/sendMessage`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          chat_id: chatId,
+          text: "👋 *Selamat Datang di Mistik System Bot!*\n\nSaya adalah asisten notifikasi untuk infrastruktur rotasi domain Anda. Anda akan menerima pembaruan sistem dan peringatan keamanan di sini.\n\nGunakan panel admin untuk mengonfigurasi notifikasi spesifik.",
+          parse_mode: 'Markdown'
+        })
+      });
+
+      const result = await response.json();
+      if (!result.ok) {
+        console.error("Failed to send Telegram message:", result.description);
+      }
+    }
 
     return NextResponse.json({ 
       ok: true, 
-      message: "Webhook received successfully" 
+      message: "Webhook processed" 
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error("Webhook Error:", error);
     return NextResponse.json({ 
       ok: false, 
-      error: 'Invalid request payload' 
+      error: error.message || 'Invalid request' 
     }, { status: 400 });
   }
 }
@@ -29,6 +79,7 @@ export async function POST(req: NextRequest) {
 export async function GET() {
   return NextResponse.json({ 
     status: "active", 
-    service: "Mistik Telegram API Handler" 
+    service: "Mistik Telegram API Handler",
+    commands: ["/start"]
   });
 }
