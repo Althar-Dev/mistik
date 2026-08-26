@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState, useEffect } from 'react';
@@ -14,9 +13,9 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useFirestore, useUser, errorEmitter, FirestorePermissionError } from '@/firebase';
-import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
+import { collection, addDoc, serverTimestamp, query, where, getDocs, limit } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, Link2, Globe, Hash, ShieldAlert } from 'lucide-react';
+import { Loader2, Link2, Globe, Hash, ShieldAlert, AlertCircle } from 'lucide-react';
 
 interface CreateShortlinkDialogProps {
   open: boolean;
@@ -35,58 +34,101 @@ export function CreateShortlinkDialog({ open, onOpenChange }: CreateShortlinkDia
 
   const isPro = profile?.plan === 'Pro' || profile?.plan === 'Enterprise';
 
-  // Clear path if not Pro to avoid manual entries if they somehow bypass UI
   useEffect(() => {
     if (open && !isPro) {
       setPath('');
     }
   }, [open, isPro]);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  // Helper to generate a random alphanumeric slug
+  const generateRandomSlug = (length = 6) => {
+    const chars = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+    let result = '';
+    for (let i = 0; i < length; i++) {
+      result += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+    return result;
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!db || !user) return;
 
     setLoading(true);
 
-    // If not Pro, generate a random 6-character slug
-    const randomSlug = Math.random().toString(36).substring(2, 8);
-    const finalPathValue = isPro 
-      ? (path.startsWith('/') ? path : `/${path}`)
-      : `/${randomSlug}`;
+    try {
+      // Determine final path
+      let finalPathValue = '';
+      if (isPro) {
+        const cleanPath = path.trim().replace(/^\/+/, '');
+        if (!cleanPath) {
+          toast({ variant: "destructive", title: "Invalid Path", description: "Path cannot be empty for Pro users." });
+          setLoading(false);
+          return;
+        }
+        finalPathValue = `/${cleanPath}`;
+      } else {
+        finalPathValue = `/${generateRandomSlug()}`;
+      }
 
-    const newLink = {
-      alias,
-      path: finalPathValue,
-      target,
-      userId: user.uid,
-      clicks: 0,
-      status: 'Active',
-      createdAt: serverTimestamp(),
-    };
-
-    const collectionRef = collection(db, 'shortlinks');
-
-    addDoc(collectionRef, newLink)
-      .then(() => {
+      // 1. Check for uniqueness
+      const q = query(
+        collection(db, 'shortlinks'),
+        where('path', '==', finalPathValue),
+        limit(1)
+      );
+      
+      const querySnapshot = await getDocs(q);
+      
+      if (!querySnapshot.empty) {
         toast({
-          title: "Shortlink Created",
-          description: `Alias "${alias}" has been created successfully with path ${finalPathValue}.`,
+          variant: "destructive",
+          title: "Path Already Exists",
+          description: isPro 
+            ? "This path is already taken. Please choose another one." 
+            : "System collision detected. Please try again.",
         });
-        setAlias('');
-        setPath('');
-        setTarget('');
         setLoading(false);
-        onOpenChange(false);
-      })
-      .catch(async (error) => {
-        const permissionError = new FirestorePermissionError({
-          path: collectionRef.path,
-          operation: 'create',
-          requestResourceData: newLink,
-        });
-        errorEmitter.emit('permission-error', permissionError);
-        setLoading(false);
+        return;
+      }
+
+      // 2. Create the link
+      const newLink = {
+        alias,
+        path: finalPathValue,
+        target,
+        userId: user.uid,
+        clicks: 0,
+        status: 'Active',
+        createdAt: serverTimestamp(),
+      };
+
+      const collectionRef = collection(db, 'shortlinks');
+
+      await addDoc(collectionRef, newLink);
+
+      toast({
+        title: "Shortlink Created",
+        description: `Successfully created path: ${finalPathValue}`,
       });
+      
+      // Reset form
+      setAlias('');
+      setPath('');
+      setTarget('');
+      onOpenChange(false);
+    } catch (error: any) {
+      console.error("Error creating shortlink:", error);
+      
+      // Handle permission errors through the standard emitter
+      const permissionError = new FirestorePermissionError({
+        path: 'shortlinks',
+        operation: 'create',
+      });
+      errorEmitter.emit('permission-error', permissionError);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -133,8 +175,8 @@ export function CreateShortlinkDialog({ open, onOpenChange }: CreateShortlinkDia
               <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 font-bold text-xs md:text-sm">/</span>
               <Input 
                 id="path" 
-                placeholder={isPro ? "summer-24" : "Generated randomly..."}
-                value={isPro ? (path.startsWith('/') ? path.substring(1) : path) : ''}
+                placeholder={isPro ? "summer-24" : "Generated automatically..."}
+                value={isPro ? path.replace(/^\/+/, '') : ''}
                 onChange={(e) => setPath(e.target.value)}
                 disabled={!isPro}
                 required={isPro}
@@ -142,8 +184,8 @@ export function CreateShortlinkDialog({ open, onOpenChange }: CreateShortlinkDia
               />
             </div>
             {!isPro && (
-              <p className="text-[9px] font-bold text-[#7C3AED] mt-1">
-                Upgrade to Pro to use custom short paths.
+              <p className="text-[9px] font-bold text-[#7C3AED] mt-1 flex items-center gap-1">
+                <AlertCircle size={10} /> Upgrade to Pro to use custom short paths.
               </p>
             )}
           </div>
