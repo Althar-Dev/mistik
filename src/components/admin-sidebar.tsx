@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import React, { useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
@@ -9,7 +10,7 @@ import {
   Settings,
   Activity,
   Database,
-  Globe,
+  Link2,
   Shield,
   Layout
 } from "lucide-react";
@@ -45,10 +46,10 @@ export function AdminSidebar() {
           active={pathname === "/admin"} 
         />
         <AdminNavItem 
-          icon={<Globe size={16} />} 
-          label="Domains" 
-          href="/admin/clusters" 
-          active={pathname === "/admin/clusters"} 
+          icon={<Link2 size={16} />} 
+          label="Shortlinks" 
+          href="/admin/shortlinks" 
+          active={pathname === "/admin/shortlinks"} 
         />
         <AdminNavItem 
           icon={<Users size={16} />} 
