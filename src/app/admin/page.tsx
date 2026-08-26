@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useMemo, useState, useEffect } from "react";
@@ -38,7 +37,6 @@ export default function AdminDashboard() {
   const db = useFirestore();
   const [blocklist, setBlocklist] = useState<string[]>([]);
 
-  // Fetch blocklist platform dari data.txt
   useEffect(() => {
     fetch('/data/data.txt')
       .then(res => res.ok ? res.text() : "")
@@ -84,7 +82,6 @@ export default function AdminDashboard() {
     };
   }, [allLinks, allUsers, blocklist]);
 
-  // Chart data: 7-day trend for Domains and Shortlinks
   const chartData = useMemo(() => {
     if (!allLinks) return [];
 
@@ -96,7 +93,6 @@ export default function AdminDashboard() {
         return isSameDay(startOfDay(createDate), day);
       }).length;
 
-      // Domains are counted based on unique domains in targets created on that day
       const targetsOnDay = allLinks
         .filter((l: any) => {
           const createDate = l.createdAt?.seconds ? new Date(l.createdAt.seconds * 1000) : new Date(l.createdAt);
@@ -119,9 +115,9 @@ export default function AdminDashboard() {
   }, [allLinks]);
 
   return (
-    <div className="space-y-8 animate-in fade-in duration-500">
+    <div className="space-y-6 animate-in fade-in duration-500">
       {/* Metrics Row */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
         <ResourceCard 
           label="Global Traffic" 
           value={stats.totalTraffic.toLocaleString()} 
@@ -145,18 +141,19 @@ export default function AdminDashboard() {
           icon={<ShieldCheck size={20} className="text-black" />}
           accentColor="mint"
           loading={linksLoading}
+          className="sm:col-span-2 lg:col-span-1"
         />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
-        {/* Status Kesehatan Infrastruktur */}
-        <Card className="lg:col-span-2 bg-white border-2 border-black rounded-2xl shadow-[5px_5px_0px_0px_#000000] overflow-hidden">
+        {/* Infrastructure Status */}
+        <Card className="lg:col-span-2 bg-white border-2 border-black rounded-2xl shadow-[5px_5px_0px_0px_#000000] overflow-hidden flex flex-col">
           <CardHeader className="py-4 px-6 border-b-2 border-black bg-[#F5F3FF]">
             <CardTitle className="text-xs font-bold text-black uppercase tracking-wider flex items-center gap-2">
-              <Server size={16} /> Infrastruktur Status
+              <Server size={16} /> Status Infrastruktur
             </CardTitle>
           </CardHeader>
-          <CardContent className="p-6 space-y-4">
+          <CardContent className="p-4 md:p-6 space-y-4 flex-1">
             {linksLoading ? (
               <div className="space-y-3">
                 <Skeleton className="h-12 w-full rounded-xl" />
@@ -165,39 +162,27 @@ export default function AdminDashboard() {
               </div>
             ) : (
               <>
-                <HealthItem 
-                  label="Active Targets" 
-                  status={stats.activeTargets} 
-                  type="success" 
-                />
-                <HealthItem 
-                  label="Blocked Domains" 
-                  status={stats.blockedTargets} 
-                  type="warning" 
-                />
-                <HealthItem 
-                  label="Total Shortlink" 
-                  status={stats.totalShortlinks} 
-                  type="info" 
-                />
+                <HealthItem label="Active Targets" status={stats.activeTargets} type="success" />
+                <HealthItem label="Blocked Domains" status={stats.blockedTargets} type="warning" />
+                <HealthItem label="Total Shortlink" status={stats.totalShortlinks} type="info" />
               </>
             )}
-            <div className="pt-4 mt-4 border-t-2 border-black/5">
-              <p className="text-[10px] font-bold text-gray-400 uppercase tracking-tighter">
-                *Blocked domains dihitung berdasarkan basis data data.txt pusat.
+            <div className="pt-4 mt-auto border-t-2 border-black/5">
+              <p className="text-[10px] font-bold text-gray-400 uppercase tracking-tighter leading-tight">
+                *Data berdasarkan basis data global dan monitoring real-time.
               </p>
             </div>
           </CardContent>
         </Card>
 
-        {/* Growth Activity Wave Chart */}
+        {/* Growth Chart */}
         <Card className="lg:col-span-3 bg-white border-2 border-black rounded-2xl shadow-[5px_5px_0px_0px_#000000] overflow-hidden">
           <CardHeader className="py-4 px-6 border-b-2 border-black bg-[#F5F3FF]">
             <CardTitle className="text-xs font-bold text-black uppercase tracking-wider flex items-center gap-2">
-              <Activity size={16} /> Tren Aktivitas Aset (7 Hari)
+              <Activity size={16} /> Tren Aktivitas Aset
             </CardTitle>
           </CardHeader>
-          <CardContent className="p-6">
+          <CardContent className="p-4 md:p-6">
             {linksLoading ? (
               <Skeleton className="h-[250px] w-full rounded-xl" />
             ) : (
@@ -219,16 +204,14 @@ export default function AdminDashboard() {
                       dataKey="date"
                       axisLine={{ stroke: '#000', strokeWidth: 2 }}
                       tickLine={false}
-                      tick={{ fontSize: 10, fontWeight: 700, fill: '#000' }}
+                      tick={{ fontSize: 9, fontWeight: 700, fill: '#000' }}
                     />
                     <YAxis
                       axisLine={{ stroke: '#000', strokeWidth: 2 }}
                       tickLine={false}
-                      tick={{ fontSize: 10, fontWeight: 700, fill: '#000' }}
+                      tick={{ fontSize: 9, fontWeight: 700, fill: '#000' }}
                     />
-                    <ChartTooltip 
-                      content={<ChartTooltipContent indicator="dot" />} 
-                    />
+                    <ChartTooltip content={<ChartTooltipContent indicator="dot" />} />
                     <Area
                       type="monotone"
                       dataKey="shortlinks"
@@ -249,11 +232,6 @@ export default function AdminDashboard() {
                 </ResponsiveContainer>
               </ChartContainer>
             )}
-            {!linksLoading && chartData.every(d => d.shortlinks === 0 && d.domains === 0) && (
-              <div className="absolute inset-0 flex items-center justify-center bg-white/50 text-[10px] font-bold text-gray-500 uppercase italic">
-                Data pertumbuhan belum tercatat.
-              </div>
-            )}
           </CardContent>
         </Card>
       </div>
@@ -267,14 +245,16 @@ function ResourceCard({
   progress, 
   icon,
   accentColor = "cyan",
-  loading = false
+  loading = false,
+  className
 }: { 
   label: string, 
   value: string, 
   progress: number, 
   icon: React.ReactNode,
   accentColor?: "cyan" | "purple" | "mint",
-  loading?: boolean
+  loading?: boolean,
+  className?: string
 }) {
   const bgClasses = {
     cyan: "bg-[#06B6D4] text-black",
@@ -283,18 +263,22 @@ function ResourceCard({
   }[accentColor];
 
   return (
-    <div className={`${bgClasses} border-2 border-black rounded-2xl p-5 shadow-[4px_4px_0px_0px_#000000] hover:-translate-y-0.5 transition-all`}>
+    <div className={cn(
+      bgClasses, 
+      "border-2 border-black rounded-2xl p-5 shadow-[4px_4px_0px_0px_#000000] hover:-translate-y-0.5 transition-all",
+      className
+    )}>
       <div className="flex justify-between items-start mb-4">
-        <div className="w-10 h-10 rounded-xl bg-white border-2 border-black flex items-center justify-center shadow-[2px_2px_0px_0px_#000000]">
+        <div className="w-10 h-10 rounded-xl bg-white border-2 border-black flex items-center justify-center shadow-[2px_2px_0px_0px_#000000] shrink-0">
           {icon}
         </div>
         {loading ? (
           <Skeleton className="h-8 w-20 bg-white/20" />
         ) : (
-          <span className="text-2xl font-headline font-bold leading-none tracking-tighter">{value}</span>
+          <span className="text-2xl font-headline font-bold leading-none tracking-tighter truncate ml-2">{value}</span>
         )}
       </div>
-      <p className="text-[10px] font-bold tracking-widest mb-2.5 uppercase">{label}</p>
+      <p className="text-[10px] font-bold tracking-widest mb-2.5 uppercase truncate">{label}</p>
       <div className="w-full bg-white border-2 border-black rounded-full h-3 p-0.5 shadow-[2px_2px_0px_0px_#000000] overflow-hidden">
         <div className="bg-black h-full rounded-full transition-all duration-700 ease-out" style={{ width: `${loading ? 0 : progress}%` }} />
       </div>
@@ -311,15 +295,13 @@ function HealthItem({ label, status, type }: { label: string, status: number, ty
 
   return (
     <div className="flex items-center justify-between p-3 rounded-xl border-2 border-black bg-white shadow-[3px_3px_0px_0px_#000000]">
-      <div className="flex items-center gap-2.5">
-        <div className={`w-2 h-2 rounded-full ${colorMap[type]} border border-black`} />
-        <span className="text-[11px] font-bold text-black uppercase tracking-tight">{label}</span>
+      <div className="flex items-center gap-2.5 overflow-hidden">
+        <div className={`w-2 h-2 rounded-full ${colorMap[type]} border border-black shrink-0`} />
+        <span className="text-[11px] font-bold text-black uppercase tracking-tight truncate">{label}</span>
       </div>
-      <div className="flex items-center gap-3">
-        <span className="text-xs font-bold bg-[#F5F3FF] border-2 border-black px-3 py-0.5 rounded shadow-[1px_1px_0px_0px_#000000] text-black">
-          {status}
-        </span>
-      </div>
+      <span className="text-xs font-bold bg-[#F5F3FF] border-2 border-black px-2.5 py-0.5 rounded shadow-[1px_1px_0px_0px_#000000] text-black shrink-0 ml-2">
+        {status}
+      </span>
     </div>
   );
 }

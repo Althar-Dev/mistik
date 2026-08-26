@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useMemo, useState } from "react";
@@ -71,32 +70,30 @@ export default function AdminShortlinksPage() {
 
   return (
     <div className="space-y-6 animate-in fade-in duration-500">
-      <div className="flex flex-col md:flex-row md:items-center justify-end gap-4">
-        <div className="flex items-center gap-2">
-          <div className="relative w-full md:w-64">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-black/50" size={14} />
-            <Input 
-              placeholder="Cari alias, path, atau UID..." 
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="pl-9 h-10 text-xs font-bold border-2 border-black shadow-[3px_3px_0px_0px_#000000]"
-            />
-          </div>
-          <Button variant="outline" size="icon" className="h-10 w-10 border-2 border-black bg-white shadow-[3px_3px_0px_0px_#000000]">
-            <Filter size={16} />
-          </Button>
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-end gap-3">
+        <div className="relative flex-1 sm:max-w-xs">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-black/50" size={14} />
+          <Input 
+            placeholder="Cari link..." 
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            className="pl-9 h-10 text-xs font-bold border-2 border-black shadow-[3px_3px_0px_0px_#000000]"
+          />
         </div>
+        <Button variant="outline" size="sm" className="h-10 px-4 border-2 border-black bg-white shadow-[3px_3px_0px_0px_#000000] font-bold text-xs uppercase">
+          <Filter size={14} className="mr-2" /> Filter
+        </Button>
       </div>
 
       <Card className="rounded-2xl border-2 border-black bg-white shadow-[5px_5px_0px_0px_#000000] overflow-hidden">
-        <CardContent className="p-0">
+        <CardContent className="p-0 overflow-x-auto">
           <Table>
             <TableHeader>
               <TableRow className="hover:bg-transparent border-b-2 border-black bg-[#F5F3FF]">
-                <TableHead className="text-[10px] font-bold text-black py-4 pl-6 uppercase tracking-wider">Asset Info</TableHead>
-                <TableHead className="text-[10px] font-bold text-black py-4 uppercase tracking-wider">Target Destination</TableHead>
-                <TableHead className="text-[10px] font-bold text-black py-4 uppercase tracking-wider">Owner ID</TableHead>
-                <TableHead className="text-[10px] font-bold text-black py-4 uppercase tracking-wider">Metrics</TableHead>
+                <TableHead className="text-[10px] font-bold text-black py-4 pl-6 uppercase tracking-wider whitespace-nowrap">Asset Info</TableHead>
+                <TableHead className="text-[10px] font-bold text-black py-4 uppercase tracking-wider whitespace-nowrap">Destination</TableHead>
+                <TableHead className="text-[10px] font-bold text-black py-4 uppercase tracking-wider whitespace-nowrap hidden md:table-cell">Owner</TableHead>
+                <TableHead className="text-[10px] font-bold text-black py-4 uppercase tracking-wider whitespace-nowrap">Metrics</TableHead>
                 <TableHead className="text-[10px] font-bold text-black py-4 uppercase tracking-wider text-right pr-6">Actions</TableHead>
               </TableRow>
             </TableHeader>
@@ -113,40 +110,40 @@ export default function AdminShortlinksPage() {
                 filteredLinks.map((link: any) => (
                   <TableRow key={link.id} className="hover:bg-[#F5F3FF] border-b border-black last:border-none">
                     <TableCell className="py-4 pl-6">
-                      <div className="flex flex-col">
-                        <span className="text-xs font-bold text-black">{link.alias || "No Alias"}</span>
-                        <code className="text-[10px] font-bold text-[#7C3AED] bg-[#7C3AED]/5 px-1 rounded inline-block w-fit mt-1">
+                      <div className="flex flex-col min-w-[120px]">
+                        <span className="text-xs font-bold text-black truncate">{link.alias || "No Alias"}</span>
+                        <code className="text-[9px] font-bold text-[#7C3AED] bg-[#7C3AED]/5 px-1 rounded inline-block w-fit mt-1">
                           {link.path}
                         </code>
                       </div>
                     </TableCell>
                     <TableCell className="py-4">
-                      <div className="flex flex-col max-w-[200px]">
+                      <div className="flex flex-col min-w-[150px] max-w-[200px]">
                         <span className="text-[10px] font-bold text-gray-600 truncate">
                           {link.targets?.[0] || link.target || "N/A"}
                         </span>
                         {link.targets && link.targets.length > 1 && (
                           <span className="text-[9px] font-bold text-[#10B981] mt-0.5">
-                            +{link.targets.length - 1} target lainnya (Rotasi)
+                            +{link.targets.length - 1} targets
                           </span>
                         )}
                       </div>
                     </TableCell>
-                    <TableCell className="py-4">
-                      <div className="flex items-center gap-1.5">
-                        <UserIcon size={12} className="text-gray-400" />
-                        <span className="text-[10px] font-mono font-bold text-gray-500 truncate max-w-[100px]">
+                    <TableCell className="py-4 hidden md:table-cell">
+                      <div className="flex items-center gap-1.5 min-w-[100px]">
+                        <UserIcon size={12} className="text-gray-400 shrink-0" />
+                        <span className="text-[10px] font-mono font-bold text-gray-500 truncate">
                           {link.userId}
                         </span>
                       </div>
                     </TableCell>
                     <TableCell className="py-4">
-                      <div className="flex items-center gap-3">
+                      <div className="flex items-center gap-2">
                         <div className="flex items-center gap-1">
                           <MousePointer2 size={12} className="text-black" />
                           <span className="text-xs font-bold">{link.clicks || 0}</span>
                         </div>
-                        <Badge variant={link.status === "Active" ? "mint" : "destructive"} className="text-[9px] h-5 px-2">
+                        <Badge variant={link.status === "Active" ? "mint" : "destructive"} className="text-[8px] h-4 px-1.5">
                           {link.status || "Active"}
                         </Badge>
                       </div>
@@ -160,10 +157,10 @@ export default function AdminShortlinksPage() {
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end" className="border-2 border-black shadow-[4px_4px_0px_0px_#000000]">
                           <DropdownMenuItem className="text-[10px] font-bold gap-2 cursor-pointer" onClick={() => window.open(link.targets?.[0] || link.target, '_blank')}>
-                            <ExternalLink size={12} /> Buka Target
+                            <ExternalLink size={12} /> Buka
                           </DropdownMenuItem>
                           <DropdownMenuItem className="text-[10px] font-bold gap-2 text-destructive cursor-pointer" onClick={() => handleDelete(link.id)}>
-                            <Trash2 size={12} /> Hapus Permanen
+                            <Trash2 size={12} /> Hapus
                           </DropdownMenuItem>
                         </DropdownMenuContent>
                       </DropdownMenu>
@@ -173,7 +170,7 @@ export default function AdminShortlinksPage() {
               ) : (
                 <TableRow>
                   <TableCell colSpan={5} className="text-center py-20 text-xs font-bold text-gray-400 uppercase italic">
-                    Tidak ada shortlink ditemukan dalam basis data.
+                    Data tidak ditemukan.
                   </TableCell>
                 </TableRow>
               )}
