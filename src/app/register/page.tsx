@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState } from 'react';
@@ -58,12 +59,16 @@ export default function RegisterPage() {
           errorEmitter.emit('permission-error', permissionError);
         });
       
+      toast({
+        title: "Pendaftaran Berhasil",
+        description: "Akun Anda telah berhasil dibuat.",
+      });
       router.push('/dashboard');
     } catch (error: any) {
       toast({
         variant: "destructive",
-        title: "Registration Failed",
-        description: error.message,
+        title: "Pendaftaran Gagal",
+        description: error.message || "Gagal membuat akun baru.",
       });
     } finally {
       setLoading(false);
@@ -97,12 +102,16 @@ export default function RegisterPage() {
           errorEmitter.emit('permission-error', permissionError);
         });
 
+      toast({
+        title: "Daftar Berhasil",
+        description: "Akun Google Anda berhasil terhubung.",
+      });
       router.push('/dashboard');
     } catch (error: any) {
       toast({
         variant: "destructive",
-        title: "Google Login Failed",
-        description: error.message || "Could not sign in with Google.",
+        title: "Daftar Google Gagal",
+        description: error.message || "Gagal mendaftar dengan Google.",
       });
     }
   };
@@ -111,20 +120,20 @@ export default function RegisterPage() {
     <div className="min-h-screen bg-[#F5F3FF] flex flex-col items-center justify-center p-6 sm:p-8">
       <Card className="w-full max-w-lg rounded-2xl border-2 border-black bg-white shadow-[8px_8px_0px_0px_#000000] overflow-hidden">
         <CardHeader className="text-center pt-8 pb-4 border-b-2 border-black bg-[#F5F3FF]">
-          <CardTitle className="text-3xl font-headline font-bold text-black">Sign Up</CardTitle>
-          <CardDescription className="text-sm font-semibold text-gray-600 mt-1">
-            Create an account to start managing your assets.
+          <CardTitle className="text-3xl font-headline font-bold text-black text-left px-4">Daftar Akun</CardTitle>
+          <CardDescription className="text-sm font-semibold text-gray-600 mt-1 text-left px-4">
+            Buat akun baru untuk mulai mengelola aset Anda.
           </CardDescription>
         </CardHeader>
         <CardContent className="p-8 space-y-6">
           <form onSubmit={handleRegister} className="space-y-5">
             <div className="space-y-2">
               <Label className="text-xs font-bold uppercase tracking-wider text-black flex items-center gap-2">
-                <User size={14} /> Full Name
+                <User size={14} /> Nama Lengkap
               </Label>
               <Input 
                 type="text" 
-                placeholder="John Doe" 
+                placeholder="Nama Anda" 
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 required
@@ -132,11 +141,11 @@ export default function RegisterPage() {
             </div>
             <div className="space-y-2">
               <Label className="text-xs font-bold uppercase tracking-wider text-black flex items-center gap-2">
-                <Mail size={14} /> Email Address
+                <Mail size={14} /> Alamat Email
               </Label>
               <Input 
                 type="email" 
-                placeholder="email@example.com" 
+                placeholder="email@contoh.com" 
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
@@ -144,11 +153,11 @@ export default function RegisterPage() {
             </div>
             <div className="space-y-2">
               <Label className="text-xs font-bold uppercase tracking-wider text-black flex items-center gap-2">
-                <Lock size={14} /> New Password
+                <Lock size={14} /> Kata Sandi Baru
               </Label>
               <Input 
                 type="password" 
-                placeholder="Create a strong password" 
+                placeholder="Buat kata sandi yang kuat" 
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
@@ -160,9 +169,9 @@ export default function RegisterPage() {
               disabled={loading}
               className="w-full h-14 bg-[#10B981] text-white font-bold border-2 border-black shadow-[4px_4px_0px_0px_#000000] hover:bg-[#059669] group active:shadow-[1px_1px_0px_0px_#000000] active:translate-x-1 active:translate-y-1 transition-all"
             >
-              {loading ? 'Processing...' : (
+              {loading ? 'Memproses...' : (
                 <>
-                  Create Account <UserPlus className="ml-2 group-hover:rotate-12 transition-transform" size={20} />
+                  Daftar Akun <UserPlus className="ml-2 group-hover:rotate-12 transition-transform" size={20} />
                 </>
               )}
             </Button>
@@ -173,7 +182,7 @@ export default function RegisterPage() {
               <span className="w-full border-t-2 border-black"></span>
             </div>
             <div className="relative flex justify-center text-[10px] uppercase font-bold">
-              <span className="bg-white px-4 text-gray-500">Or sign up with</span>
+              <span className="bg-white px-4 text-gray-500">Atau daftar dengan</span>
             </div>
           </div>
 
@@ -187,7 +196,7 @@ export default function RegisterPage() {
           </Button>
 
           <p className="text-center text-xs font-bold text-gray-600 mt-2">
-            Already have an account? <Link href="/login" className="text-[#06B6D4] hover:underline underline-offset-4">Log in here</Link>
+            Sudah punya akun? <Link href="/login" className="text-[#06B6D4] hover:underline underline-offset-4">Masuk di sini</Link>
           </p>
         </CardContent>
       </Card>
