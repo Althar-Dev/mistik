@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useEffect, useState } from 'react';
@@ -83,15 +82,25 @@ export default function RedirectPage() {
 
   return (
     <div className="min-h-screen bg-[#F5F3FF] flex flex-col items-center justify-center p-6">
-      <div className="space-y-6 text-center">
+      <div className="space-y-8 text-center animate-in fade-in duration-700">
         <div className="relative">
-          <div className="w-20 h-20 bg-[#10B981] rounded-3xl border-2 border-black shadow-[6px_6px_0px_0px_#000000] flex items-center justify-center mx-auto animate-bounce">
-            <Loader2 className="text-white animate-spin" size={40} />
+          {/* Box is now static and solid, only the icon inside spins */}
+          <div className="w-24 h-24 bg-[#10B981] rounded-[2.5rem] border-2 border-black shadow-[8px_8px_0px_0px_#000000] flex items-center justify-center mx-auto transition-transform">
+            <Loader2 className="text-white animate-spin-slow" size={48} />
           </div>
+          
+          {/* Subtle pulse ring behind the box */}
+          <div className="absolute inset-0 w-24 h-24 bg-[#10B981]/20 rounded-[2.5rem] mx-auto animate-ping -z-10" />
         </div>
-        <div className="space-y-2">
-          <h2 className="text-xl font-headline font-bold text-black uppercase tracking-tight">Redirecting you...</h2>
-          <p className="text-xs font-bold text-gray-500">Mistik Logic Rotator is finding your destination.</p>
+        
+        <div className="space-y-3">
+          <h2 className="text-2xl font-headline font-bold text-black uppercase tracking-tight">Redirecting you...</h2>
+          <div className="flex flex-col items-center gap-1">
+            <p className="text-xs font-bold text-gray-600">Mistik Logic Rotator is finding your destination.</p>
+            <div className="w-48 h-1.5 bg-gray-200 border border-black rounded-full overflow-hidden mt-2">
+              <div className="h-full bg-black animate-progress-indefinite w-1/3" />
+            </div>
+          </div>
         </div>
       </div>
     </div>

@@ -39,6 +39,24 @@
   }
 }
 
+.animate-spin-slow {
+  animation: spin 2s linear infinite;
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes progress-indefinite {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(300%); }
+}
+
+.animate-progress-indefinite {
+  animation: progress-indefinite 1.5s ease-in-out infinite;
+}
+
 .neo-box {
   border: 2px solid #000000;
   box-shadow: 4px 4px 0px 0px #000000;
@@ -93,4 +111,3 @@
     font-family: 'Source Code Pro', monospace;
   }
 }
-
