@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useMemo, useState, useEffect } from "react";
@@ -10,13 +11,15 @@ import {
   ShieldCheck,
   User as UserIcon,
   Mail,
-  Calendar,
+  Calendar as CalendarIcon,
   ShieldAlert,
   CreditCard,
-  Loader2
+  Loader2,
+  Clock,
+  ChevronRight
 } from "lucide-react";
 import { useCollection, useFirestore, errorEmitter, FirestorePermissionError } from "@/firebase";
-import { collection, doc, deleteDoc, updateDoc } from "firebase/firestore";
+import { collection, doc, deleteDoc, updateDoc, Timestamp } from "firebase/firestore";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -51,10 +54,17 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import { Calendar } from "@/components/ui/calendar";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
-import { format } from "date-fns";
+import { format, addMonths } from "date-fns";
+import { cn } from "@/lib/utils";
 
 export default function AdminUsersPage() {
   const db = useFirestore();
@@ -67,6 +77,10 @@ export default function AdminUsersPage() {
   const [isPlanDialogOpen, setIsPlanDialogOpen] = useState(false);
   const [loading, setLoading] = useState(false);
 
+  // Plan Edit State
+  const [newPlan, setNewPlan] = useState<string>("Starter");
+  const [expiryDate, setExpiryDate] = useState<Date | undefined>(undefined);
+
   // Fix for freezing issue when closing dialogs
   useEffect(() => {
     if (!isRoleDialogOpen && !isPlanDialogOpen) {
@@ -77,6 +91,20 @@ export default function AdminUsersPage() {
       return () => clearTimeout(timer);
     }
   }, [isRoleDialogOpen, isPlanDialogOpen]);
+
+  useEffect(() => {
+    if (selectedUser) {
+      setNewPlan(selectedUser.plan || "Starter");
+      if (selectedUser.planExpiresAt) {
+        const date = selectedUser.planExpiresAt.seconds 
+          ? new Date(selectedUser.planExpiresAt.seconds * 1000)
+          : new Date(selectedUser.planExpiresAt);
+        setExpiryDate(date);
+      } else {
+        setExpiryDate(undefined);
+      }
+    }
+  }, [selectedUser]);
 
   const usersQuery = useMemo(() => (db ? collection(db, "users") : null), [db]);
   const { data: allUsers, loading: usersLoading } = useCollection(usersQuery);
@@ -131,16 +159,21 @@ export default function AdminUsersPage() {
       .finally(() => setLoading(false));
   };
 
-  const handleUpdatePlan = async (newPlan: string) => {
+  const handleSavePlan = async () => {
     if (!db || !selectedUser) return;
     setLoading(true);
     const userRef = doc(db, "users", selectedUser.id);
     
-    updateDoc(userRef, { plan: newPlan })
+    const updateData = {
+      plan: newPlan,
+      planExpiresAt: expiryDate ? Timestamp.fromDate(expiryDate) : null
+    };
+
+    updateDoc(userRef, updateData)
       .then(() => {
         toast({
           title: "Plan Diperbarui",
-          description: `Paket berlangganan ${selectedUser.displayName} diubah ke ${newPlan}.`,
+          description: `Paket berlangganan ${selectedUser.displayName} berhasil diperbarui.`,
         });
         setIsPlanDialogOpen(false);
       })
@@ -148,11 +181,15 @@ export default function AdminUsersPage() {
         const permissionError = new FirestorePermissionError({
           path: userRef.path,
           operation: 'update',
-          requestResourceData: { plan: newPlan }
+          requestResourceData: updateData
         });
         errorEmitter.emit('permission-error', permissionError);
       })
       .finally(() => setLoading(false));
+  };
+
+  const quickAddExpiry = (months: number) => {
+    setExpiryDate(addMonths(new Date(), months));
   };
 
   return (
@@ -180,7 +217,7 @@ export default function AdminUsersPage() {
             <TableHeader>
               <TableRow className="hover:bg-transparent border-b-2 border-black bg-[#F5F3FF]">
                 <TableHead className="text-[10px] font-bold text-black py-4 pl-6 uppercase tracking-wider">Identitas Pengguna</TableHead>
-                <TableHead className="text-[10px] font-bold text-black py-4 uppercase tracking-wider">Paket Langganan</TableHead>
+                <TableHead className="text-[10px] font-bold text-black py-4 uppercase tracking-wider">Paket & Masa Aktif</TableHead>
                 <TableHead className="text-[10px] font-bold text-black py-4 uppercase tracking-wider">Status Akses</TableHead>
                 <TableHead className="text-[10px] font-bold text-black py-4 uppercase tracking-wider">Bergabung Pada</TableHead>
                 <TableHead className="text-[10px] font-bold text-black py-4 uppercase tracking-wider text-right pr-6">Actions</TableHead>
@@ -215,15 +252,22 @@ export default function AdminUsersPage() {
                       </div>
                     </TableCell>
                     <TableCell className="py-4">
-                      <Badge 
-                        variant={
-                          user.plan === "Enterprise" ? "pink" : 
-                          user.plan === "Pro" ? "secondary" : "outline"
-                        } 
-                        className="text-[9px] h-5 px-2"
-                      >
-                        {user.plan || "Starter"}
-                      </Badge>
+                      <div className="flex flex-col gap-1">
+                        <Badge 
+                          variant={
+                            user.plan === "Enterprise" ? "pink" : 
+                            user.plan === "Pro" ? "secondary" : "outline"
+                          } 
+                          className="text-[9px] h-5 px-2 w-fit"
+                        >
+                          {user.plan || "Starter"}
+                        </Badge>
+                        {user.planExpiresAt && (
+                          <span className="text-[9px] font-bold text-gray-500 flex items-center gap-1">
+                            <Clock size={10} /> {format(user.planExpiresAt.seconds ? new Date(user.planExpiresAt.seconds * 1000) : new Date(user.planExpiresAt), "dd MMM yyyy")}
+                          </span>
+                        )}
+                      </div>
                     </TableCell>
                     <TableCell className="py-4">
                       {user.admin ? (
@@ -238,7 +282,7 @@ export default function AdminUsersPage() {
                     </TableCell>
                     <TableCell className="py-4">
                       <div className="flex items-center gap-1.5 text-gray-500 font-bold">
-                        <Calendar size={12} />
+                        <CalendarIcon size={12} />
                         <span className="text-[10px]">
                           {user.createdAt?.seconds 
                             ? format(new Date(user.createdAt.seconds * 1000), "dd MMM yyyy") 
@@ -273,7 +317,7 @@ export default function AdminUsersPage() {
                               setIsPlanDialogOpen(true);
                             }}
                           >
-                            <CreditCard size={12} /> Edit Plan
+                            <CreditCard size={12} /> Edit Plan & Time
                           </DropdownMenuItem>
                           <DropdownMenuItem className="text-[10px] font-bold gap-2 text-destructive cursor-pointer" onClick={() => handleDelete(user.id)}>
                             <Trash2 size={12} /> Hapus Permanen
@@ -335,19 +379,21 @@ export default function AdminUsersPage() {
 
       {/* Plan Dialog */}
       <Dialog open={isPlanDialogOpen} onOpenChange={setIsPlanDialogOpen}>
-        <DialogContent className="border-2 border-black shadow-[8px_8px_0px_0px_#000000] rounded-2xl bg-white">
+        <DialogContent className="border-2 border-black shadow-[8px_8px_0px_0px_#000000] rounded-2xl bg-white max-w-md">
           <DialogHeader>
-            <DialogTitle className="text-lg font-headline font-bold">Edit Paket Langganan</DialogTitle>
+            <DialogTitle className="text-lg font-headline font-bold">Manajemen Plan & Durasi</DialogTitle>
             <DialogDescription className="text-xs font-bold text-gray-500">
-              Ganti kuota dan fitur untuk {selectedUser?.displayName}.
+              Perbarui paket dan masa berlaku untuk {selectedUser?.displayName}.
             </DialogDescription>
           </DialogHeader>
-          <div className="py-4 space-y-4">
+          <div className="py-4 space-y-6">
             <div className="space-y-2">
-              <Label className="text-[10px] font-bold uppercase tracking-wider">Pilih Paket</Label>
+              <Label className="text-[10px] font-bold uppercase tracking-wider flex items-center gap-1.5">
+                <CreditCard size={12} className="text-[#7C3AED]" /> Pilih Paket
+              </Label>
               <Select 
-                defaultValue={selectedUser?.plan || "Starter"}
-                onValueChange={(val) => handleUpdatePlan(val)}
+                value={newPlan}
+                onValueChange={setNewPlan}
               >
                 <SelectTrigger className="border-2 border-black shadow-[3px_3px_0px_0px_#000000] font-bold">
                   <SelectValue placeholder="Pilih Plan" />
@@ -359,14 +405,81 @@ export default function AdminUsersPage() {
                 </SelectContent>
               </Select>
             </div>
+
+            <div className="space-y-2">
+              <Label className="text-[10px] font-bold uppercase tracking-wider flex items-center gap-1.5">
+                <Clock size={12} className="text-[#06B6D4]" /> Masa Berlaku (Expiry)
+              </Label>
+              <div className="flex flex-col gap-3">
+                <Popover>
+                  <PopoverTrigger asChild>
+                    <Button
+                      variant={"outline"}
+                      className={cn(
+                        "w-full justify-start text-left font-bold border-2 border-black shadow-[3px_3px_0px_0px_#000000]",
+                        !expiryDate && "text-muted-foreground"
+                      )}
+                    >
+                      <CalendarIcon className="mr-2 h-4 w-4" />
+                      {expiryDate ? format(expiryDate, "PPP") : <span>Set Tanggal Berakhir</span>}
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-auto p-0 border-2 border-black shadow-[8px_8px_0px_0px_#000000]" align="start">
+                    <Calendar
+                      mode="single"
+                      selected={expiryDate}
+                      onSelect={setExpiryDate}
+                      initialFocus
+                    />
+                  </PopoverContent>
+                </Popover>
+
+                <div className="grid grid-cols-3 gap-2">
+                  <Button 
+                    type="button" 
+                    variant="outline" 
+                    size="sm" 
+                    className="text-[9px] font-bold h-7 border-2 border-black"
+                    onClick={() => quickAddExpiry(1)}
+                  >
+                    +1 Bulan
+                  </Button>
+                  <Button 
+                    type="button" 
+                    variant="outline" 
+                    size="sm" 
+                    className="text-[9px] font-bold h-7 border-2 border-black"
+                    onClick={() => quickAddExpiry(6)}
+                  >
+                    +6 Bulan
+                  </Button>
+                  <Button 
+                    type="button" 
+                    variant="outline" 
+                    size="sm" 
+                    className="text-[9px] font-bold h-7 border-2 border-black"
+                    onClick={() => setExpiryDate(undefined)}
+                  >
+                    Tanpa Limit
+                  </Button>
+                </div>
+              </div>
+            </div>
           </div>
-          <DialogFooter>
+          <DialogFooter className="gap-2 sm:gap-0">
             <Button 
               variant="outline" 
               onClick={() => setIsPlanDialogOpen(false)}
               className="border-2 border-black shadow-[2px_2px_0px_0px_#000000] font-bold"
             >
               Batal
+            </Button>
+            <Button 
+              disabled={loading}
+              onClick={handleSavePlan}
+              className="bg-[#10B981] text-white border-2 border-black shadow-[4px_4px_0px_0px_#000000] font-bold"
+            >
+              {loading ? <Loader2 className="animate-spin mr-2" size={16} /> : "Simpan Perubahan"}
             </Button>
           </DialogFooter>
         </DialogContent>

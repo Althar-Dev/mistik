@@ -32,6 +32,11 @@
           "enum": ["Starter", "Pro", "Enterprise"],
           "description": "The user's current subscription plan."
         },
+        "planExpiresAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The timestamp when the current plan expires."
+        },
         "apiKey": {
           "type": "string",
           "description": "The secret API key for external integrations."
