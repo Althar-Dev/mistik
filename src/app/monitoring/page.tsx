@@ -1,16 +1,13 @@
 
 "use client";
 
-import React, { useState, useEffect, useMemo, useRef } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import {
   ShieldCheck,
   Zap,
-  CheckCircle2,
-  AlertTriangle,
   Activity,
   RefreshCw,
   Link2,
-  History,
   Globe,
   ArrowRightLeft
 } from "lucide-react";
@@ -44,7 +41,7 @@ export default function MonitoringPage() {
           setBlocklist(domains);
         }
       } catch (e) {
-        // Error handling central
+        // Silent fail
       }
     }
     fetchBlocklist();
@@ -143,7 +140,7 @@ export default function MonitoringPage() {
         />
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 gap-6">
         <Card className="rounded-2xl border-2 border-black bg-white shadow-[5px_5px_0px_0px_#000000] p-6 space-y-6">
           <h3 className="text-sm font-bold uppercase tracking-tight flex items-center gap-2">
             <Activity size={16} /> Kesehatan Infrastruktur
@@ -168,7 +165,7 @@ export default function MonitoringPage() {
 
           <div className="pt-4 border-t-2 border-black">
             <h4 className="text-[10px] font-bold text-gray-500 uppercase mb-3">Target Reliability Map</h4>
-            <div className="grid grid-cols-7 gap-1">
+            <div className="grid grid-cols-7 sm:grid-cols-14 md:grid-cols-21 gap-1">
               {Array.from({ length: 21 }).map((_, i) => {
                 const isBlocked = i < (targetStats.blocked / targetStats.total) * 21;
                 return (
@@ -180,16 +177,6 @@ export default function MonitoringPage() {
               })}
             </div>
             <p className="text-[9px] font-bold text-gray-500 mt-2">Status Saat Ini: {targetStats.blocked > 0 ? 'Beberapa Target Terblokir' : 'Semua Target Aman'}</p>
-          </div>
-        </Card>
-
-        <Card className="rounded-2xl border-2 border-black bg-[#7C3AED] text-white shadow-[5px_5px_0px_0px_#000000] p-5 flex flex-col justify-center">
-          <div className="flex items-center gap-3">
-            <History size={24} />
-            <div>
-              <p className="text-sm font-bold">Auto-Validation Engine</p>
-              <p className="text-xs opacity-80 mt-1">Sistem memverifikasi integritas setiap target secara otomatis sebelum melakukan pengalihan untuk mencegah kebocoran trafik.</p>
-            </div>
           </div>
         </Card>
       </div>
