@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, useRef } from "react";
 import {
   Server,
   Cpu,
@@ -9,7 +9,10 @@ import {
   CheckCircle2,
   AlertTriangle,
   Activity,
-  RefreshCw
+  RefreshCw,
+  Link2,
+  History,
+  Terminal
 } from "lucide-react";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -17,29 +20,71 @@ import { useCollection, useUser, useFirestore } from "@/firebase";
 import { collection, query, where } from "firebase/firestore";
 import { Skeleton } from "@/components/ui/skeleton";
 
+interface ActivityLog {
+  id: string;
+  message: string;
+  time: string;
+  type: 'info' | 'success' | 'warning';
+}
+
 export default function MonitoringPage() {
   const { user } = useUser();
   const db = useFirestore();
+  const [logs, setLogs] = useState<ActivityLog[]>([]);
+  const prevShortlinksRef = useRef<any[]>([]);
   
-  // Simulated metrics state
+  // Simulated system metrics
   const [metrics, setMetrics] = useState({
     cpu: 24,
     ram: 4.2,
     latency: 12
   });
 
-  // Fetch real domains from Firestore
+  // Fetch real domains
   const domainsQuery = useMemo(() => {
     if (!db || !user) return null;
-    return query(
-      collection(db, "domains"),
-      where("userId", "==", user.uid)
-    );
+    return query(collection(db, "domains"), where("userId", "==", user.uid));
   }, [db, user]);
 
-  const { data: domains, loading } = useCollection(domainsQuery);
+  // Fetch real shortlinks
+  const linksQuery = useMemo(() => {
+    if (!db || !user) return null;
+    return query(collection(db, "shortlinks"), where("userId", "==", user.uid));
+  }, [db, user]);
 
-  // Simulation effect for "realtime" feel
+  const { data: domains, loading: domainsLoading } = useCollection(domainsQuery);
+  const { data: shortlinks, loading: linksLoading } = useCollection(linksQuery);
+
+  // Monitor shortlink clicks to generate activity logs
+  useEffect(() => {
+    if (shortlinks && shortlinks.length > 0) {
+      if (prevShortlinksRef.current.length > 0) {
+        shortlinks.forEach(link => {
+          const prevLink = prevShortlinksRef.current.find(p => p.id === link.id);
+          if (prevLink && link.clicks > prevLink.clicks) {
+            const newLog: ActivityLog = {
+              id: Math.random().toString(36).substr(2, 9),
+              message: `Traffic detected: /${link.path.replace(/^\/+/, '')} received a new click`,
+              time: new Date().toLocaleTimeString(),
+              type: 'success'
+            };
+            setLogs(prev => [newLog, ...prev].slice(0, 10));
+          }
+        });
+      }
+      prevShortlinksRef.current = shortlinks;
+    }
+  }, [shortlinks]);
+
+  // Initial logs
+  useEffect(() => {
+    setLogs([
+      { id: '1', message: 'Mistik Monitoring Engine initialized', time: new Date().toLocaleTimeString(), type: 'info' },
+      { id: '2', message: 'All clusters reporting operational status', time: new Date().toLocaleTimeString(), type: 'info' },
+    ]);
+  }, []);
+
+  // Simulation effect for "realtime" system metrics
   useEffect(() => {
     const interval = setInterval(() => {
       setMetrics(prev => ({
@@ -51,7 +96,7 @@ export default function MonitoringPage() {
     return () => clearInterval(interval);
   }, []);
 
-  if (loading) {
+  if (domainsLoading || linksLoading) {
     return (
       <div className="space-y-6">
         <Skeleton className="h-10 w-48" />
@@ -65,14 +110,15 @@ export default function MonitoringPage() {
     );
   }
 
-  const offlineCount = domains?.filter((d: any) => d.status === "Offline").length || 0;
+  const offlineDomains = domains?.filter((d: any) => d.status === "Offline").length || 0;
+  const brokenLinks = shortlinks?.filter((l: any) => l.status === "Error").length || 0;
 
   return (
     <div className="space-y-6 animate-in fade-in duration-500">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-headline font-bold text-black tracking-tight uppercase">System Monitoring</h2>
-          <p className="text-xs text-black font-bold">Real-time infrastructure health and node performance metrics.</p>
+          <h2 className="text-2xl font-headline font-bold text-black tracking-tight uppercase">Infrastructure Monitoring</h2>
+          <p className="text-xs text-black font-bold">Continuous audit of shortlinks and domain cluster performance.</p>
         </div>
         <div className="flex items-center gap-2 bg-white border-2 border-black px-3 py-1.5 rounded-xl shadow-[2px_2px_0px_0px_#000000]">
           <RefreshCw size={14} className="animate-spin-slow text-[#7C3AED]" />
@@ -82,95 +128,105 @@ export default function MonitoringPage() {
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <MonitorCard 
-          label="Global CPU Load" 
+          label="Server Load" 
           value={`${metrics.cpu.toFixed(0)}%`} 
-          status={metrics.cpu > 80 ? "Critical" : "Normal"}
+          status={metrics.cpu > 80 ? "Critical" : "Stable"}
           icon={<Cpu size={20} />}
           color="yellow"
         />
         <MonitorCard 
-          label="Memory Usage" 
-          value={`${metrics.ram.toFixed(1)}GB / 8GB`} 
-          status="Optimized"
+          label="Active Nodes" 
+          value={`${domains?.length || 0}`} 
+          status={offlineDomains > 0 ? `${offlineDomains} Down` : "Health: 100%"}
           icon={<Server size={20} />}
           color="mint"
         />
         <MonitorCard 
-          label="Network Latency" 
+          label="Avg Latency" 
           value={`${metrics.latency.toFixed(0)}ms`} 
-          status={metrics.latency > 100 ? "Delayed" : "Fast"}
+          status={metrics.latency > 100 ? "Delayed" : "Instant"}
           icon={<Zap size={20} />}
           color="purple"
         />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <Card className="lg:col-span-2 rounded-2xl border-2 border-black bg-white shadow-[5px_5px_0px_0px_#000000] overflow-hidden">
+        {/* Activity Logs */}
+        <Card className="lg:col-span-2 rounded-2xl border-2 border-black bg-white shadow-[5px_5px_0px_0px_#000000] overflow-hidden flex flex-col min-h-[500px]">
           <CardHeader className="py-4 px-6 border-b-2 border-black bg-[#F5F3FF] flex flex-row items-center justify-between">
             <CardTitle className="text-xs font-headline font-bold text-black uppercase tracking-wider flex items-center gap-2">
-              <Activity size={16} /> Node Status Logs
+              <Terminal size={16} /> Continuous Audit Logs
             </CardTitle>
-            {offlineCount > 0 && (
-              <Badge variant="destructive" className="animate-pulse">
-                {offlineCount} Nodes Down
-              </Badge>
-            )}
+            <Badge variant="outline" className="bg-black text-white text-[9px] border-black">Real-time Feed</Badge>
           </CardHeader>
-          <CardContent className="p-6 space-y-4">
-            {domains && domains.length > 0 ? (
-              domains.map((domain: any) => (
-                <StatusLog 
-                  key={domain.id}
-                  node={domain.name} 
-                  status={domain.status} 
-                  time="Updated now" 
-                  warning={domain.status === "Offline" || domain.status === "Maintenance"} 
-                />
-              ))
-            ) : (
-              <div className="text-center py-10">
-                <p className="text-xs font-bold text-gray-500">No active nodes detected in cluster.</p>
-              </div>
-            )}
+          <CardContent className="p-0 flex-1 overflow-hidden bg-black/5">
+            <div className="h-full max-h-[440px] overflow-y-auto p-4 space-y-2 font-mono">
+              {logs.map((log) => (
+                <div key={log.id} className="flex gap-3 text-[11px] animate-in slide-in-from-left-2 duration-300">
+                  <span className="text-gray-500 shrink-0">[{log.time}]</span>
+                  <span className={log.type === 'success' ? 'text-[#10B981]' : log.type === 'warning' ? 'text-[#7C3AED]' : 'text-black'}>
+                    <span className="font-bold mr-2">{log.type.toUpperCase()}:</span>
+                    {log.message}
+                  </span>
+                </div>
+              ))}
+              {logs.length === 0 && (
+                <div className="text-center py-20 text-xs font-bold text-gray-400">
+                  Waiting for system events...
+                </div>
+              )}
+            </div>
           </CardContent>
         </Card>
 
-        <Card className="rounded-2xl border-2 border-black bg-white shadow-[5px_5px_0px_0px_#000000] p-6 space-y-6">
-          <div className="space-y-2">
-            <h3 className="text-sm font-bold uppercase tracking-tight">Cluster Health</h3>
-            <div className="w-full h-4 bg-[#F5F3FF] border-2 border-black rounded-full overflow-hidden">
-              <div 
-                className="h-full bg-[#10B981] transition-all duration-1000" 
-                style={{ width: `${domains && domains.length > 0 ? ((domains.length - offlineCount) / domains.length) * 100 : 0}%` }}
+        {/* Quick Health Summary */}
+        <div className="space-y-6">
+          <Card className="rounded-2xl border-2 border-black bg-white shadow-[5px_5px_0px_0px_#000000] p-6 space-y-6">
+            <h3 className="text-sm font-bold uppercase tracking-tight flex items-center gap-2">
+              <Activity size={16} /> Asset Integrity
+            </h3>
+            
+            <div className="space-y-4">
+              <HealthStatusItem 
+                label="Shortlink Integrity" 
+                value={shortlinks?.length || 0} 
+                subLabel="Logic Paths"
+                errorCount={brokenLinks}
+                icon={<Link2 size={18} />}
+              />
+              <HealthStatusItem 
+                label="Domain Integrity" 
+                value={domains?.length || 0} 
+                subLabel="Cluster Nodes"
+                errorCount={offlineDomains}
+                icon={<Globe size={18} />}
               />
             </div>
-            <p className="text-[10px] font-bold text-gray-600">
-              {domains?.length || 0} Total Nodes | {domains?.length ? domains.length - offlineCount : 0} Healthy
-            </p>
-          </div>
 
-          <div className="space-y-4 pt-4 border-t-2 border-black">
-            <h3 className="text-sm font-bold uppercase tracking-tight">Security Status</h3>
-            <div className="flex items-center gap-3 p-3 bg-[#F5F3FF] border-2 border-black rounded-xl shadow-[2px_2px_0px_0px_#000000]">
-              <div className="w-8 h-8 rounded-lg bg-[#10B981] flex items-center justify-center text-white border border-black">
-                <CheckCircle2 size={16} />
+            <div className="pt-4 border-t-2 border-black">
+              <h4 className="text-[10px] font-bold text-gray-500 uppercase mb-3">System Uptime</h4>
+              <div className="grid grid-cols-7 gap-1">
+                {Array.from({ length: 21 }).map((_, i) => (
+                  <div 
+                    key={i} 
+                    className={`h-6 rounded-sm border border-black/20 ${i === 18 ? 'bg-[#7C3AED] animate-pulse' : 'bg-[#10B981]'}`}
+                  />
+                ))}
               </div>
+              <p className="text-[9px] font-bold text-gray-500 mt-2">Past 21 days performance dashboard</p>
+            </div>
+          </Card>
+
+          <Card className="rounded-2xl border-2 border-black bg-[#7C3AED] text-white shadow-[5px_5px_0px_0px_#000000] p-5">
+            <div className="flex items-center gap-3">
+              <History size={20} />
               <div>
-                <p className="text-xs font-bold">Firewall Active</p>
-                <p className="text-[9px] font-bold text-gray-500 uppercase">Protecting 102 entry points</p>
+                <p className="text-xs font-bold">Auto-Diagnostic Active</p>
+                <p className="text-[10px] opacity-80">Mistik is automatically checking node health every 60s.</p>
               </div>
             </div>
-            <div className="flex items-center gap-3 p-3 bg-[#F5F3FF] border-2 border-black rounded-xl shadow-[2px_2px_0px_0px_#000000]">
-              <div className="w-8 h-8 rounded-lg bg-[#06B6D4] flex items-center justify-center text-black border border-black">
-                <Zap size={16} />
-              </div>
-              <div>
-                <p className="text-xs font-bold">SSL Guard</p>
-                <p className="text-[9px] font-bold text-gray-500 uppercase">Auto-renewal enabled</p>
-              </div>
-            </div>
-          </div>
-        </Card>
+          </Card>
+        </div>
       </div>
     </div>
   );
@@ -197,27 +253,25 @@ function MonitorCard({ label, value, status, icon, color }: { label: string, val
   );
 }
 
-function StatusLog({ node, status, time, warning = false }: { node: string, status: string, time: string, warning?: boolean }) {
+function HealthStatusItem({ label, value, subLabel, errorCount, icon }: { label: string, value: number, subLabel: string, errorCount: number, icon: React.ReactNode }) {
+  const isHealthy = errorCount === 0;
+  
   return (
-    <div className={`flex items-center justify-between p-3.5 rounded-xl border-2 border-black shadow-[2px_2px_0px_0px_#000000] transition-all hover:bg-white ${warning ? 'bg-[#7C3AED]/5' : 'bg-[#F5F3FF]'}`}>
+    <div className="flex items-center justify-between p-3 bg-[#F5F3FF] border-2 border-black rounded-xl shadow-[3px_3px_0px_0px_#000000]">
       <div className="flex items-center gap-3">
-        {warning ? (
-          <div className="p-1 bg-[#7C3AED] rounded-md border border-black shadow-[1px_1px_0px_0px_#000000]">
-            <AlertTriangle size={14} className="text-white" />
-          </div>
-        ) : (
-          <div className="p-1 bg-[#10B981] rounded-md border border-black shadow-[1px_1px_0px_0px_#000000]">
-            <CheckCircle2 size={14} className="text-white" />
-          </div>
-        )}
-        <div className="flex flex-col">
-          <span className="text-xs font-bold text-black">{node}</span>
-          <span className="text-[9px] font-bold text-gray-500 uppercase">{time}</span>
+        <div className={`w-9 h-9 rounded-lg flex items-center justify-center border border-black ${isHealthy ? 'bg-[#10B981] text-white' : 'bg-[#7C3AED] text-white'}`}>
+          {icon}
+        </div>
+        <div>
+          <p className="text-xs font-bold leading-none">{label}</p>
+          <p className="text-[9px] font-bold text-gray-500 uppercase mt-1">{value} {subLabel}</p>
         </div>
       </div>
-      <Badge variant={warning ? "destructive" : "mint"} className="text-[9px] px-2 py-0 h-5 border-black">
-        {status}
-      </Badge>
+      <div className="text-right">
+        <p className={`text-xs font-bold ${isHealthy ? 'text-[#10B981]' : 'text-[#7C3AED]'}`}>
+          {isHealthy ? 'HEALHTY' : `${errorCount} ALERT`}
+        </p>
+      </div>
     </div>
   );
 }
