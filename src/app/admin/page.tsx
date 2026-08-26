@@ -1,91 +1,176 @@
+
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useMemo } from "react";
 import { 
   Users, 
   ArrowRightLeft, 
   ShieldCheck, 
   Activity,
   Server,
-  AlertTriangle
+  Link2,
+  Clock,
+  UserPlus
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { useCollection, useFirestore } from "@/firebase";
+import { collection, query, orderBy, limit } from "firebase/firestore";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export default function AdminDashboard() {
-  const [totalTraffic, setTotalTraffic] = useState(15420);
-  const [activeUsers, setActiveUsers] = useState(842);
+  const db = useFirestore();
 
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setTotalTraffic(prev => prev + Math.floor(Math.random() * 5));
-      setActiveUsers(prev => prev + Math.floor(Math.random() * 3 - 1));
-    }, 3000);
-    return () => clearInterval(interval);
-  }, []);
+  // Fetch real global data
+  const { data: allUsers, loading: usersLoading } = useCollection(
+    db ? collection(db, "users") : null
+  );
+  const { data: allLinks, loading: linksLoading } = useCollection(
+    db ? collection(db, "shortlinks") : null
+  );
+  const { data: allDomains, loading: domainsLoading } = useCollection(
+    db ? collection(db, "domains") : null
+  );
+
+  // Stats calculation
+  const stats = useMemo(() => {
+    const totalClicks = allLinks?.reduce((acc, curr: any) => acc + (curr.clicks || 0), 0) || 0;
+    const userCount = allUsers?.length || 0;
+    
+    const healthyCount = allDomains?.filter((d: any) => d.status === "Active").length || 0;
+    const totalDomains = allDomains?.length || 0;
+    const healthScore = totalDomains > 0 ? Math.round((healthyCount / totalDomains) * 100) : 100;
+
+    return {
+      totalTraffic: totalClicks,
+      platformUsers: userCount,
+      systemHealth: healthScore
+    };
+  }, [allLinks, allUsers, allDomains]);
+
+  // Activity logs (real-time recent items)
+  const recentActivity = useMemo(() => {
+    const activities: any[] = [];
+    
+    if (allUsers) {
+      allUsers.slice(0, 3).forEach((u: any) => {
+        activities.push({
+          type: 'user',
+          title: 'New User Registered',
+          desc: `${u.displayName || u.email} joined the platform.`,
+          date: u.createdAt?.toDate ? u.createdAt.toDate() : new Date(),
+          icon: <UserPlus size={14} />
+        });
+      });
+    }
+
+    if (allLinks) {
+      allLinks.slice(0, 3).forEach((l: any) => {
+        activities.push({
+          type: 'link',
+          title: 'New Shortlink Created',
+          desc: `Alias "${l.alias}" created for path ${l.path}.`,
+          date: l.createdAt?.toDate ? l.createdAt.toDate() : new Date(),
+          icon: <Link2 size={14} />
+        });
+      });
+    }
+
+    return activities.sort((a, b) => b.date - a.date).slice(0, 5);
+  }, [allUsers, allLinks]);
+
+  if (usersLoading || linksLoading || domainsLoading) {
+    return (
+      <div className="space-y-8 p-6">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <Skeleton className="h-32 rounded-2xl" />
+          <Skeleton className="h-32 rounded-2xl" />
+          <Skeleton className="h-32 rounded-2xl" />
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <Skeleton className="h-64 rounded-2xl" />
+          <Skeleton className="h-64 rounded-2xl" />
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-8 animate-in fade-in duration-500">
+      {/* Metrics Row */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <ResourceCard 
-          label="Total Global Traffic" 
-          value={totalTraffic.toLocaleString()} 
+          label="Global Network Traffic" 
+          value={stats.totalTraffic.toLocaleString()} 
           progress={75}
           icon={<ArrowRightLeft size={20} className="text-black" />}
           accentColor="cyan"
         />
         <ResourceCard 
-          label="Platform Users" 
-          value={activeUsers.toLocaleString()} 
+          label="Total Registered Users" 
+          value={stats.platformUsers.toLocaleString()} 
           progress={62}
           icon={<Users size={20} className="text-black" />}
           accentColor="purple"
         />
         <ResourceCard 
-          label="System Health" 
-          value="99.98%" 
-          progress={99}
+          label="Node Cluster Health" 
+          value={`${stats.systemHealth}%`} 
+          progress={stats.systemHealth}
           icon={<ShieldCheck size={20} className="text-black" />}
           accentColor="mint"
         />
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {/* Services Status */}
         <Card className="bg-white border-2 border-black rounded-2xl shadow-[5px_5px_0px_0px_#000000] overflow-hidden">
           <CardHeader className="py-4 px-6 border-b-2 border-black bg-[#F5F3FF]">
             <CardTitle className="text-xs font-bold text-black uppercase tracking-wider flex items-center gap-2">
-              <Server size={16} /> Services Status
+              <Server size={16} /> Cluster Nodes Status
             </CardTitle>
           </CardHeader>
           <CardContent className="p-6 space-y-4">
-            <HealthItem label="Redirection API" status="online" latency="8ms" />
-            <HealthItem label="Domain Validator" status="online" latency="12ms" />
-            <HealthItem label="Analytics Engine" status="online" latency="45ms" />
-            <HealthItem label="Authentication Service" status="online" latency="15ms" />
+            <HealthItem 
+              label="Active Domains" 
+              status={allDomains?.filter((d: any) => d.status === "Active").length || 0} 
+              type="success" 
+            />
+            <HealthItem 
+              label="Offline Domains" 
+              status={allDomains?.filter((d: any) => d.status === "Offline").length || 0} 
+              type="warning" 
+            />
+            <HealthItem 
+              label="Total Rotations" 
+              status={allLinks?.length || 0} 
+              type="info" 
+            />
           </CardContent>
         </Card>
 
+        {/* System Activity Logs */}
         <Card className="bg-white border-2 border-black rounded-2xl shadow-[5px_5px_0px_0px_#000000] overflow-hidden">
           <CardHeader className="py-4 px-6 border-b-2 border-black bg-[#F5F3FF]">
             <CardTitle className="text-xs font-bold text-black uppercase tracking-wider flex items-center gap-2">
-              <Activity size={16} /> Security Logs
+              <Activity size={16} /> Real-time System Activity
             </CardTitle>
           </CardHeader>
           <CardContent className="p-6 space-y-3">
-            <LogItem 
-              type="info"
-              title="Database Sync"
-              desc="4,200 new blacklisted domains synchronized."
-            />
-            <LogItem 
-              type="warning"
-              title="Traffic Spike"
-              desc="I/O operations increased by 15% in the last hour."
-            />
-            <LogItem 
-              type="error"
-              title="SSL Expiry"
-              desc="Gateway-02 SSL certificate requires immediate renewal."
-            />
+            {recentActivity.length > 0 ? (
+              recentActivity.map((log, idx) => (
+                <LogItem 
+                  key={idx}
+                  type={log.type === 'user' ? 'info' : 'warning'}
+                  title={log.title}
+                  desc={log.desc}
+                  icon={log.icon}
+                />
+              ))
+            ) : (
+              <div className="py-10 text-center text-xs font-bold text-gray-500 uppercase">
+                No recent activity detected.
+              </div>
+            )}
           </CardContent>
         </Card>
       </div>
@@ -120,7 +205,7 @@ function ResourceCard({
         </div>
         <span className="text-2xl font-headline font-bold leading-none">{value}</span>
       </div>
-      <p className="text-xs font-bold tracking-tight mb-2.5">{label}</p>
+      <p className="text-xs font-bold tracking-tight mb-2.5 uppercase">{label}</p>
       <div className="w-full bg-white border-2 border-black rounded-full h-3 p-0.5 shadow-[2px_2px_0px_0px_#000000] overflow-hidden">
         <div className="bg-black h-full rounded-full transition-all duration-500" style={{ width: `${progress}%` }} />
       </div>
@@ -128,34 +213,42 @@ function ResourceCard({
   );
 }
 
-function HealthItem({ label, status, latency }: { label: string, status: string, latency: string }) {
+function HealthItem({ label, status, type }: { label: string, status: number, type: 'success' | 'warning' | 'info' }) {
+  const colorMap = {
+    success: 'bg-[#10B981]',
+    warning: 'bg-[#7C3AED]',
+    info: 'bg-[#06B6D4]'
+  };
+
   return (
     <div className="flex items-center justify-between p-3 rounded-xl border-2 border-black bg-[#F5F3FF] shadow-[2px_2px_0px_0px_#000000]">
       <div className="flex items-center gap-2.5">
-        <div className="w-2.5 h-2.5 rounded-full bg-[#10B981] border border-black" />
-        <span className="text-xs font-bold text-black">{label}</span>
+        <div className={`w-2.5 h-2.5 rounded-full ${colorMap[type]} border border-black`} />
+        <span className="text-xs font-bold text-black uppercase tracking-tight">{label}</span>
       </div>
       <div className="flex items-center gap-3">
-        <span className="text-[10px] text-gray-500 font-bold uppercase">{latency}</span>
-        <span className="text-[10px] font-bold bg-[#10B981] border-2 border-black px-2 py-0.5 rounded text-white uppercase tracking-tighter">{status}</span>
+        <span className="text-sm font-bold bg-white border-2 border-black px-3 py-0.5 rounded shadow-[1px_1px_0px_0px_#000000] text-black">
+          {status}
+        </span>
       </div>
     </div>
   );
 }
 
-function LogItem({ title, desc, type }: { title: string, desc: string, type: 'error' | 'warning' | 'info' }) {
+function LogItem({ title, desc, type, icon }: { title: string, desc: string, type: 'warning' | 'info', icon: React.ReactNode }) {
   const colors = {
-    error: 'bg-[#7C3AED] text-white',
-    warning: 'bg-[#06B6D4] text-black',
-    info: 'bg-[#8B5CF6] text-white',
+    warning: 'bg-[#7C3AED] text-white',
+    info: 'bg-[#06B6D4] text-black',
   };
   
   return (
     <div className={`p-3 rounded-xl border-2 border-black ${colors[type]} flex gap-3 shadow-[3px_3px_0px_0px_#000000]`}>
-      <AlertTriangle size={16} className="shrink-0 mt-0.5" />
+      <div className="shrink-0 mt-0.5 w-6 h-6 rounded-lg bg-white/20 flex items-center justify-center">
+        {icon}
+      </div>
       <div>
         <h5 className="text-[11px] font-bold leading-none mb-1 uppercase tracking-tight">{title}</h5>
-        <p className="text-[10px] font-medium opacity-90 leading-tight">{desc}</p>
+        <p className="text-[10px] font-bold opacity-90 leading-tight">{desc}</p>
       </div>
     </div>
   );
