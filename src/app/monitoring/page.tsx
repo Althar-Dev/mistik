@@ -8,9 +8,11 @@ import {
   Activity,
   Link2,
   Globe,
-  ArrowRightLeft
+  ArrowRightLeft,
+  CheckCircle2,
+  XCircle
 } from "lucide-react";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useCollection, useUser, useFirestore } from "@/firebase";
 import { collection, query, where } from "firebase/firestore";
@@ -129,11 +131,7 @@ export default function MonitoringPage() {
 
       <div className="grid grid-cols-1 gap-6">
         <Card className="rounded-2xl border-2 border-black bg-white shadow-[5px_5px_0px_0px_#000000] p-6 space-y-6">
-          <h3 className="text-sm font-bold uppercase tracking-tight flex items-center gap-2">
-            <Activity size={16} /> Kesehatan Infrastruktur
-          </h3>
-          
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-2 gap-4">
             <HealthStatusItem 
               label="Jalur Rotasi" 
               value={shortlinks?.length || 0} 
@@ -152,18 +150,45 @@ export default function MonitoringPage() {
 
           <div className="pt-4 border-t-2 border-black">
             <h4 className="text-[10px] font-bold text-gray-500 uppercase mb-3">Target Reliability Map</h4>
-            <div className="grid grid-cols-7 sm:grid-cols-14 md:grid-cols-21 gap-1">
-              {Array.from({ length: 21 }).map((_, i) => {
-                const isBlocked = i < (targetStats.blocked / (targetStats.total || 1)) * 21;
-                return (
-                  <div 
-                    key={i} 
-                    className={`h-6 rounded-sm border border-black/20 ${targetStats.total > 0 && isBlocked ? 'bg-[#7C3AED]' : 'bg-[#10B981]'}`}
-                  />
-                );
-              })}
+            <div className="space-y-2 max-h-[400px] overflow-y-auto pr-2">
+              {shortlinks && shortlinks.length > 0 ? (
+                shortlinks.map((link: any) => {
+                  const linkTargets = link.targets || [link.target];
+                  return (
+                    <div key={link.id} className="p-3 bg-[#F5F3FF] border-2 border-black rounded-xl flex flex-col gap-2">
+                       <div className="flex items-center justify-between">
+                         <div className="flex items-center gap-2">
+                           <Link2 size={14} className="text-black" />
+                           <span className="text-xs font-bold">{link.alias}</span>
+                         </div>
+                         <span className="text-[9px] font-bold bg-white border border-black px-1.5 rounded">{link.path}</span>
+                       </div>
+                       <div className="flex flex-wrap gap-2">
+                         {linkTargets.map((target: string, idx: number) => {
+                           let domain = '';
+                           try { domain = new URL(target).hostname.toLowerCase(); }
+                           catch { domain = target.toLowerCase(); }
+                           const isBlocked = blocklist.includes(domain);
+                           return (
+                             <div key={idx} className={`flex items-center gap-1.5 px-2 py-0.5 rounded-full border border-black text-[9px] font-bold ${isBlocked ? 'bg-[#7C3AED] text-white' : 'bg-[#10B981] text-white'}`}>
+                               {isBlocked ? <XCircle size={10} /> : <CheckCircle2 size={10} />}
+                               {domain}
+                             </div>
+                           )
+                         })}
+                       </div>
+                    </div>
+                  )
+                })
+              ) : (
+                <div className="text-center py-8 bg-[#F5F3FF] border-2 border-dashed border-black/20 rounded-xl">
+                  <p className="text-[10px] font-bold text-gray-500">Belum ada data monitoring shortlink.</p>
+                </div>
+              )}
             </div>
-            <p className="text-[9px] font-bold text-gray-500 mt-2">Status Saat Ini: {targetStats.blocked > 0 ? 'Beberapa Target Terblokir' : 'Semua Target Aman'}</p>
+            <p className="text-[9px] font-bold text-gray-500 mt-4 uppercase tracking-wider">
+              Status Keseluruhan: {targetStats.blocked > 0 ? 'Perlu Perhatian Segera' : 'Infrastruktur Aman'}
+            </p>
           </div>
         </Card>
       </div>
