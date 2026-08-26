@@ -34,6 +34,7 @@ export default function AdminBotPage() {
   const db = useFirestore();
   const { toast } = useToast();
   const [loading, setLoading] = useState(false);
+  const [testLoading, setTestLoading] = useState(false);
   const [localSettings, setLocalSettings] = useState<BotSettings | null>(null);
 
   const settingsRef = React.useMemo(() => (db ? doc(db, "settings", "bot") : null), [db]);
@@ -74,6 +75,49 @@ export default function AdminBotPage() {
         errorEmitter.emit("permission-error", permissionError);
       })
       .finally(() => setLoading(false));
+  };
+
+  const handleTestNotification = async () => {
+    if (!localSettings?.telegramToken || !localSettings?.adminChatId) {
+      toast({
+        variant: "destructive",
+        title: "Konfigurasi Belum Lengkap",
+        description: "Harap masukkan Token Bot dan Chat ID terlebih dahulu.",
+      });
+      return;
+    }
+
+    setTestLoading(true);
+    try {
+      const response = await fetch(`https://api.telegram.org/bot${localSettings.telegramToken}/sendMessage`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          chat_id: localSettings.adminChatId,
+          text: "🔔 *Mistik System Test*\n\nIntegrasi Telegram Bot berhasil! Anda akan menerima notifikasi sistem di sini.",
+          parse_mode: 'Markdown'
+        })
+      });
+
+      const result = await response.json();
+
+      if (result.ok) {
+        toast({
+          title: "Test Berhasil",
+          description: "Notifikasi percobaan telah dikirim ke Telegram Anda.",
+        });
+      } else {
+        throw new Error(result.description || "Gagal mengirim pesan");
+      }
+    } catch (err: any) {
+      toast({
+        variant: "destructive",
+        title: "Test Gagal",
+        description: err.message || "Pastikan Token dan Chat ID Anda valid.",
+      });
+    } finally {
+      setTestLoading(false);
+    }
   };
 
   if (fetchLoading || !localSettings) {
@@ -193,8 +237,14 @@ export default function AdminBotPage() {
 
             <div className="flex items-center justify-center p-4 border-2 border-dashed border-black/20 rounded-xl">
               <div className="text-center">
-                <Button variant="ghost" className="text-[10px] font-bold uppercase h-8 hover:bg-[#F5F3FF]">
-                  <Send size={12} className="mr-2" /> Test Notification
+                <Button 
+                  disabled={testLoading}
+                  onClick={handleTestNotification}
+                  variant="ghost" 
+                  className="text-[10px] font-bold uppercase h-8 hover:bg-[#F5F3FF]"
+                >
+                  {testLoading ? <Loader2 className="animate-spin mr-2" size={12} /> : <Send size={12} className="mr-2" />}
+                  Test Notification
                 </Button>
               </div>
             </div>
