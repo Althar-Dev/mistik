@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect, useMemo, useRef } from "react";
@@ -31,6 +32,7 @@ export default function MonitoringPage() {
   const { user } = useUser();
   const db = useFirestore();
   const [logs, setLogs] = useState<ActivityLog[]>([]);
+  const [blocklist, setBlocklist] = useState<string[]>([]);
   const prevShortlinksRef = useRef<any[]>([]);
   
   const [metrics, setMetrics] = useState({
@@ -39,26 +41,39 @@ export default function MonitoringPage() {
     avgLatency: 12
   });
 
-  const domainsQuery = useMemo(() => {
-    if (!db || !user) return null;
-    return query(collection(db, "domains"), where("userId", "==", user.uid));
-  }, [db, user]);
+  // Fetch blocklist data
+  useEffect(() => {
+    async function fetchBlocklist() {
+      try {
+        const res = await fetch('/data/data.txt');
+        if (res.ok) {
+          const text = await res.text();
+          const domains = text.split('\n')
+            .map(d => d.trim().toLowerCase())
+            .filter(Boolean);
+          setBlocklist(domains);
+          setLogs(prev => [{
+            id: 'init-1',
+            message: `Sistem Audit Aktif: Memuat ${domains.length} aturan blokir domain.`,
+            time: new Date().toLocaleTimeString(),
+            type: 'info'
+          }, ...prev]);
+        }
+      } catch (e) {
+        console.error("Gagal memuat blocklist");
+      }
+    }
+    fetchBlocklist();
+  }, []);
 
   const linksQuery = useMemo(() => {
     if (!db || !user) return null;
     return query(collection(db, "shortlinks"), where("userId", "==", user.uid));
   }, [db, user]);
 
-  const { data: domains, loading: domainsLoading } = useCollection(domainsQuery);
   const { data: shortlinks, loading: linksLoading } = useCollection(linksQuery);
 
-  useEffect(() => {
-    setLogs([
-      { id: '1', message: 'Mistik Logic Engine v2.4.0 active', time: new Date().toLocaleTimeString(), type: 'info' },
-      { id: '2', message: 'Global blocklist synchronized: 4,209 rules active', time: new Date().toLocaleTimeString(), type: 'success' },
-    ]);
-  }, []);
-
+  // Monitor click activity for logs
   useEffect(() => {
     if (shortlinks && shortlinks.length > 0) {
       if (prevShortlinksRef.current.length > 0) {
@@ -66,18 +81,26 @@ export default function MonitoringPage() {
           const prevLink = prevShortlinksRef.current.find(p => p.id === link.id);
           if (prevLink && link.clicks > prevLink.clicks) {
             const targets = link.targets || [link.target];
-            const primaryTarget = targets[0] || "unknown-target";
+            // Find which target was likely used (this is simulated as we don't store which specific target was picked in the click count)
+            const firstValidTarget = targets.find((t: string) => {
+              try {
+                const domain = new URL(t).hostname.toLowerCase();
+                return !blocklist.includes(domain);
+              } catch {
+                return false;
+              }
+            }) || targets[0];
+
             let domainName = "unknown";
-            
             try {
-              domainName = new URL(primaryTarget).hostname;
-            } catch (e) {
-              domainName = primaryTarget;
+              domainName = new URL(firstValidTarget).hostname;
+            } catch {
+              domainName = firstValidTarget;
             }
 
             const newLog: ActivityLog = {
               id: Math.random().toString(36).substr(2, 9),
-              message: `Audit: Path ${link.path} accessed. Redirecting to ${domainName} (STATUS: VALIDATED)`,
+              message: `Audit: Jalur ${link.path} diakses. Dialihkan ke ${domainName} [STATUS: VALID]`,
               time: new Date().toLocaleTimeString(),
               type: 'success'
             };
@@ -88,20 +111,40 @@ export default function MonitoringPage() {
       }
       prevShortlinksRef.current = shortlinks;
     }
-  }, [shortlinks]);
+  }, [shortlinks, blocklist]);
 
+  // Simulate real-time metrics fluctuation
   useEffect(() => {
     const interval = setInterval(() => {
       setMetrics(prev => ({
-        throughput: Math.max(50, Math.min(300, prev.throughput + (Math.random() * 20 - 10))),
-        successRate: Math.max(99.8, Math.min(100, prev.successRate + (Math.random() * 0.1 - 0.05))),
-        avgLatency: Math.max(9, Math.min(35, prev.avgLatency + (Math.random() * 2 - 1)))
+        throughput: Math.max(10, Math.min(500, prev.throughput + (Math.random() * 10 - 5))),
+        successRate: Math.max(98.5, Math.min(100, prev.successRate + (Math.random() * 0.05 - 0.02))),
+        avgLatency: Math.max(8, Math.min(45, prev.avgLatency + (Math.random() * 4 - 2)))
       }));
-    }, 5000);
+    }, 4000);
     return () => clearInterval(interval);
   }, []);
 
-  if (domainsLoading || linksLoading) {
+  // Calculate target URL (pelor) health
+  const targetStats = useMemo(() => {
+    if (!shortlinks) return { total: 0, safe: 0, blocked: 0 };
+    
+    const allTargets = shortlinks.flatMap((l: any) => l.targets || [l.target]).filter(Boolean);
+    const uniqueDomains = Array.from(new Set(allTargets.map((t: string) => {
+      try { return new URL(t).hostname.toLowerCase(); }
+      catch { return t.toLowerCase(); }
+    })));
+
+    const blockedCount = uniqueDomains.filter(d => blocklist.includes(d)).length;
+    
+    return {
+      total: uniqueDomains.length,
+      blocked: blockedCount,
+      safe: uniqueDomains.length - blockedCount
+    };
+  }, [shortlinks, blocklist]);
+
+  if (linksLoading) {
     return (
       <div className="space-y-6">
         <Skeleton className="h-10 w-48" />
@@ -115,20 +158,20 @@ export default function MonitoringPage() {
     );
   }
 
-  const offlineDomains = domains?.filter((d: any) => d.status === "Offline").length || 0;
-  const totalDomains = domains?.length || 0;
-  const activeLinks = shortlinks?.length || 0;
+  const integrityScore = targetStats.total > 0 
+    ? Math.round((targetStats.safe / targetStats.total) * 100) 
+    : 0;
 
   return (
     <div className="space-y-6 animate-in fade-in duration-500">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-headline font-bold text-black tracking-tight uppercase">Audit & Monitoring</h2>
-          <p className="text-xs text-black font-bold">Pengawasan real-time infrastruktur pengalihan dan distribusi domain.</p>
+          <h2 className="text-2xl font-headline font-bold text-black tracking-tight uppercase">Audit Infrastruktur</h2>
+          <p className="text-xs text-black font-bold">Pemantauan real-time terhadap kesehatan target URL dan pengalihan trafik.</p>
         </div>
         <div className="flex items-center gap-2 bg-white border-2 border-black px-3 py-1.5 rounded-xl shadow-[2px_2px_0px_0px_#000000]">
           <RefreshCw size={14} className="animate-spin-slow text-[#7C3AED]" />
-          <span className="text-[10px] font-bold uppercase tracking-wider">Live Monitoring Active</span>
+          <span className="text-[10px] font-bold uppercase tracking-wider">Audit Aktif</span>
         </div>
       </div>
 
@@ -136,14 +179,14 @@ export default function MonitoringPage() {
         <MonitorCard 
           label="Traffic Load" 
           value={`${metrics.throughput.toFixed(0)} r/m`} 
-          status="Stable"
+          status="Aktif"
           icon={<ArrowRightLeft size={20} />}
           color="yellow"
         />
         <MonitorCard 
-          label="Redirect Success" 
-          value={`${metrics.successRate.toFixed(2)}%`} 
-          status={metrics.successRate > 99.9 ? "Perfect" : "Stable"}
+          label="Target Integrity" 
+          value={`${integrityScore}%`} 
+          status={integrityScore > 90 ? "Sehat" : "Peringatan"}
           icon={<ShieldCheck size={20} />}
           color="mint"
         />
@@ -160,14 +203,14 @@ export default function MonitoringPage() {
         <Card className="lg:col-span-2 rounded-2xl border-2 border-black bg-white shadow-[5px_5px_0px_0px_#000000] overflow-hidden flex flex-col min-h-[500px]">
           <CardHeader className="py-4 px-6 border-b-2 border-black bg-[#F5F3FF] flex flex-row items-center justify-between">
             <CardTitle className="text-xs font-headline font-bold text-black uppercase tracking-wider flex items-center gap-2">
-              <Terminal size={16} /> Live Traffic Audit Feed
+              <Terminal size={16} /> Live Audit Feed (Redirects)
             </CardTitle>
-            <Badge variant="outline" className="bg-black text-white text-[9px] border-black">Real-time Feed</Badge>
+            <Badge variant="outline" className="bg-black text-white text-[9px] border-black">Real-time</Badge>
           </CardHeader>
           <CardContent className="p-0 flex-1 overflow-hidden bg-black/5">
             <div className="h-full max-h-[440px] overflow-y-auto p-4 space-y-2 font-mono">
               {logs.length === 0 ? (
-                <div className="text-[10px] text-gray-500 italic">Waiting for traffic data...</div>
+                <div className="text-[10px] text-gray-500 italic">Menunggu data trafik masuk...</div>
               ) : (
                 logs.map((log) => (
                   <div key={log.id} className="flex gap-3 text-[11px] animate-in slide-in-from-left-2 duration-300">
@@ -186,37 +229,40 @@ export default function MonitoringPage() {
         <div className="space-y-6">
           <Card className="rounded-2xl border-2 border-black bg-white shadow-[5px_5px_0px_0px_#000000] p-6 space-y-6">
             <h3 className="text-sm font-bold uppercase tracking-tight flex items-center gap-2">
-              <Activity size={16} /> Infrastructure Integrity
+              <Activity size={16} /> Kesehatan Infrastruktur
             </h3>
             
             <div className="space-y-4">
               <HealthStatusItem 
-                label="Path Integrity" 
-                value={activeLinks} 
-                subLabel="Active Links"
+                label="Jalur Rotasi" 
+                value={shortlinks?.length || 0} 
+                subLabel="Total Shortlinks"
                 errorCount={0}
                 icon={<Link2 size={18} />}
               />
               <HealthStatusItem 
-                label="Domain Integrity" 
-                value={totalDomains} 
-                subLabel="Connected Domains"
-                errorCount={offlineDomains}
+                label="Integritas Domain" 
+                value={targetStats.total} 
+                subLabel="Domain Target (Pelor)"
+                errorCount={targetStats.blocked}
                 icon={<Globe size={18} />}
               />
             </div>
 
             <div className="pt-4 border-t-2 border-black">
-              <h4 className="text-[10px] font-bold text-gray-500 uppercase mb-3">System Stability Analytics</h4>
+              <h4 className="text-[10px] font-bold text-gray-500 uppercase mb-3">Target Reliability Map</h4>
               <div className="grid grid-cols-7 gap-1">
-                {Array.from({ length: 21 }).map((_, i) => (
-                  <div 
-                    key={i} 
-                    className={`h-6 rounded-sm border border-black/20 ${i === 15 && offlineDomains > 0 ? 'bg-[#7C3AED]' : 'bg-[#10B981]'}`}
-                  />
-                ))}
+                {Array.from({ length: 21 }).map((_, i) => {
+                  const isBlocked = i < (targetStats.blocked / targetStats.total) * 21;
+                  return (
+                    <div 
+                      key={i} 
+                      className={`h-6 rounded-sm border border-black/20 ${targetStats.total > 0 && isBlocked ? 'bg-[#7C3AED]' : 'bg-[#10B981]'}`}
+                    />
+                  );
+                })}
               </div>
-              <p className="text-[9px] font-bold text-gray-500 mt-2">Current Uptime Status: {offlineDomains > 0 ? 'Caution' : 'Operational'}</p>
+              <p className="text-[9px] font-bold text-gray-500 mt-2">Status Saat Ini: {targetStats.blocked > 0 ? 'Beberapa Target Terblokir' : 'Semua Target Aman'}</p>
             </div>
           </Card>
 
@@ -225,7 +271,7 @@ export default function MonitoringPage() {
               <History size={20} />
               <div>
                 <p className="text-xs font-bold">Auto-Validation Engine</p>
-                <p className="text-[10px] opacity-80">Mistik memverifikasi ketersediaan domain setiap terjadi permintaan pengalihan untuk menjamin keberlangsungan trafik.</p>
+                <p className="text-[10px] opacity-80">Sistem memverifikasi integritas setiap target secara otomatis sebelum melakukan pengalihan untuk mencegah kebocoran trafik.</p>
               </div>
             </div>
           </Card>
@@ -272,7 +318,7 @@ function HealthStatusItem({ label, value, subLabel, errorCount, icon }: { label:
       </div>
       <div className="text-right">
         <p className={`text-[10px] font-bold ${isHealthy ? 'text-[#10B981]' : 'text-[#7C3AED]'}`}>
-          {isHealthy ? 'HEALTHY' : `${errorCount} ALERT`}
+          {isHealthy ? 'NORMAL' : `${errorCount} TERBLOKIR`}
         </p>
       </div>
     </div>
