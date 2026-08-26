@@ -1,16 +1,12 @@
-
 "use client";
 
-import { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
 import {
   Search,
   MoreVertical,
   ExternalLink,
   Copy,
   Trash2,
-  Filter,
-  Loader2
+  Filter
 } from "lucide-react";
 import { useUser } from "@/firebase";
 import { Button } from "@/components/ui/button";
@@ -31,98 +27,71 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { SidebarContent } from "@/components/dash-sidebar";
-import { DashHeader } from "@/components/dash-header";
 
 export default function ShortlinksPage() {
-  const { user, loading } = useUser();
-  const router = useRouter();
-
-  useEffect(() => {
-    if (!loading && !user) {
-      router.push("/login");
-    }
-  }, [user, loading, router]);
-
-  if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-[#F5F3FF]">
-        <Loader2 className="animate-spin text-[#7C3AED]" size={40} />
-      </div>
-    );
-  }
+  const { user } = useUser();
 
   if (!user) return null;
 
   return (
-    <div className="flex min-h-screen bg-[#F5F3FF] text-black font-body">
-      <aside className="hidden lg:flex w-64 flex-col border-r-2 border-black bg-[#F5F3FF] z-20">
-        <SidebarContent />
-      </aside>
-
-      <main className="flex-1 flex flex-col h-screen overflow-hidden">
-        <DashHeader />
-
-        <div className="flex-1 p-4 md:p-6 space-y-4 md:space-y-6 overflow-auto bg-[#F5F3FF]">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
-              <h2 className="text-2xl font-headline font-bold text-black tracking-tight">Shortlinks</h2>
-              <p className="text-xs text-black font-bold">Manage and monitor your logic rotation paths.</p>
-            </div>
-            <div className="flex items-center gap-2">
-              <div className="relative w-full sm:w-64">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-black" size={14} />
-                <Input
-                  placeholder="Search alias or target..."
-                  className="pl-9 h-9 text-xs bg-white border-2 border-black focus:shadow-[4px_4px_0px_0px_#000000]"
-                />
-              </div>
-              <Button variant="outline" size="sm" className="h-9 px-3 text-xs font-bold border-2 border-black bg-white shadow-[2px_2px_0px_0px_#000000]">
-                <Filter size={14} className="mr-1.5" /> Filter
-              </Button>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
-            <QuickStat label="Total Links" value="1,284" accentColor="yellow" />
-            <QuickStat label="Active Clicks" value="892.4k" accentColor="mint" />
-            <QuickStat label="Broken Paths" value="2" accentColor="coral" />
-            <QuickStat label="Today's Growth" value="+12" accentColor="purple" />
-          </div>
-
-          <Card className="rounded-2xl border-2 border-black bg-white shadow-[5px_5px_0px_0px_#000000] overflow-hidden">
-            <CardContent className="p-0">
-              <Table>
-                <TableHeader>
-                  <TableRow className="hover:bg-transparent border-b-2 border-black bg-[#F5F3FF]">
-                    <TableHead className="text-xs font-bold text-black py-3 pl-5">Alias / Path</TableHead>
-                    <TableHead className="text-xs font-bold text-black py-3">Target URL</TableHead>
-                    <TableHead className="text-xs font-bold text-black py-3 hidden sm:table-cell">Status</TableHead>
-                    <TableHead className="text-xs font-bold text-black py-3">Clicks</TableHead>
-                    <TableHead className="w-12 pr-4"></TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  <LinkRow
-                    alias="promo-summer"
-                    path="/s/summer24"
-                    target="https://campaign.brand.com/v2/landing"
-                    clicks="142.8k"
-                    status="Active"
-                  />
-                  <LinkRow
-                    alias="doc-latest"
-                    path="/s/docs"
-                    target="https://docs.mistic.dev/v2/api"
-                    clicks="12.4k"
-                    status="Active"
-                  />
-                </TableBody>
-              </Table>
-            </CardContent>
-          </Card>
+    <div className="space-y-4 md:space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 className="text-2xl font-headline font-bold text-black tracking-tight">Shortlinks</h2>
+          <p className="text-xs text-black font-bold">Manage and monitor your logic rotation paths.</p>
         </div>
-      </main>
+        <div className="flex items-center gap-2">
+          <div className="relative w-full sm:w-64">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-black" size={14} />
+            <Input
+              placeholder="Search alias or target..."
+              className="pl-9 h-9 text-xs bg-white border-2 border-black focus:shadow-[4px_4px_0px_0px_#000000]"
+            />
+          </div>
+          <Button variant="outline" size="sm" className="h-9 px-3 text-xs font-bold border-2 border-black bg-white shadow-[2px_2px_0px_0px_#000000]">
+            <Filter size={14} className="mr-1.5" /> Filter
+          </Button>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
+        <QuickStat label="Total Links" value="1,284" accentColor="yellow" />
+        <QuickStat label="Active Clicks" value="892.4k" accentColor="mint" />
+        <QuickStat label="Broken Paths" value="2" accentColor="coral" />
+        <QuickStat label="Today's Growth" value="+12" accentColor="purple" />
+      </div>
+
+      <Card className="rounded-2xl border-2 border-black bg-white shadow-[5px_5px_0px_0px_#000000] overflow-hidden">
+        <CardContent className="p-0">
+          <Table>
+            <TableHeader>
+              <TableRow className="hover:bg-transparent border-b-2 border-black bg-[#F5F3FF]">
+                <TableHead className="text-xs font-bold text-black py-3 pl-5">Alias / Path</TableHead>
+                <TableHead className="text-xs font-bold text-black py-3">Target URL</TableHead>
+                <TableHead className="text-xs font-bold text-black py-3 hidden sm:table-cell">Status</TableHead>
+                <TableHead className="text-xs font-bold text-black py-3">Clicks</TableHead>
+                <TableHead className="w-12 pr-4"></TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              <LinkRow
+                alias="promo-summer"
+                path="/s/summer24"
+                target="https://campaign.brand.com/v2/landing"
+                clicks="142.8k"
+                status="Active"
+              />
+              <LinkRow
+                alias="doc-latest"
+                path="/s/docs"
+                target="https://docs.mistic.dev/v2/api"
+                clicks="12.4k"
+                status="Active"
+              />
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
     </div>
   );
 }

@@ -1,109 +1,76 @@
-
 "use client";
 
-import { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
 import {
   CreditCard,
   Check,
-  Zap,
-  Loader2,
-  Package,
   ArrowRight
 } from "lucide-react";
 import { useUser } from "@/firebase";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle, CardContent, CardFooter } from "@/components/ui/card";
-import { SidebarContent } from "@/components/dash-sidebar";
-import { DashHeader } from "@/components/dash-header";
 import { Badge } from "@/components/ui/badge";
 
 export default function SubscriptionPage() {
-  const { user, loading } = useUser();
-  const router = useRouter();
-
-  useEffect(() => {
-    if (!loading && !user) {
-      router.push("/login");
-    }
-  }, [user, loading, router]);
-
-  if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-[#F5F3FF]">
-        <Loader2 className="animate-spin text-[#7C3AED]" size={40} />
-      </div>
-    );
-  }
+  const { user } = useUser();
 
   if (!user) return null;
 
   return (
-    <div className="flex min-h-screen bg-[#F5F3FF] text-black font-body">
-      <aside className="hidden lg:flex w-64 flex-col border-r-2 border-black bg-[#F5F3FF] z-20">
-        <SidebarContent />
-      </aside>
-
-      <main className="flex-1 flex flex-col h-screen overflow-hidden">
-        <DashHeader />
-
-        <div className="flex-1 p-4 md:p-6 space-y-6 overflow-auto bg-[#F5F3FF]">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
-              <h2 className="text-2xl font-headline font-bold text-black tracking-tight">Subscription Plan</h2>
-              <p className="text-xs text-black font-bold">Choose the best plan to scale your infrastructure.</p>
-            </div>
-            <Badge className="bg-[#10B981] text-white px-4 py-1 border-2 border-black shadow-[3px_3px_0px_0px_#000000]">
-              Current: Pro Plan
-            </Badge>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <PricingCard 
-              name="Starter" 
-              price="$0" 
-              desc="Perfect for small projects"
-              features={["10 Shortlinks", "2 Domains", "Basic Analytics"]}
-              color="white"
-            />
-            <PricingCard 
-              name="Pro" 
-              price="$29" 
-              desc="Best for growing businesses"
-              features={["Unlimited Shortlinks", "10 Domains", "Advanced Analytics", "Priority Support"]}
-              color="yellow"
-              recommended
-            />
-            <PricingCard 
-              name="Enterprise" 
-              price="$99" 
-              desc="For heavy traffic scale"
-              features={["White Label API", "Unlimited Domains", "Custom Nodes", "24/7 Dedicated Support"]}
-              color="mint"
-            />
-          </div>
-
-          <Card className="rounded-2xl border-2 border-black bg-white shadow-[5px_5px_0px_0px_#000000] overflow-hidden mt-8">
-            <CardHeader className="py-4 px-6 border-b-2 border-black bg-[#F5F3FF]">
-              <CardTitle className="text-xs font-headline font-bold text-black uppercase tracking-wider">Payment Method</CardTitle>
-            </CardHeader>
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between p-4 bg-[#F5F3FF] rounded-xl border-2 border-black shadow-[2px_2px_0px_0px_#000000]">
-                <div className="flex items-center gap-4">
-                  <div className="p-2 bg-white border-2 border-black rounded-lg">
-                    <CreditCard size={20} />
-                  </div>
-                  <div>
-                    <p className="text-sm font-bold">Visa ending in 4242</p>
-                    <p className="text-[10px] text-gray-500 font-bold">Expires 12/26</p>
-                  </div>
-                </div>
-                <Button variant="outline" size="sm" className="text-xs font-bold border-2 border-black">Update</Button>
-              </div>
-            </CardContent>
-          </Card>
+    <div className="space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 className="text-2xl font-headline font-bold text-black tracking-tight">Subscription Plan</h2>
+          <p className="text-xs text-black font-bold">Choose the best plan to scale your infrastructure.</p>
         </div>
-      </main>
+        <Badge className="bg-[#10B981] text-white px-4 py-1 border-2 border-black shadow-[3px_3px_0px_0px_#000000]">
+          Current: Pro Plan
+        </Badge>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <PricingCard 
+          name="Starter" 
+          price="$0" 
+          desc="Perfect for small projects"
+          features={["10 Shortlinks", "2 Domains", "Basic Analytics"]}
+          color="white"
+        />
+        <PricingCard 
+          name="Pro" 
+          price="$29" 
+          desc="Best for growing businesses"
+          features={["Unlimited Shortlinks", "10 Domains", "Advanced Analytics", "Priority Support"]}
+          color="yellow"
+          recommended
+        />
+        <PricingCard 
+          name="Enterprise" 
+          price="$99" 
+          desc="For heavy traffic scale"
+          features={["White Label API", "Unlimited Domains", "Custom Nodes", "24/7 Dedicated Support"]}
+          color="mint"
+        />
+      </div>
+
+      <Card className="rounded-2xl border-2 border-black bg-white shadow-[5px_5px_0px_0px_#000000] overflow-hidden mt-8">
+        <CardHeader className="py-4 px-6 border-b-2 border-black bg-[#F5F3FF]">
+          <CardTitle className="text-xs font-headline font-bold text-black uppercase tracking-wider">Payment Method</CardTitle>
+        </CardHeader>
+        <CardContent className="p-6">
+          <div className="flex items-center justify-between p-4 bg-[#F5F3FF] rounded-xl border-2 border-black shadow-[2px_2px_0px_0px_#000000]">
+            <div className="flex items-center gap-4">
+              <div className="p-2 bg-white border-2 border-black rounded-lg">
+                <CreditCard size={20} />
+              </div>
+              <div>
+                <p className="text-sm font-bold">Visa ending in 4242</p>
+                <p className="text-[10px] text-gray-500 font-bold">Expires 12/26</p>
+              </div>
+            </div>
+            <Button variant="outline" size="sm" className="text-xs font-bold border-2 border-black">Update</Button>
+          </div>
+        </CardContent>
+      </Card>
     </div>
   );
 }
