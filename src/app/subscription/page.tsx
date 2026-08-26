@@ -69,7 +69,7 @@ export default function SubscriptionPage() {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
         <PricingCard 
           name="Starter" 
-          price="$0" 
+          price="IDR 0" 
           desc="Perfect for small projects"
           features={["10 Shortlinks", "2 Domains", "Basic Analytics"]}
           color="white"
@@ -79,7 +79,7 @@ export default function SubscriptionPage() {
         />
         <PricingCard 
           name="Pro" 
-          price="$29" 
+          price="IDR 290k" 
           desc="Best for growing businesses"
           features={["Unlimited Shortlinks", "10 Domains", "Advanced Analytics", "Priority Support"]}
           color="yellow"
@@ -90,7 +90,7 @@ export default function SubscriptionPage() {
         />
         <PricingCard 
           name="Enterprise" 
-          price="$99" 
+          price="IDR 990k" 
           desc="For heavy traffic scale"
           features={["White Label API", "Unlimited Domains", "Custom Nodes", "24/7 Support"]}
           color="mint"

@@ -400,8 +400,8 @@ export default function AdminUsersPage() {
                 </SelectTrigger>
                 <SelectContent className="border-2 border-black">
                   <SelectItem value="Starter" className="font-bold">Starter (Free)</SelectItem>
-                  <SelectItem value="Pro" className="font-bold">Pro ($29/mo)</SelectItem>
-                  <SelectItem value="Enterprise" className="font-bold">Enterprise ($99/mo)</SelectItem>
+                  <SelectItem value="Pro" className="font-bold">Pro (IDR 290k/mo)</SelectItem>
+                  <SelectItem value="Enterprise" className="font-bold">Enterprise (IDR 990k/mo)</SelectItem>
                 </SelectContent>
               </Select>
             </div>

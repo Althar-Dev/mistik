@@ -39,14 +39,14 @@ export default function AdminSubscriptionManagementPage() {
     if (remoteSettings) {
       setLocalSettings(remoteSettings);
     } else if (!fetchLoading) {
-      // Default settings if none exist
+      // Default settings with IDR
       setLocalSettings({
-        currency: "$",
+        currency: "IDR",
         taxRate: "0",
         plans: {
           Starter: { price: "0", limit: "10" },
-          Pro: { price: "29", limit: "50" },
-          Enterprise: { price: "99", limit: "Unlimited" },
+          Pro: { price: "290.000", limit: "50" },
+          Enterprise: { price: "990.000", limit: "Unlimited" },
         },
       });
     }
