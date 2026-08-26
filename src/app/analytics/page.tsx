@@ -66,7 +66,6 @@ export default function AnalyticsPage() {
   if (loading) {
     return (
       <div className="p-6 space-y-6">
-        <Skeleton className="h-10 w-48" />
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           <Skeleton className="h-24 rounded-2xl" />
           <Skeleton className="h-24 rounded-2xl" />
@@ -80,11 +79,7 @@ export default function AnalyticsPage() {
 
   return (
     <div className="space-y-4 md:space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h2 className="text-2xl font-headline font-bold text-black tracking-tight">Analytics</h2>
-          <p className="text-xs text-black font-bold">Comprehensive performance insights from your active nodes.</p>
-        </div>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-end gap-4">
         <Button variant="outline" size="sm" className="h-9 px-3 text-xs font-bold border-2 border-black bg-white shadow-[2px_2px_0px_0px_#000000]">
           <Calendar size={14} className="mr-2" /> All Time Data
         </Button>
