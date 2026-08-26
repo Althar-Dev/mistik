@@ -11,7 +11,8 @@ import {
   Key, 
   UserPlus, 
   Loader2, 
-  Save 
+  Save,
+  PlayCircle
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
@@ -35,6 +36,7 @@ export default function AdminBotPage() {
   const { toast } = useToast();
   const [loading, setLoading] = useState(false);
   const [testLoading, setTestLoading] = useState(false);
+  const [runLoading, setRunLoading] = useState(false);
   const [localSettings, setLocalSettings] = useState<BotSettings | null>(null);
 
   const settingsRef = React.useMemo(() => (db ? doc(db, "settings", "bot") : null), [db]);
@@ -75,6 +77,41 @@ export default function AdminBotPage() {
         errorEmitter.emit("permission-error", permissionError);
       })
       .finally(() => setLoading(false));
+  };
+
+  const handleRunBot = async () => {
+    if (!localSettings?.telegramToken) {
+      toast({
+        variant: "destructive",
+        title: "Token Diperlukan",
+        description: "Harap masukkan Bot API Token terlebih dahulu.",
+      });
+      return;
+    }
+
+    setRunLoading(true);
+    try {
+      const webhookUrl = `${window.location.origin}/api/bot`;
+      const response = await fetch(`https://api.telegram.org/bot${localSettings.telegramToken}/setWebhook?url=${webhookUrl}`);
+      const result = await response.json();
+
+      if (result.ok) {
+        toast({
+          title: "Bot Berhasil Dijalankan",
+          description: `Webhook telah diset ke: ${webhookUrl}`,
+        });
+      } else {
+        throw new Error(result.description || "Gagal mengatur webhook");
+      }
+    } catch (err: any) {
+      toast({
+        variant: "destructive",
+        title: "Gagal Menjalankan Bot",
+        description: err.message || "Pastikan Token valid dan koneksi internet stabil.",
+      });
+    } finally {
+      setRunLoading(false);
+    }
   };
 
   const handleTestNotification = async () => {
@@ -135,14 +172,24 @@ export default function AdminBotPage() {
           <h2 className="text-2xl font-headline font-bold text-black tracking-tight uppercase">Telegram Bot Manager</h2>
           <p className="text-xs text-black font-bold">Kelola integrasi Telegram untuk notifikasi sistem dan peringatan keamanan.</p>
         </div>
-        <Button 
-          disabled={loading}
-          onClick={handleSave}
-          className="bg-[#10B981] text-white border-2 border-black shadow-[4px_4px_0px_0px_#000000] font-bold"
-        >
-          {loading ? <Loader2 className="animate-spin mr-2" size={18} /> : <Save className="mr-2" size={18} />}
-          Update Bot Config
-        </Button>
+        <div className="flex gap-3">
+          <Button 
+            disabled={runLoading}
+            onClick={handleRunBot}
+            className="bg-[#7C3AED] text-white border-2 border-black shadow-[4px_4px_0px_0px_#000000] font-bold"
+          >
+            {runLoading ? <Loader2 className="animate-spin mr-2" size={18} /> : <PlayCircle className="mr-2" size={18} />}
+            Run Bot
+          </Button>
+          <Button 
+            disabled={loading}
+            onClick={handleSave}
+            className="bg-[#10B981] text-white border-2 border-black shadow-[4px_4px_0px_0px_#000000] font-bold"
+          >
+            {loading ? <Loader2 className="animate-spin mr-2" size={18} /> : <Save className="mr-2" size={18} />}
+            Save Config
+          </Button>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
