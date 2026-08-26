@@ -1,73 +1,202 @@
 
 "use client";
 
-import React from "react";
-import { Bot, MessageSquare, ShieldAlert, Zap, Settings2 } from "lucide-react";
+import React, { useState, useEffect } from "react";
+import { 
+  Send, 
+  MessageSquare, 
+  ShieldAlert, 
+  Zap, 
+  Settings2, 
+  Key, 
+  UserPlus, 
+  Loader2, 
+  Save 
+} from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { useFirestore, useDoc, errorEmitter, FirestorePermissionError } from "@/firebase";
+import { doc, setDoc } from "firebase/firestore";
+import { useToast } from "@/hooks/use-toast";
+
+interface BotSettings {
+  telegramToken: string;
+  adminChatId: string;
+  notifyNewUser: boolean;
+  notifyLinkBlocked: boolean;
+  notifyTrafficSpike: boolean;
+}
 
 export default function AdminBotPage() {
+  const db = useFirestore();
+  const { toast } = useToast();
+  const [loading, setLoading] = useState(false);
+  const [localSettings, setLocalSettings] = useState<BotSettings | null>(null);
+
+  const settingsRef = React.useMemo(() => (db ? doc(db, "settings", "bot") : null), [db]);
+  const { data: remoteSettings, loading: fetchLoading } = useDoc<BotSettings>(settingsRef);
+
+  useEffect(() => {
+    if (remoteSettings) {
+      setLocalSettings(remoteSettings);
+    } else if (!fetchLoading) {
+      setLocalSettings({
+        telegramToken: "",
+        adminChatId: "",
+        notifyNewUser: true,
+        notifyLinkBlocked: true,
+        notifyTrafficSpike: false,
+      });
+    }
+  }, [remoteSettings, fetchLoading]);
+
+  const handleSave = async () => {
+    if (!db || !localSettings) return;
+    setLoading(true);
+
+    const docRef = doc(db, "settings", "bot");
+    setDoc(docRef, localSettings, { merge: true })
+      .then(() => {
+        toast({
+          title: "Bot Config Saved",
+          description: "Telegram Bot integration settings updated successfully.",
+        });
+      })
+      .catch(async (err) => {
+        const permissionError = new FirestorePermissionError({
+          path: docRef.path,
+          operation: "write",
+          requestResourceData: localSettings,
+        });
+        errorEmitter.emit("permission-error", permissionError);
+      })
+      .finally(() => setLoading(false));
+  };
+
+  if (fetchLoading || !localSettings) {
+    return (
+      <div className="flex items-center justify-center min-h-[400px]">
+        <Loader2 className="animate-spin text-[#7C3AED]" size={32} />
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6 animate-in fade-in duration-500">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-headline font-bold text-black tracking-tight uppercase">Bot Management</h2>
-          <p className="text-xs text-black font-bold">Konfigurasi integrasi bot notifikasi dan moderasi otomatis.</p>
+          <h2 className="text-2xl font-headline font-bold text-black tracking-tight uppercase">Telegram Bot Manager</h2>
+          <p className="text-xs text-black font-bold">Kelola integrasi Telegram untuk notifikasi sistem dan peringatan keamanan.</p>
         </div>
-        <Button className="bg-[#10B981] text-white border-2 border-black shadow-[4px_4px_0px_0px_#000000] font-bold">
+        <Button 
+          disabled={loading}
+          onClick={handleSave}
+          className="bg-[#10B981] text-white border-2 border-black shadow-[4px_4px_0px_0px_#000000] font-bold"
+        >
+          {loading ? <Loader2 className="animate-spin mr-2" size={18} /> : <Save className="mr-2" size={18} />}
           Update Bot Config
         </Button>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <Card className="border-2 border-black shadow-[5px_5px_0px_0px_#000000] rounded-2xl overflow-hidden">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* API Credentials */}
+        <Card className="lg:col-span-1 border-2 border-black shadow-[5px_5px_0px_0px_#000000] rounded-2xl overflow-hidden">
           <CardHeader className="bg-[#F5F3FF] border-b-2 border-black">
             <CardTitle className="text-sm font-bold flex items-center gap-2 uppercase">
-              <MessageSquare size={18} className="text-[#7C3AED]" /> Telegram Bot Settings
+              <Key size={18} className="text-[#7C3AED]" /> API Configuration
             </CardTitle>
           </CardHeader>
-          <CardContent className="p-6 space-y-6">
-            <div className="flex items-center justify-between p-4 bg-white border-2 border-black rounded-xl shadow-[3px_3px_0px_0px_#000000]">
-              <div className="space-y-0.5">
-                <Label className="text-xs font-bold">Auto-Notification</Label>
-                <p className="text-[10px] text-gray-500 font-bold uppercase">Kirim log ke channel admin</p>
-              </div>
-              <Switch defaultChecked />
+          <CardContent className="p-6 space-y-4">
+            <div className="space-y-2">
+              <Label className="text-[10px] font-bold uppercase tracking-wider">Bot API Token</Label>
+              <Input 
+                type="password"
+                placeholder="123456789:ABCDEF..."
+                value={localSettings.telegramToken}
+                onChange={(e) => setLocalSettings({...localSettings, telegramToken: e.target.value})}
+                className="border-2 border-black shadow-[3px_3px_0px_0px_#000000] font-mono text-xs" 
+              />
             </div>
-            
-            <div className="flex items-center justify-between p-4 bg-white border-2 border-black rounded-xl shadow-[3px_3px_0px_0px_#000000]">
-              <div className="space-y-0.5">
-                <Label className="text-xs font-bold">Health Monitor Bot</Label>
-                <p className="text-[10px] text-gray-500 font-bold uppercase">Lapor jika domain terblokir</p>
-              </div>
-              <Switch defaultChecked />
+            <div className="space-y-2">
+              <Label className="text-[10px] font-bold uppercase tracking-wider">Admin Chat ID</Label>
+              <Input 
+                placeholder="-100123456789"
+                value={localSettings.adminChatId}
+                onChange={(e) => setLocalSettings({...localSettings, adminChatId: e.target.value})}
+                className="border-2 border-black shadow-[3px_3px_0px_0px_#000000] font-mono text-xs" 
+              />
             </div>
+            <p className="text-[9px] font-bold text-gray-500 uppercase leading-relaxed">
+              * Dapatkan Token melalui @BotFather dan Chat ID melalui bot @userinfobot atau ID group Anda.
+            </p>
           </CardContent>
         </Card>
 
-        <Card className="border-2 border-black shadow-[5px_5px_0px_0px_#000000] rounded-2xl overflow-hidden">
+        {/* Notification Triggers */}
+        <Card className="lg:col-span-2 border-2 border-black shadow-[5px_5px_0px_0px_#000000] rounded-2xl overflow-hidden">
           <CardHeader className="bg-[#F5F3FF] border-b-2 border-black">
             <CardTitle className="text-sm font-bold flex items-center gap-2 uppercase">
-              <Zap size={18} className="text-[#06B6D4]" /> Discord Webhook
+              <MessageSquare size={18} className="text-[#06B6D4]" /> Notification Triggers
             </CardTitle>
           </CardHeader>
-          <CardContent className="p-6 space-y-6">
+          <CardContent className="p-6 grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="flex items-center justify-between p-4 bg-white border-2 border-black rounded-xl shadow-[3px_3px_0px_0px_#000000]">
-              <div className="space-y-0.5">
-                <Label className="text-xs font-bold">Traffic Alerts</Label>
-                <p className="text-[10px] text-gray-500 font-bold uppercase">Notifikasi lonjakan trafik</p>
+              <div className="flex items-center gap-3">
+                <div className="w-8 h-8 rounded-lg bg-[#F5F3FF] border border-black flex items-center justify-center">
+                  <UserPlus size={16} className="text-[#7C3AED]" />
+                </div>
+                <div className="space-y-0.5">
+                  <Label className="text-xs font-bold">New User Signup</Label>
+                  <p className="text-[9px] text-gray-500 font-bold uppercase">Lapor user baru terdaftar</p>
+                </div>
               </div>
-              <Switch />
+              <Switch 
+                checked={localSettings.notifyNewUser} 
+                onCheckedChange={(checked) => setLocalSettings({...localSettings, notifyNewUser: checked})} 
+              />
             </div>
-            
+
             <div className="flex items-center justify-between p-4 bg-white border-2 border-black rounded-xl shadow-[3px_3px_0px_0px_#000000]">
-              <div className="space-y-0.5">
-                <Label className="text-xs font-bold">Security Audits</Label>
-                <p className="text-[10px] text-gray-500 font-bold uppercase">Log akses admin ke Discord</p>
+              <div className="flex items-center gap-3">
+                <div className="w-8 h-8 rounded-lg bg-[#F5F3FF] border border-black flex items-center justify-center">
+                  <ShieldAlert size={16} className="text-[#7C3AED]" />
+                </div>
+                <div className="space-y-0.5">
+                  <Label className="text-xs font-bold">Domain Blocked</Label>
+                  <p className="text-[9px] text-gray-500 font-bold uppercase">Peringatan domain terdeteksi</p>
+                </div>
               </div>
-              <Switch defaultChecked />
+              <Switch 
+                checked={localSettings.notifyLinkBlocked} 
+                onCheckedChange={(checked) => setLocalSettings({...localSettings, notifyLinkBlocked: checked})} 
+              />
+            </div>
+
+            <div className="flex items-center justify-between p-4 bg-white border-2 border-black rounded-xl shadow-[3px_3px_0px_0px_#000000]">
+              <div className="flex items-center gap-3">
+                <div className="w-8 h-8 rounded-lg bg-[#F5F3FF] border border-black flex items-center justify-center">
+                  <Zap size={16} className="text-[#7C3AED]" />
+                </div>
+                <div className="space-y-0.5">
+                  <Label className="text-xs font-bold">Traffic Spikes</Label>
+                  <p className="text-[9px] text-gray-500 font-bold uppercase">Notifikasi lonjakan trafik</p>
+                </div>
+              </div>
+              <Switch 
+                checked={localSettings.notifyTrafficSpike} 
+                onCheckedChange={(checked) => setLocalSettings({...localSettings, notifyTrafficSpike: checked})} 
+              />
+            </div>
+
+            <div className="flex items-center justify-center p-4 border-2 border-dashed border-black/20 rounded-xl">
+              <div className="text-center">
+                <Button variant="ghost" className="text-[10px] font-bold uppercase h-8 hover:bg-[#F5F3FF]">
+                  <Send size={12} className="mr-2" /> Test Notification
+                </Button>
+              </div>
             </div>
           </CardContent>
         </Card>
