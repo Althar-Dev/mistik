@@ -20,7 +20,7 @@ import { Loader2, Link2, Globe, Hash, ShieldAlert, Plus, Trash2, Pencil } from '
 interface CreateShortlinkDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  initialData?: any; // Jika ada, berarti mode Edit
+  initialData?: any; 
 }
 
 export function CreateShortlinkDialog({ open, onOpenChange, initialData }: CreateShortlinkDialogProps) {
@@ -37,27 +37,26 @@ export function CreateShortlinkDialog({ open, onOpenChange, initialData }: Creat
   const maxTargets = isPro ? 10 : 3;
   const isEdit = !!initialData;
 
-  // Fix for Radix Dialog pointer-events stuck issue
+  // Force restorasi interaksi klik saat dialog benar-benar tertutup
   useEffect(() => {
     if (!open) {
       const timer = setTimeout(() => {
         document.body.style.pointerEvents = 'auto';
+        document.body.style.overflow = 'auto';
       }, 300);
       return () => clearTimeout(timer);
     }
   }, [open]);
 
   useEffect(() => {
-    if (open) {
-      if (initialData) {
-        setAlias(initialData.alias || '');
-        setPath(initialData.path || '');
-        setTargets(initialData.targets || ['']);
-      } else {
-        setAlias('');
-        setPath('');
-        setTargets(['']);
-      }
+    if (open && initialData) {
+      setAlias(initialData.alias || '');
+      setPath(initialData.path || '');
+      setTargets(initialData.targets || ['']);
+    } else if (open) {
+      setAlias('');
+      setPath('');
+      setTargets(['']);
     }
   }, [open, initialData]);
 
@@ -114,7 +113,6 @@ export function CreateShortlinkDialog({ open, onOpenChange, initialData }: Creat
         finalPathValue = `/${finalPathValue}`;
       }
 
-      // Check for path uniqueness if it changed or it's a new link
       if (!isEdit || finalPathValue !== initialData.path) {
         if (!isPro && !isEdit) {
            finalPathValue = `/${generateRandomSlug()}`;

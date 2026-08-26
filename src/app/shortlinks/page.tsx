@@ -77,11 +77,14 @@ export default function ShortlinksPage() {
     setIsEditOpen(true);
   };
 
+  // Penting: Jangan hapus editLink segera agar Radix bisa membersihkan state UI
   const handleEditOpenChange = (open: boolean) => {
     setIsEditOpen(open);
     if (!open) {
-      // Tunggu animasi dialog selesai sebelum membersihkan state data
-      setTimeout(() => setEditLink(null), 300);
+      // Hanya bersihkan data setelah dialog benar-benar tertutup (setelah animasi)
+      setTimeout(() => {
+        setEditLink(null);
+      }, 500);
     }
   };
 
@@ -162,14 +165,12 @@ export default function ShortlinksPage() {
         </CardContent>
       </Card>
 
-      {/* Edit Dialog */}
-      {editLink && (
-        <CreateShortlinkDialog 
-          open={isEditOpen} 
-          onOpenChange={handleEditOpenChange} 
-          initialData={editLink} 
-        />
-      )}
+      {/* Tetap render dialog meskipun editLink null agar state internal Radix tetap bersih */}
+      <CreateShortlinkDialog 
+        open={isEditOpen} 
+        onOpenChange={handleEditOpenChange} 
+        initialData={editLink} 
+      />
     </div>
   );
 }
