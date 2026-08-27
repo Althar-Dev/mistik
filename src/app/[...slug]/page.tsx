@@ -69,15 +69,15 @@ export default function RedirectPage() {
           console.warn("Could not fetch blocklist, proceeding without check.");
         }
 
-        // 2. Find valid target & check for blocked domains to notify
+        // 2. Find valid target & collect ALL blocked domains
         let finalUrl = '';
-        const foundBlockedDomains: string[] = [];
+        const foundBlockedDomains = new Set<string>();
 
         for (const url of targets) {
           try {
             const domain = new URL(url).hostname.toLowerCase();
             if (blockedDomains.includes(domain)) {
-              foundBlockedDomains.push(domain);
+              foundBlockedDomains.add(domain);
               continue;
             }
             if (!finalUrl) finalUrl = url;
@@ -86,15 +86,15 @@ export default function RedirectPage() {
           }
         }
 
-        // Notify user if blocked domains were found
-        if (foundBlockedDomains.length > 0) {
+        // Notify user if any blocked domains were found
+        if (foundBlockedDomains.size > 0) {
           // Menggunakan keepalive agar request tidak terputus saat redirect
           fetch('/api/notify-blocked', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
               linkId: linkDoc.id,
-              domain: foundBlockedDomains[0],
+              domains: Array.from(foundBlockedDomains),
               alias: linkData.alias
             }),
             keepalive: true

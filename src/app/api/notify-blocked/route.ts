@@ -14,9 +14,12 @@ function getDb() {
 
 export async function POST(req: NextRequest) {
   try {
-    const { linkId, domain, alias } = await req.json();
+    const { linkId, domain, domains, alias } = await req.json();
 
-    if (!linkId || !domain) {
+    // Support both single 'domain' (legacy) and 'domains' array
+    const blockedList: string[] = domains || (domain ? [domain] : []);
+
+    if (!linkId || blockedList.length === 0) {
       return NextResponse.json({ ok: false, error: "Missing required fields" }, { status: 400 });
     }
 
@@ -49,12 +52,15 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ ok: true, message: "Notifications disabled in settings" });
     }
 
-    // 4. Send Notification
-    const message = `⚠️ *DOMAIN TERBLOKIR DETEKSI*\n\n` +
+    // 4. Send Notification with multiple domains list
+    const domainCount = blockedList.length;
+    const domainText = blockedList.map(d => `• \`${d}\``).join('\n');
+
+    const message = `⚠️ *DETEKSI ${domainCount} DOMAIN TERBLOKIR*\n\n` +
                     `Link: *${alias || linkData.alias || 'Tanpa Nama'}*\n` +
                     `Path: \`${linkData.path}\`\n` +
-                    `Domain Terdeteksi: \`${domain}\`\n\n` +
-                    `💡 _Saran: Segera ganti domain pelor Anda di panel dashboard untuk memulihkan trafik._`;
+                    `Domain Bermasalah:\n${domainText}\n\n` +
+                    `💡 _Saran: Segera ganti domain pelor tersebut di panel dashboard untuk mengamankan trafik._`;
 
     const response = await fetch(`https://api.telegram.org/bot${botData.telegramToken}/sendMessage`, {
       method: 'POST',
