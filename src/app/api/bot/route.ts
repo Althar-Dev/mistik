@@ -43,7 +43,7 @@ export async function POST(req: NextRequest) {
     const chatId = body.message.chat.id;
     const rawText = body.message.text;
     const command = rawText.split(' ')[0].toLowerCase();
-    const args = rawText.split(' ').slice(1);
+    const args = rawText.split(' ').slice(1).filter(Boolean);
 
     const db = getDb();
     
@@ -75,7 +75,7 @@ export async function POST(req: NextRequest) {
           `Gunakan perintah berikut:\n` +
           `📋 /list - Daftar shortlink Anda\n` +
           `🔍 /check <domain1> <domain2> ... - Cek batch domain\n` +
-          `➕ /new <alias> <path> <target> - Buat link baru\n` +
+          `➕ /new <alias> <path> <target1> <target2> ... - Buat link baru (batch)\n` +
           `🗑️ /delete <path> - Hapus shortlink\n\n` +
           `Status: *${statusLabel}*`;
         await sendTelegramMessage(telegramToken, chatId, welcomeMsg);
@@ -90,7 +90,8 @@ export async function POST(req: NextRequest) {
           let listMsg = "📋 *Daftar Shortlink Anda:*\n\n";
           linksSnap.docs.forEach(d => {
             const data = d.data();
-            listMsg += `🔗 *${data.alias}*\nPath: \`${data.path}\`\nClicks: ${data.clicks || 0}\n\n`;
+            const targetCount = data.targets ? data.targets.length : 1;
+            listMsg += `🔗 *${data.alias}*\nPath: \`${data.path}\`\nClicks: ${data.clicks || 0}\nTargets: ${targetCount}\n\n`;
           });
           await sendTelegramMessage(telegramToken, chatId, listMsg);
         }
@@ -132,22 +133,27 @@ export async function POST(req: NextRequest) {
           break;
         }
         if (args.length < 3) {
-          await sendTelegramMessage(telegramToken, chatId, "📌 Format: `/new <alias> <path> <target_url>`\nContoh: `/new Iklan1 /promo1 https://google.com` ");
+          await sendTelegramMessage(telegramToken, chatId, "📌 Format: `/new <alias> <path> <target1> <target2> ...`\nContoh: `/new Iklan1 /promo1 https://google.com https://bing.com` ");
           break;
         }
-        const [alias, newPath, target] = args;
+        
+        const alias = args[0];
+        const newPath = args[1];
+        const targets = args.slice(2);
         const finalPath = newPath.startsWith('/') ? newPath : `/${newPath}`;
         
         await addDoc(collection(db, 'shortlinks'), {
           alias,
           path: finalPath.toLowerCase(),
-          targets: [target],
+          targets: targets,
           userId: userData?.uid,
           clicks: 0,
           status: 'Active',
           createdAt: serverTimestamp()
         });
-        await sendTelegramMessage(telegramToken, chatId, `✅ *Shortlink Berhasil Dibuat!*\n\nAlias: ${alias}\nPath: \`${finalPath}\`\nTarget: ${target}`);
+        
+        const targetsList = targets.map(t => `• \`${t}\``).join('\n');
+        await sendTelegramMessage(telegramToken, chatId, `✅ *Shortlink Berhasil Dibuat!*\n\nAlias: ${alias}\nPath: \`${finalPath}\`\nTargets:\n${targetsList}`);
         break;
 
       case '/delete':
