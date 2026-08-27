@@ -22,8 +22,9 @@ service cloud.firestore {
     }
 
     // Rules for user profiles
+    // Dibuat publik read agar API notifikasi bisa mengecek status plan dan telegramId
     match /users/{userId} {
-      allow read: if isOwner(userId) || isAdmin();
+      allow read: if true;
       allow write: if isOwner(userId) || isAdmin();
       allow list: if isAdmin();
     }
@@ -49,9 +50,8 @@ service cloud.firestore {
 
     // Rules for global settings
     match /settings/{settingId} {
-      // API Bot needs to read 'bot' settings to get the token for webhooks.
-      // Since API routes using Client SDK don't have request.auth, we allow reading the bot config publicly.
-      allow read: if settingId == 'bot' || isAuthenticated();
+      // Public read agar bot dan sistem bisa mengambil konfigurasi tanpa auth
+      allow read: if true;
       // Only admins can modify system settings
       allow write: if isAdmin();
     }

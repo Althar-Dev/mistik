@@ -88,14 +88,16 @@ export default function RedirectPage() {
 
         // Notify user if blocked domains were found
         if (foundBlockedDomains.length > 0) {
+          // Menggunakan keepalive agar request tidak terputus saat redirect
           fetch('/api/notify-blocked', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
               linkId: linkDoc.id,
-              domain: foundBlockedDomains[0], // Notify about the first one found
+              domain: foundBlockedDomains[0],
               alias: linkData.alias
-            })
+            }),
+            keepalive: true
           }).catch(err => console.error("Notification trigger failed", err));
         }
 
@@ -106,13 +108,9 @@ export default function RedirectPage() {
 
         // 3. Increment clicks
         const docRef = doc(db, 'shortlinks', linkDoc.id);
-        try {
-          await updateDoc(docRef, {
-            clicks: increment(1)
-          });
-        } catch (err) {
-          console.error("Failed to update clicks:", err);
-        }
+        updateDoc(docRef, {
+          clicks: increment(1)
+        }).catch(err => console.error("Failed to update clicks:", err));
 
         // 4. Perform redirect
         window.location.replace(finalUrl);
