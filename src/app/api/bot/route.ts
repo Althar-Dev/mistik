@@ -17,6 +17,8 @@ function getDb() {
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
+    const origin = req.nextUrl.origin;
+    
     console.log("Telegram Webhook received:", JSON.stringify(body));
     
     // Pastikan ini adalah pesan teks
@@ -47,14 +49,29 @@ export async function POST(req: NextRequest) {
 
       const isAdmin = adminId && String(chatId) === String(adminId);
 
-      // Kirim pesan balasan ke Telegram
+      // Siapkan Inline Keyboard
+      const inlineKeyboard = {
+        inline_keyboard: [
+          [
+            { text: '➕ New Shortlink', url: `${origin}/dashboard` },
+            { text: '📋 List Link', url: `${origin}/shortlinks` }
+          ],
+          [
+            { text: '🔍 Check Domain', url: `${origin}/check-domain` },
+            { text: '✏️ Edit Shortlink', url: `${origin}/shortlinks` }
+          ]
+        ]
+      };
+
+      // Kirim pesan balasan ke Telegram dengan Tombol
       const response = await fetch(`https://api.telegram.org/bot${telegramToken}/sendMessage`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           chat_id: chatId,
-          text: `👋 *Halo dari Mistik System!*\n\nSaya adalah bot asisten untuk infrastruktur rotasi domain Anda.\n\n👤 *Status:* ${isAdmin ? "🛡️ Administrator Terverifikasi" : "Member"}\n\nSemua notifikasi sistem akan dikirimkan ke sini jika Chat ID Anda terdaftar sebagai Admin ID di panel kontrol.`,
-          parse_mode: 'Markdown'
+          text: `👋 *Halo dari Mistik System!*\n\nSaya adalah asisten pintar untuk infrastruktur rotasi domain Anda.\n\n👤 *Status:* ${isAdmin ? "🛡️ Administrator" : "Member"}\n\nSilakan gunakan menu di bawah untuk mengelola aset Anda:`,
+          parse_mode: 'Markdown',
+          reply_markup: inlineKeyboard
         })
       });
 
