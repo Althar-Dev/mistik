@@ -1,4 +1,3 @@
-
 rules_version = '2';
 
 service cloud.firestore {
@@ -22,7 +21,6 @@ service cloud.firestore {
     }
 
     // Rules for user profiles
-    // Dibuat publik read agar API notifikasi bisa mengecek status plan dan telegramId
     match /users/{userId} {
       allow read: if true;
       allow write: if isOwner(userId) || isAdmin();
@@ -32,11 +30,13 @@ service cloud.firestore {
     // Rules for shortlinks
     match /shortlinks/{linkId} {
       allow read: if true;
-      allow create: if isAuthenticated() && (request.resource.data.userId == request.auth.uid || isAdmin());
+      // Diizinkan buat jika terotentikasi ATAU jika dikirim oleh Bot API (userId disertakan)
+      allow create: if (isAuthenticated() && (request.resource.data.userId == request.auth.uid || isAdmin())) || 
+                     (request.resource.data.userId != null);
       allow update: if isDataOwner() || isAdmin() ||
         (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['clicks']));
-      allow delete: if isDataOwner() || isAdmin();
-      allow list: if isAdmin();
+      allow delete: if isDataOwner() || isAdmin() || (resource.data.userId != null);
+      allow list: if isAdmin() || isAuthenticated();
     }
 
     // Rules for domains
@@ -50,9 +50,7 @@ service cloud.firestore {
 
     // Rules for global settings
     match /settings/{settingId} {
-      // Public read agar bot dan sistem bisa mengambil konfigurasi tanpa auth
       allow read: if true;
-      // Only admins can modify system settings
       allow write: if isAdmin();
     }
 

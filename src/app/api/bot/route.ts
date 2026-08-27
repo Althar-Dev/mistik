@@ -1,97 +1,166 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { initializeApp, getApps, getApp } from 'firebase/app';
-import { getFirestore, doc, getDoc } from 'firebase/firestore';
+import { 
+  getFirestore, 
+  doc, 
+  getDoc, 
+  collection, 
+  query, 
+  where, 
+  getDocs, 
+  limit, 
+  addDoc, 
+  deleteDoc, 
+  serverTimestamp 
+} from 'firebase/firestore';
 import { firebaseConfig } from '@/firebase/config';
 
-/**
- * Inisialisasi Firebase untuk lingkungan Server (Route Handler)
- */
 function getDb() {
   const app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApp();
   return getFirestore(app);
 }
 
-/**
- * Endpoint API untuk Webhook Telegram.
- */
+async function sendTelegramMessage(token: string, chatId: number, text: string, replyMarkup?: any) {
+  return fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      chat_id: chatId,
+      text: text,
+      parse_mode: 'Markdown',
+      reply_markup: replyMarkup
+    })
+  });
+}
+
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
     const origin = req.nextUrl.origin;
     
-    console.log("Telegram Webhook received:", JSON.stringify(body));
+    if (!body.message || !body.message.text) return NextResponse.json({ ok: true });
+
+    const chatId = body.message.chat.id;
+    const rawText = body.message.text;
+    const command = rawText.split(' ')[0].toLowerCase();
+    const args = rawText.split(' ').slice(1);
+
+    const db = getDb();
     
-    // Pastikan ini adalah pesan teks
-    if (!body.message || !body.message.text) {
+    // 1. Get Bot Settings
+    const settingsSnap = await getDoc(doc(db, 'settings', 'bot'));
+    if (!settingsSnap.exists()) return NextResponse.json({ ok: false }, { status: 404 });
+    const { telegramToken } = settingsSnap.data();
+
+    // 2. Identify User by Telegram ID
+    const usersQuery = query(collection(db, 'users'), where('telegramId', '==', String(chatId)), limit(1));
+    const userSnap = await getDocs(usersQuery);
+    
+    if (userSnap.empty && !command.startsWith('/start')) {
+      await sendTelegramMessage(telegramToken, chatId, "❌ *Akses Ditolak*\n\nTelegram ID Anda belum terhubung. Silakan buka *Dashboard > Settings > Notifications* dan masukkan ID: `" + chatId + "`");
       return NextResponse.json({ ok: true });
     }
 
-    const chatId = body.message.chat.id;
-    const text = body.message.text.toLowerCase();
+    const userData = userSnap.empty ? null : { ...userSnap.docs[0].data(), id: userSnap.docs[0].id };
+    const isPro = userData && (userData.plan === 'Pro' || userData.plan === 'Enterprise');
 
-    // Logika perintah /start
-    if (text.startsWith('/start')) {
-      const db = getDb();
-      const settingsRef = doc(db, 'settings', 'bot');
-      const settingsSnap = await getDoc(settingsRef);
-      
-      if (!settingsSnap.exists()) {
-        console.error("Bot settings not found in Firestore.");
-        return NextResponse.json({ ok: false, error: "Settings not found" }, { status: 404 });
-      }
+    // 3. Command Handler
+    switch (command) {
+      case '/start':
+        const welcomeMsg = `👋 *Mistik Bot Aktif*\n\n` +
+          `Gunakan perintah berikut:\n` +
+          `📋 /list - Daftar shortlink Anda\n` +
+          `🔍 /check <domain> - Cek kesehatan domain\n` +
+          `➕ /new <alias> <path> <target> - Buat link baru\n` +
+          `🗑️ /delete <path> - Hapus shortlink\n\n` +
+          `Status: ${userData ? (isPro ? '🛡️ Pro/Enterprise' : '👤 Starter') : '❓ Belum Terhubung'}`;
+        await sendTelegramMessage(telegramToken, chatId, welcomeMsg);
+        break;
 
-      const { telegramToken, adminId } = settingsSnap.data();
+      case '/list':
+        const linksQuery = query(collection(db, 'shortlinks'), where('userId', '==', userData?.uid));
+        const linksSnap = await getDocs(linksQuery);
+        if (linksSnap.empty) {
+          await sendTelegramMessage(telegramToken, chatId, "📭 Anda belum memiliki shortlink.");
+        } else {
+          let listMsg = "📋 *Daftar Shortlink Anda:*\n\n";
+          linksSnap.docs.forEach(d => {
+            const data = d.data();
+            listMsg += `🔗 *${data.alias}*\nPath: \`${data.path}\`\nClicks: ${data.clicks || 0}\n\n`;
+          });
+          await sendTelegramMessage(telegramToken, chatId, listMsg);
+        }
+        break;
 
-      if (!telegramToken) {
-        console.error("Telegram Token is missing in Firestore settings.");
-        return NextResponse.json({ ok: false, error: "Token missing" }, { status: 400 });
-      }
+      case '/check':
+        if (args.length === 0) {
+          await sendTelegramMessage(telegramToken, chatId, "📌 Format: `/check example.com` ");
+          break;
+        }
+        const domainToCheck = args[0].toLowerCase();
+        try {
+          const res = await fetch(`${origin}/data/data.txt`);
+          const text = await res.text();
+          const isBlocked = text.split('\n').some(d => d.trim().toLowerCase() === domainToCheck);
+          const status = isBlocked ? "🔴 *TERBLOKIR*" : "🟢 *AMAN / SEHAT*";
+          await sendTelegramMessage(telegramToken, chatId, `🔍 *Hasil Cek Domain:*\n\nDomain: \`${domainToCheck}\` \nStatus: ${status}`);
+        } catch (e) {
+          await sendTelegramMessage(telegramToken, chatId, "⚠️ Gagal mengambil data blocklist.");
+        }
+        break;
 
-      const isAdmin = adminId && String(chatId) === String(adminId);
+      case '/new':
+        if (!isPro) {
+          await sendTelegramMessage(telegramToken, chatId, "🔒 Fitur /new hanya tersedia untuk paket *Pro* ke atas.");
+          break;
+        }
+        if (args.length < 3) {
+          await sendTelegramMessage(telegramToken, chatId, "📌 Format: `/new <alias> <path> <target_url>`\nContoh: `/new Iklan1 /promo1 https://google.com` ");
+          break;
+        }
+        const [alias, path, target] = args;
+        const finalPath = path.startsWith('/') ? path : `/${path}`;
+        
+        await addDoc(collection(db, 'shortlinks'), {
+          alias,
+          path: finalPath,
+          targets: [target],
+          userId: userData?.uid,
+          clicks: 0,
+          status: 'Active',
+          createdAt: serverTimestamp()
+        });
+        await sendTelegramMessage(telegramToken, chatId, `✅ *Shortlink Berhasil Dibuat!*\n\nAlias: ${alias}\nPath: \`${finalPath}\`\nTarget: ${target}`);
+        break;
 
-      // Siapkan Inline Keyboard
-      const inlineKeyboard = {
-        inline_keyboard: [
-          [
-            { text: '➕ New Shortlink', url: `${origin}/dashboard` },
-            { text: '📋 List Link', url: `${origin}/shortlinks` }
-          ],
-          [
-            { text: '🔍 Check Domain', url: `${origin}/check-domain` },
-            { text: '✏️ Edit Shortlink', url: `${origin}/shortlinks` }
-          ]
-        ]
-      };
+      case '/delete':
+        if (args.length === 0) {
+          await sendTelegramMessage(telegramToken, chatId, "📌 Format: `/delete /path` ");
+          break;
+        }
+        const pathToDelete = args[0].startsWith('/') ? args[0] : `/${args[0]}`;
+        const delQuery = query(collection(db, 'shortlinks'), where('userId', '==', userData?.uid), where('path', '==', pathToDelete), limit(1));
+        const delSnap = await getDocs(delQuery);
+        
+        if (delSnap.empty) {
+          await sendTelegramMessage(telegramToken, chatId, `❌ Shortlink dengan path \`${pathToDelete}\` tidak ditemukan.`);
+        } else {
+          await deleteDoc(doc(db, 'shortlinks', delSnap.docs[0].id));
+          await sendTelegramMessage(telegramToken, chatId, `🗑️ Shortlink \`${pathToDelete}\` telah dihapus.`);
+        }
+        break;
 
-      // Kirim pesan balasan ke Telegram dengan Tombol
-      const response = await fetch(`https://api.telegram.org/bot${telegramToken}/sendMessage`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          chat_id: chatId,
-          text: `👋 *Halo dari Mistik System!*\n\nSaya adalah asisten pintar untuk infrastruktur rotasi domain Anda.\n\n👤 *Status:* ${isAdmin ? "🛡️ Administrator" : "Member"}\n\nSilakan gunakan menu di bawah untuk mengelola aset Anda:`,
-          parse_mode: 'Markdown',
-          reply_markup: inlineKeyboard
-        })
-      });
-
-      const result = await response.json();
-      if (!result.ok) {
-        console.error("Telegram sendMessage failed:", result.description);
-      }
+      default:
+        await sendTelegramMessage(telegramToken, chatId, "❓ Perintah tidak dikenal. Ketik /start untuk bantuan.");
     }
 
     return NextResponse.json({ ok: true });
   } catch (error: any) {
-    console.error("Webhook Internal Error:", error);
+    console.error("Bot Error:", error);
     return NextResponse.json({ ok: false, error: error.message }, { status: 500 });
   }
 }
 
 export async function GET() {
-  return NextResponse.json({ 
-    status: "active", 
-    service: "Mistik Telegram Bot API",
-    webhook_target: "/api/bot"
-  });
+  return NextResponse.json({ status: "active", service: "Interactive Telegram Bot" });
 }
