@@ -41,6 +41,10 @@
           "type": "string",
           "description": "The secret API key for external integrations."
         },
+        "telegramId": {
+          "type": "string",
+          "description": "Telegram user ID for notifications."
+        },
         "createdAt": {
           "type": "string",
           "format": "date-time",
@@ -88,9 +92,9 @@
       "properties": {
         "telegramToken": { "type": "string" },
         "adminId": { "type": "string" },
-        "notifyNewUser": { "type": "boolean" },
-        "notifyLinkBlocked": { "type": "boolean" },
-        "notifyTrafficSpike": { "type": "boolean" }
+        "notifyNewUser": { "boolean": "boolean" },
+        "notifyLinkBlocked": { "boolean": "boolean" },
+        "notifyTrafficSpike": { "boolean": "boolean" }
       }
     },
     "SubscriptionSettings": {
