@@ -25,7 +25,7 @@ export default function RedirectPage() {
 
   useEffect(() => {
     async function performRedirect() {
-      // Pastikan hanya jalan satu kali dan db sudah siap
+      // Ensure only runs once and db is ready
       if (!db || !params.slug || hasExecuted.current) return;
       hasExecuted.current = true;
 
@@ -69,18 +69,34 @@ export default function RedirectPage() {
           console.warn("Could not fetch blocklist, proceeding without check.");
         }
 
-        // 2. Find valid target
+        // 2. Find valid target & check for blocked domains to notify
         let finalUrl = '';
+        const foundBlockedDomains: string[] = [];
+
         for (const url of targets) {
           try {
             const domain = new URL(url).hostname.toLowerCase();
-            if (!blockedDomains.includes(domain)) {
-              finalUrl = url;
-              break;
+            if (blockedDomains.includes(domain)) {
+              foundBlockedDomains.push(domain);
+              continue;
             }
+            if (!finalUrl) finalUrl = url;
           } catch (e) {
             continue;
           }
+        }
+
+        // Notify user if blocked domains were found
+        if (foundBlockedDomains.length > 0) {
+          fetch('/api/notify-blocked', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              linkId: linkDoc.id,
+              domain: foundBlockedDomains[0], // Notify about the first one found
+              alias: linkData.alias
+            })
+          }).catch(err => console.error("Notification trigger failed", err));
         }
 
         if (!finalUrl) {
@@ -88,14 +104,13 @@ export default function RedirectPage() {
           return;
         }
 
-        // 3. Increment clicks - AWAIT is critical here before navigation
+        // 3. Increment clicks
         const docRef = doc(db, 'shortlinks', linkDoc.id);
         try {
           await updateDoc(docRef, {
             clicks: increment(1)
           });
         } catch (err) {
-          // Log but don't stop redirect if increment fails (e.g. temporary network issue)
           console.error("Failed to update clicks:", err);
         }
 
