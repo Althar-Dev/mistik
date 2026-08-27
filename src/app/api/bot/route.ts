@@ -74,7 +74,7 @@ export async function POST(req: NextRequest) {
         const welcomeMsg = `👋 *Mistik Bot Aktif*\n\n` +
           `Gunakan perintah berikut:\n` +
           `📋 /list - Daftar shortlink Anda\n` +
-          `🔍 /check <domain> - Cek kesehatan domain\n` +
+          `🔍 /check <domain1> <domain2> ... - Cek batch domain\n` +
           `➕ /new <alias> <path> <target> - Buat link baru\n` +
           `🗑️ /delete <path> - Hapus shortlink\n\n` +
           `Status: *${statusLabel}*`;
@@ -98,16 +98,29 @@ export async function POST(req: NextRequest) {
 
       case '/check':
         if (args.length === 0) {
-          await sendTelegramMessage(telegramToken, chatId, "📌 Format: `/check example.com` ");
+          await sendTelegramMessage(telegramToken, chatId, "📌 Format: `/check domain1.com domain2.com ...` ");
           break;
         }
-        const domainToCheck = args[0].toLowerCase();
+        
         try {
           const res = await fetch(`${origin}/data/data.txt`);
-          const text = await res.text();
-          const isBlocked = text.split('\n').some(d => d.trim().toLowerCase() === domainToCheck);
-          const status = isBlocked ? "🔴 *TERBLOKIR*" : "🟢 *AMAN / SEHAT*";
-          await sendTelegramMessage(telegramToken, chatId, `🔍 *Hasil Cek Domain:*\n\nDomain: \`${domainToCheck}\` \nStatus: ${status}`);
+          const blocklistText = await res.text();
+          const blockedDomains = blocklistText.split('\n')
+            .map(d => d.trim().toLowerCase())
+            .filter(Boolean);
+
+          let resultsMsg = "🔍 *Hasil Cek Batch Domain:*\n\n";
+          
+          for (const domain of args) {
+            const cleanDomain = domain.toLowerCase().replace(/,/g, '').trim();
+            if (!cleanDomain) continue;
+            
+            const isBlocked = blockedDomains.includes(cleanDomain);
+            const status = isBlocked ? "🔴 *TERBLOKIR*" : "🟢 *AMAN*";
+            resultsMsg += `${status} \`${cleanDomain}\`\n`;
+          }
+          
+          await sendTelegramMessage(telegramToken, chatId, resultsMsg);
         } catch (e) {
           await sendTelegramMessage(telegramToken, chatId, "⚠️ Gagal mengambil data blocklist.");
         }
