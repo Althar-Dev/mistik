@@ -1,4 +1,3 @@
-
 import { NextRequest, NextResponse } from 'next/server';
 import { initializeApp, getApps, getApp } from 'firebase/app';
 import { getFirestore, doc, getDoc } from 'firebase/firestore';
@@ -60,7 +59,7 @@ export async function POST(req: NextRequest) {
                     `Link: *${alias || linkData.alias || 'Tanpa Nama'}*\n` +
                     `Path: \`${linkData.path}\`\n` +
                     `Domain Bermasalah:\n${domainText}\n\n` +
-                    `💡 _Saran: Segera ganti domain pelor tersebut di panel dashboard untuk mengamankan trafik._`;
+                    `💡 _Saran: Segera ganti domain tersebut di panel dashboard untuk mengamankan trafik._`;
 
     const response = await fetch(`https://api.telegram.org/bot${botData.telegramToken}/sendMessage`, {
       method: 'POST',

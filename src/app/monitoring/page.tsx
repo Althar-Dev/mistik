@@ -1,6 +1,3 @@
-
-"use client";
-
 import React, { useState, useEffect, useMemo } from "react";
 import {
   ShieldCheck,
@@ -67,7 +64,7 @@ export default function MonitoringPage() {
     return () => clearInterval(interval);
   }, []);
 
-  // Calculate target URL (pelor) health
+  // Calculate target URL health
   const targetStats = useMemo(() => {
     if (!shortlinks) return { total: 0, safe: 0, blocked: 0 };
     
@@ -142,7 +139,7 @@ export default function MonitoringPage() {
             <HealthStatusItem 
               label="Integritas Domain" 
               value={targetStats.total} 
-              subLabel="Domain Target (Pelor)"
+              subLabel="Domain Target"
               errorCount={targetStats.blocked}
               icon={<Globe size={18} />}
             />
