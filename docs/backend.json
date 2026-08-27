@@ -91,10 +91,11 @@
       "type": "object",
       "properties": {
         "telegramToken": { "type": "string" },
+        "botUsername": { "type": "string", "description": "The @username of the bot" },
         "adminId": { "type": "string" },
-        "notifyNewUser": { "boolean": "boolean" },
-        "notifyLinkBlocked": { "boolean": "boolean" },
-        "notifyTrafficSpike": { "boolean": "boolean" }
+        "notifyNewUser": { "type": "boolean" },
+        "notifyLinkBlocked": { "type": "boolean" },
+        "notifyTrafficSpike": { "type": "boolean" }
       }
     },
     "SubscriptionSettings": {

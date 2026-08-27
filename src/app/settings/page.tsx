@@ -1,6 +1,7 @@
+
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import {
   User,
   Key,
@@ -17,7 +18,7 @@ import {
   Loader2,
   ChevronRight
 } from "lucide-react";
-import { useUser, useFirestore, errorEmitter, FirestorePermissionError } from "@/firebase";
+import { useUser, useFirestore, useDoc, errorEmitter, FirestorePermissionError } from "@/firebase";
 import { doc, updateDoc } from "firebase/firestore";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -37,6 +38,9 @@ export default function SettingsPage() {
   // Local states for notifications
   const [telegramId, setTelegramId] = useState("");
   const [displayName, setDisplayName] = useState("");
+
+  const botSettingsRef = useMemo(() => (db ? doc(db, "settings", "bot") : null), [db]);
+  const { data: botSettings } = useDoc<any>(botSettingsRef);
 
   useEffect(() => {
     if (profile) {
@@ -141,6 +145,18 @@ export default function SettingsPage() {
       title: "Copied",
       description: "API Key copied to clipboard.",
     });
+  };
+
+  const handleOpenBot = () => {
+    if (botSettings?.botUsername) {
+      window.open(`https://t.me/${botSettings.botUsername.replace('@', '')}`, '_blank');
+    } else {
+      toast({
+        variant: "destructive",
+        title: "Bot Belum Dikonfigurasi",
+        description: "Bot Telegram belum dikonfigurasi oleh Administrator.",
+      });
+    }
   };
 
   return (
@@ -344,7 +360,12 @@ export default function SettingsPage() {
                     <li>Dapatkan ID Telegram Anda (biasanya bot akan membalas dengan ID Anda).</li>
                     <li>Masukkan ID tersebut di kolom di atas dan simpan.</li>
                   </ol>
-                  <Button variant="ghost" size="sm" className="h-7 text-[9px] font-bold uppercase border border-black/20 hover:border-black">
+                  <Button 
+                    variant="ghost" 
+                    size="sm" 
+                    onClick={handleOpenBot}
+                    className="h-7 text-[9px] font-bold uppercase border border-black/20 hover:border-black"
+                  >
                     <ExternalLink size={10} className="mr-2" /> Buka Telegram Bot
                   </Button>
                 </div>

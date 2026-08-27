@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect } from "react";
@@ -12,7 +13,8 @@ import {
   Save,
   PlayCircle,
   AlertTriangle,
-  Globe
+  Globe,
+  AtSign
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
@@ -26,6 +28,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
 interface BotSettings {
   telegramToken: string;
+  botUsername: string;
   adminId: string;
   notifyNewUser: boolean;
   notifyLinkBlocked: boolean;
@@ -49,6 +52,7 @@ export default function AdminBotPage() {
     } else if (!fetchLoading) {
       setLocalSettings({
         telegramToken: "",
+        botUsername: "",
         adminId: "",
         notifyNewUser: true,
         notifyLinkBlocked: true,
@@ -92,7 +96,6 @@ export default function AdminBotPage() {
 
     setRunLoading(true);
     try {
-      // Pastikan menggunakan domain publik, bukan localhost
       const origin = window.location.origin;
       const webhookUrl = `${origin}/api/bot`;
 
@@ -236,6 +239,18 @@ export default function AdminBotPage() {
                 onChange={(e) => setLocalSettings({...localSettings, telegramToken: e.target.value})}
                 className="border-2 border-black shadow-[3px_3px_0px_0px_#000000] font-mono text-xs" 
               />
+            </div>
+            <div className="space-y-2">
+              <Label className="text-[10px] font-bold uppercase tracking-wider">Bot Username (tanpa @)</Label>
+              <div className="relative">
+                <AtSign className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={14} />
+                <Input 
+                  placeholder="MistikSystemBot"
+                  value={localSettings.botUsername}
+                  onChange={(e) => setLocalSettings({...localSettings, botUsername: e.target.value.replace('@', '')})}
+                  className="pl-9 border-2 border-black shadow-[3px_3px_0px_0px_#000000] font-mono text-xs" 
+                />
+              </div>
             </div>
             <div className="space-y-2">
               <Label className="text-[10px] font-bold uppercase tracking-wider">Admin ID</Label>
