@@ -61,19 +61,23 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ ok: true });
     }
 
-    const userData = userSnap.empty ? null : { ...userSnap.docs[0].data(), id: userSnap.docs[0].id };
+    const userData = userSnap.empty ? null : { ...userSnap.docs[0].data(), id: userSnap.docs[0].id } as any;
     const isPro = userData && (userData.plan === 'Pro' || userData.plan === 'Enterprise');
 
     // 3. Command Handler
     switch (command) {
       case '/start':
+      case '/start@botusername':
+        const statusEmoji = userData?.plan === 'Enterprise' ? '💎' : userData?.plan === 'Pro' ? '🛡️' : '👤';
+        const statusLabel = userData ? `${statusEmoji} ${userData.plan}` : '❓ Belum Terhubung';
+        
         const welcomeMsg = `👋 *Mistik Bot Aktif*\n\n` +
           `Gunakan perintah berikut:\n` +
           `📋 /list - Daftar shortlink Anda\n` +
           `🔍 /check <domain> - Cek kesehatan domain\n` +
           `➕ /new <alias> <path> <target> - Buat link baru\n` +
           `🗑️ /delete <path> - Hapus shortlink\n\n` +
-          `Status: ${userData ? (isPro ? '🛡️ Pro/Enterprise' : '👤 Starter') : '❓ Belum Terhubung'}`;
+          `Status: *${statusLabel}*`;
         await sendTelegramMessage(telegramToken, chatId, welcomeMsg);
         break;
 
@@ -118,12 +122,12 @@ export async function POST(req: NextRequest) {
           await sendTelegramMessage(telegramToken, chatId, "📌 Format: `/new <alias> <path> <target_url>`\nContoh: `/new Iklan1 /promo1 https://google.com` ");
           break;
         }
-        const [alias, path, target] = args;
-        const finalPath = path.startsWith('/') ? path : `/${path}`;
+        const [alias, newPath, target] = args;
+        const finalPath = newPath.startsWith('/') ? newPath : `/${newPath}`;
         
         await addDoc(collection(db, 'shortlinks'), {
           alias,
-          path: finalPath,
+          path: finalPath.toLowerCase(),
           targets: [target],
           userId: userData?.uid,
           clicks: 0,
@@ -139,7 +143,7 @@ export async function POST(req: NextRequest) {
           break;
         }
         const pathToDelete = args[0].startsWith('/') ? args[0] : `/${args[0]}`;
-        const delQuery = query(collection(db, 'shortlinks'), where('userId', '==', userData?.uid), where('path', '==', pathToDelete), limit(1));
+        const delQuery = query(collection(db, 'shortlinks'), where('userId', '==', userData?.uid), where('path', '==', pathToDelete.toLowerCase()), limit(1));
         const delSnap = await getDocs(delQuery);
         
         if (delSnap.empty) {
