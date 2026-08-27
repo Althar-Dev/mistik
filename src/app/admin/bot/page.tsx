@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect } from "react";
@@ -7,12 +6,13 @@ import {
   MessageSquare, 
   ShieldAlert, 
   Zap, 
-  Settings2, 
   Key, 
   UserPlus, 
   Loader2, 
   Save,
-  PlayCircle
+  PlayCircle,
+  AlertTriangle,
+  Globe
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
@@ -22,6 +22,7 @@ import { Input } from "@/components/ui/input";
 import { useFirestore, useDoc, errorEmitter, FirestorePermissionError } from "@/firebase";
 import { doc, setDoc } from "firebase/firestore";
 import { useToast } from "@/hooks/use-toast";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
 interface BotSettings {
   telegramToken: string;
@@ -64,7 +65,7 @@ export default function AdminBotPage() {
     setDoc(docRef, localSettings, { merge: true })
       .then(() => {
         toast({
-          title: "Bot Config Saved",
+          title: "Config Saved",
           description: "Telegram Bot integration settings updated successfully.",
         });
       })
@@ -84,21 +85,34 @@ export default function AdminBotPage() {
       toast({
         variant: "destructive",
         title: "Token Diperlukan",
-        description: "Harap masukkan Bot API Token terlebih dahulu.",
+        description: "Harap masukkan Bot API Token dan simpan terlebih dahulu.",
       });
       return;
     }
 
     setRunLoading(true);
     try {
-      const webhookUrl = `${window.location.origin}/api/bot`;
+      // Pastikan menggunakan domain publik, bukan localhost
+      const origin = window.location.origin;
+      const webhookUrl = `${origin}/api/bot`;
+
+      if (origin.includes("localhost")) {
+        toast({
+          variant: "destructive",
+          title: "Localhost Terdeteksi",
+          description: "Telegram tidak bisa mengirim webhook ke localhost. Gunakan URL publik Cloud Workstation Anda.",
+        });
+        setRunLoading(false);
+        return;
+      }
+
       const response = await fetch(`https://api.telegram.org/bot${localSettings.telegramToken}/setWebhook?url=${webhookUrl}`);
       const result = await response.json();
 
       if (result.ok) {
         toast({
-          title: "Bot Berhasil Dijalankan",
-          description: `Webhook telah diset ke: ${webhookUrl}`,
+          title: "Webhook Berhasil Diset",
+          description: `Bot sekarang aktif di: ${webhookUrl}`,
         });
       } else {
         throw new Error(result.description || "Gagal mengatur webhook");
@@ -165,6 +179,8 @@ export default function AdminBotPage() {
     );
   }
 
+  const isLocalhost = typeof window !== 'undefined' && window.location.origin.includes("localhost");
+
   return (
     <div className="space-y-6 animate-in fade-in duration-500">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -191,6 +207,16 @@ export default function AdminBotPage() {
           </Button>
         </div>
       </div>
+
+      {isLocalhost && (
+        <Alert variant="destructive" className="border-2 border-black shadow-[4px_4px_0px_0px_#000000] bg-white text-black">
+          <AlertTriangle className="h-4 w-4" />
+          <AlertTitle className="font-bold uppercase text-xs">Peringatan Environment</AlertTitle>
+          <AlertDescription className="text-[10px] font-bold">
+            Anda sedang mengakses via localhost. Telegram Bot (Webhook) tidak akan bekerja kecuali Anda menggunakan domain publik Cloud Workstation (HTTPS).
+          </AlertDescription>
+        </Alert>
+      )}
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* API Credentials */}
@@ -220,9 +246,18 @@ export default function AdminBotPage() {
                 className="border-2 border-black shadow-[3px_3px_0px_0px_#000000] font-mono text-xs" 
               />
             </div>
-            <p className="text-[9px] font-bold text-gray-500 uppercase leading-relaxed">
-              * Dapatkan Token melalui @BotFather dan Admin ID melalui bot @userinfobot atau ID group Anda.
-            </p>
+            
+            <div className="pt-2">
+              <div className="p-3 bg-[#F5F3FF] border-2 border-black rounded-xl text-[9px] font-bold space-y-1">
+                <div className="flex items-center gap-2 text-[#7C3AED]">
+                  <Globe size={12} />
+                  <span>WEBHOOK URL TARGET:</span>
+                </div>
+                <code className="block bg-white p-1.5 rounded border border-black/10 break-all">
+                  {typeof window !== 'undefined' ? `${window.location.origin}/api/bot` : 'Loading...'}
+                </code>
+              </div>
+            </div>
           </CardContent>
         </Card>
 

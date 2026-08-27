@@ -1,4 +1,3 @@
-
 import { NextRequest, NextResponse } from 'next/server';
 import { initializeApp, getApps, getApp } from 'firebase/app';
 import { getFirestore, doc, getDoc } from 'firebase/firestore';
@@ -14,11 +13,11 @@ function getDb() {
 
 /**
  * Endpoint API untuk Webhook Telegram.
- * Menangani perintah bot seperti /start.
  */
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
+    console.log("Telegram Webhook received:", JSON.stringify(body));
     
     // Pastikan ini adalah pesan teks
     if (!body.message || !body.message.text) {
@@ -29,7 +28,7 @@ export async function POST(req: NextRequest) {
     const text = body.message.text.toLowerCase();
 
     // Logika perintah /start
-    if (text === '/start') {
+    if (text.startsWith('/start')) {
       const db = getDb();
       const settingsRef = doc(db, 'settings', 'bot');
       const settingsSnap = await getDoc(settingsRef);
@@ -42,45 +41,40 @@ export async function POST(req: NextRequest) {
       const { telegramToken, adminId } = settingsSnap.data();
 
       if (!telegramToken) {
-        console.error("Telegram Token is missing.");
+        console.error("Telegram Token is missing in Firestore settings.");
         return NextResponse.json({ ok: false, error: "Token missing" }, { status: 400 });
       }
 
+      const isAdmin = adminId && String(chatId) === String(adminId);
+
       // Kirim pesan balasan ke Telegram
-      // Kita membalas ke chatId pengirim, tapi kita bisa mengecek apakah pengirim adalah adminId jika diperlukan
       const response = await fetch(`https://api.telegram.org/bot${telegramToken}/sendMessage`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           chat_id: chatId,
-          text: `👋 *Selamat Datang di Mistik System Bot!*\n\nSaya adalah asisten notifikasi untuk infrastruktur rotasi domain Anda. Anda akan menerima pembaruan sistem dan peringatan keamanan di sini.\n\n${adminId && String(chatId) === String(adminId) ? "🛡️ *Status: Administrator Terverifikasi*" : ""}\n\nGunakan panel admin untuk mengonfigurasi notifikasi spesifik.`,
+          text: `👋 *Halo dari Mistik System!*\n\nSaya adalah bot asisten untuk infrastruktur rotasi domain Anda.\n\n👤 *Status:* ${isAdmin ? "🛡️ Administrator Terverifikasi" : "Member"}\n\nSemua notifikasi sistem akan dikirimkan ke sini jika Chat ID Anda terdaftar sebagai Admin ID di panel kontrol.`,
           parse_mode: 'Markdown'
         })
       });
 
       const result = await response.json();
       if (!result.ok) {
-        console.error("Failed to send Telegram message:", result.description);
+        console.error("Telegram sendMessage failed:", result.description);
       }
     }
 
-    return NextResponse.json({ 
-      ok: true, 
-      message: "Webhook processed" 
-    });
+    return NextResponse.json({ ok: true });
   } catch (error: any) {
-    console.error("Webhook Error:", error);
-    return NextResponse.json({ 
-      ok: false, 
-      error: error.message || 'Invalid request' 
-    }, { status: 400 });
+    console.error("Webhook Internal Error:", error);
+    return NextResponse.json({ ok: false, error: error.message }, { status: 500 });
   }
 }
 
 export async function GET() {
   return NextResponse.json({ 
     status: "active", 
-    service: "Mistik Telegram API Handler",
-    commands: ["/start"]
+    service: "Mistik Telegram Bot API",
+    webhook_target: "/api/bot"
   });
 }

@@ -1,5 +1,3 @@
-'use client';
-
 export const firebaseConfig = {
   apiKey: "AIzaSyCJ3j1kNtSwJIDLNDv_hmf2P51slDP6Cu4",
   authDomain: "mistik-2bbfa.firebaseapp.com",
