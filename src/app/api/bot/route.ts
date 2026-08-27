@@ -14,6 +14,8 @@ import {
   serverTimestamp 
 } from 'firebase/firestore';
 import { firebaseConfig } from '@/firebase/config';
+import fs from 'fs';
+import path from 'path';
 
 function getDb() {
   const app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApp();
@@ -36,7 +38,6 @@ async function sendTelegramMessage(token: string, chatId: number, text: string, 
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    const origin = req.nextUrl.origin;
     
     if (!body.message || !body.message.text) return NextResponse.json({ ok: true });
 
@@ -104,8 +105,14 @@ export async function POST(req: NextRequest) {
         }
         
         try {
-          const res = await fetch(`${origin}/data/data.txt`);
-          const blocklistText = await res.text();
+          // Robust local file reading on the server side in Next.js
+          const filePath = path.join(process.cwd(), 'public', 'data', 'data.txt');
+          let blocklistText = '';
+          
+          if (fs.existsSync(filePath)) {
+            blocklistText = fs.readFileSync(filePath, 'utf8');
+          }
+
           const blockedDomains = blocklistText.split('\n')
             .map(d => d.trim().toLowerCase())
             .filter(Boolean);
